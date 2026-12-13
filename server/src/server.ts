@@ -1,17 +1,11 @@
-import express from 'express';
-
+import { createApp } from './app';
 import { env } from './config/env';
 import { connectToDatabase } from './database/connection';
 
 async function startServer(): Promise<void> {
   await connectToDatabase(env.MONGODB_URI);
 
-  const app = express();
-
-  app.get('/api/health', (_request, response) => {
-    response.json({ status: 'ok' });
-  });
-
+  const app = createApp();
   app.listen(env.PORT, () => {
     console.info(`Server running on http://localhost:${env.PORT}`);
   });

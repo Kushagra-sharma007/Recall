@@ -5,7 +5,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['dist', 'eslint.config.mjs'] },
+  { ignores: ['dist', 'eslint.config.mjs', 'jest.config.js'] },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
@@ -31,6 +31,13 @@ export default defineConfig(
       ],
       'no-console': ['warn', { allow: ['info', 'error'] }],
       eqeqeq: 'error',
+    },
+  },
+  {
+    files: ['**/*.test.ts'],
+    rules: {
+      '@typescript-eslint/no-magic-numbers': 'off',
+      'max-lines-per-function': 'off',
     },
   },
   prettier,
