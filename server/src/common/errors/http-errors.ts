@@ -1,26 +1,37 @@
+import { ERROR_CODE } from '../constants/error-codes';
 import { HTTP_STATUS } from '../constants/http-status';
 import { AppError } from './app-error';
 
 export class NotFoundError extends AppError {
   constructor(entity: string, id: string) {
-    super(`${entity} with id ${id} was not found`, HTTP_STATUS.NOT_FOUND);
+    super(`${entity} with id ${id} was not found`, HTTP_STATUS.NOT_FOUND, ERROR_CODE.NOT_FOUND);
+  }
+}
+
+export class RouteNotFoundError extends AppError {
+  constructor(method: string, path: string) {
+    super(
+      `Route ${method} ${path} was not found`,
+      HTTP_STATUS.NOT_FOUND,
+      ERROR_CODE.ROUTE_NOT_FOUND,
+    );
   }
 }
 
 export class ValidationError extends AppError {
   constructor(message: string) {
-    super(message, HTTP_STATUS.BAD_REQUEST);
+    super(message, HTTP_STATUS.BAD_REQUEST, ERROR_CODE.VALIDATION_FAILED);
   }
 }
 
 export class UnauthorizedError extends AppError {
   constructor(message: string) {
-    super(message, HTTP_STATUS.UNAUTHORIZED);
+    super(message, HTTP_STATUS.UNAUTHORIZED, ERROR_CODE.UNAUTHORIZED);
   }
 }
 
 export class ConflictError extends AppError {
   constructor(message: string) {
-    super(message, HTTP_STATUS.CONFLICT);
+    super(message, HTTP_STATUS.CONFLICT, ERROR_CODE.CONFLICT);
   }
 }

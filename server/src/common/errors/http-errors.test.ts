@@ -1,5 +1,11 @@
 import { AppError } from './app-error';
-import { ConflictError, NotFoundError, UnauthorizedError, ValidationError } from './http-errors';
+import {
+  ConflictError,
+  NotFoundError,
+  RouteNotFoundError,
+  UnauthorizedError,
+  ValidationError,
+} from './http-errors';
 
 describe('NotFoundError', () => {
   it('builds a message that names the entity and its id', () => {
@@ -7,57 +13,55 @@ describe('NotFoundError', () => {
 
     expect(error.message).toBe('Topic with id t_1 was not found');
   });
-
-  it('uses status 404', () => {
-    const error = new NotFoundError('Topic', 't_1');
-
-    expect(error.statusCode).toBe(404);
-  });
 });
 
-describe('ValidationError', () => {
-  it('uses status 400', () => {
-    const error = new ValidationError('Email is not valid');
+describe('RouteNotFoundError', () => {
+  it('builds a message that names the method and the path', () => {
+    const error = new RouteNotFoundError('GET', '/api/unknown');
 
-    expect(error.statusCode).toBe(400);
-  });
-});
-
-describe('UnauthorizedError', () => {
-  it('uses status 401', () => {
-    const error = new UnauthorizedError('Token is missing');
-
-    expect(error.statusCode).toBe(401);
-  });
-});
-
-describe('ConflictError', () => {
-  it('uses status 409', () => {
-    const error = new ConflictError('Email is already registered');
-
-    expect(error.statusCode).toBe(409);
+    expect(error.message).toBe('Route GET /api/unknown was not found');
   });
 });
 
 describe('http errors', () => {
-  it.each([
-    new NotFoundError('Topic', 't_1'),
-    new ValidationError('Email is not valid'),
-    new UnauthorizedError('Token is missing'),
-    new ConflictError('Email is already registered'),
-  ])('$name is an AppError and an Error', (error) => {
-    expect(error).toBeInstanceOf(AppError);
-    expect(error).toBeInstanceOf(Error);
-  });
+  const statusesWithErrors: [number, AppError][] = [
+    [404, new NotFoundError('Topic', 't_1')],
+    [404, new RouteNotFoundError('GET', '/api/unknown')],
+    [400, new ValidationError('Email is not valid')],
+    [401, new UnauthorizedError('Token is missing')],
+    [409, new ConflictError('Email is already registered')],
+  ];
+
+  const codesWithErrors: [string, AppError][] = [
+    ['NOT_FOUND', new NotFoundError('Topic', 't_1')],
+    ['ROUTE_NOT_FOUND', new RouteNotFoundError('GET', '/api/unknown')],
+    ['VALIDATION_FAILED', new ValidationError('Email is not valid')],
+    ['UNAUTHORIZED', new UnauthorizedError('Token is missing')],
+    ['CONFLICT', new ConflictError('Email is already registered')],
+  ];
 
   const namesWithErrors: [string, AppError][] = [
     ['NotFoundError', new NotFoundError('Topic', 't_1')],
+    ['RouteNotFoundError', new RouteNotFoundError('GET', '/api/unknown')],
     ['ValidationError', new ValidationError('Email is not valid')],
     ['UnauthorizedError', new UnauthorizedError('Token is missing')],
     ['ConflictError', new ConflictError('Email is already registered')],
   ];
 
+  it.each(namesWithErrors)('%s is an AppError and an Error', (_name, error) => {
+    expect(error).toBeInstanceOf(AppError);
+    expect(error).toBeInstanceOf(Error);
+  });
+
   it.each(namesWithErrors)('sets the name to %s', (expectedName, error) => {
     expect(error.name).toBe(expectedName);
+  });
+
+  it.each(statusesWithErrors)('uses status %i for %s', (expectedStatus, error) => {
+    expect(error.statusCode).toBe(expectedStatus);
+  });
+
+  it.each(codesWithErrors)('uses code %s', (expectedCode, error) => {
+    expect(error.code).toBe(expectedCode);
   });
 });
