@@ -25,3 +25,19 @@ describe('unknown routes', () => {
     });
   });
 });
+
+describe('invalid JSON body', () => {
+  it('responds with 400 and a VALIDATION_FAILED error', async () => {
+    const app = createApp();
+
+    const response = await request(app)
+      .post('/api/health')
+      .set('Content-Type', 'application/json')
+      .send('{"email": }');
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      error: { code: 'VALIDATION_FAILED', message: 'Request body is not valid JSON', details: [] },
+    });
+  });
+});

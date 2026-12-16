@@ -23,6 +23,33 @@ describe('RouteNotFoundError', () => {
   });
 });
 
+describe('ValidationError', () => {
+  it('has no details by default', () => {
+    const error = new ValidationError('Email is not valid');
+
+    expect(error.details).toEqual([]);
+  });
+
+  it('adds its details to the response body', () => {
+    const details = [{ field: 'email', message: 'Invalid email' }];
+    const error = new ValidationError('Request body is not valid', details);
+
+    expect(error.toResponseBody()).toEqual({
+      error: { code: 'VALIDATION_FAILED', message: 'Request body is not valid', details },
+    });
+  });
+});
+
+describe('AppError.toResponseBody', () => {
+  it('returns the code and the message', () => {
+    const error = new ConflictError('Email is already registered');
+
+    expect(error.toResponseBody()).toEqual({
+      error: { code: 'CONFLICT', message: 'Email is already registered' },
+    });
+  });
+});
+
 describe('http errors', () => {
   const statusesWithErrors: [number, AppError][] = [
     [404, new NotFoundError('Topic', 't_1')],

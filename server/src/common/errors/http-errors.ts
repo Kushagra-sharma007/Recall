@@ -1,6 +1,7 @@
 import { ERROR_CODE } from '../constants/error-codes';
 import { HTTP_STATUS } from '../constants/http-status';
 import { AppError } from './app-error';
+import type { ErrorDetail, ErrorResponseBody } from './error-response';
 
 export class NotFoundError extends AppError {
   constructor(entity: string, id: string) {
@@ -19,8 +20,15 @@ export class RouteNotFoundError extends AppError {
 }
 
 export class ValidationError extends AppError {
-  constructor(message: string) {
+  readonly details: readonly ErrorDetail[];
+
+  constructor(message: string, details: readonly ErrorDetail[] = []) {
     super(message, HTTP_STATUS.BAD_REQUEST, ERROR_CODE.VALIDATION_FAILED);
+    this.details = details;
+  }
+
+  override toResponseBody(): ErrorResponseBody {
+    return { error: { ...super.toResponseBody().error, details: this.details } };
   }
 }
 

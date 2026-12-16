@@ -1,17 +1,15 @@
 import type { NextFunction, Request, Response } from 'express';
 
-import { ERROR_CODE, type ErrorCode } from '../constants/error-codes';
+import { ERROR_CODE } from '../constants/error-codes';
 import { HTTP_STATUS } from '../constants/http-status';
 import { AppError } from '../errors/app-error';
-
-export interface ErrorResponseBody {
-  error: {
-    code: ErrorCode;
-    message: string;
-  };
-}
+import type { ErrorResponseBody } from '../errors/error-response';
+import { ValidationError } from '../errors/http-errors';
 
 const UNEXPECTED_ERROR_MESSAGE = 'Something went wrong';
+const INVALID_JSON_MESSAGE = 'Request body is not valid JSON';
+// express.json() marks a body it cannot parse with this type
+const JSON_PARSE_FAILED_TYPE = 'entity.parse.failed';
 
 // eslint-disable-next-line max-params -- Express recognises an error handler only by its four parameters
 export function errorHandler(
@@ -25,12 +23,19 @@ export function errorHandler(
     sendAppError(error, response);
     return;
   }
+  if (isInvalidJsonError(error)) {
+    sendAppError(new ValidationError(INVALID_JSON_MESSAGE), response);
+    return;
+  }
   sendUnexpectedError(error, response);
 }
 
+function isInvalidJsonError(error: unknown): boolean {
+  return error instanceof SyntaxError && 'type' in error && error.type === JSON_PARSE_FAILED_TYPE;
+}
+
 function sendAppError(error: AppError, response: Response): void {
-  const body: ErrorResponseBody = { error: { code: error.code, message: error.message } };
-  response.status(error.statusCode).json(body);
+  response.status(error.statusCode).json(error.toResponseBody());
 }
 
 function sendUnexpectedError(error: unknown, response: Response): void {
