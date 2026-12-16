@@ -4,6 +4,7 @@ import { z } from 'zod';
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive(),
   MONGODB_URI: z.string().min(1),
+  CLIENT_URL: z.url(),
 });
 
 export type Env = z.infer<typeof envSchema>;
