@@ -8,10 +8,16 @@ import { UserModel, type UserRecord } from './user.model';
 
 export type User = Entity<UserRecord>;
 
+export interface IUserRepository {
+  create(data: Partial<UserRecord>): Promise<User>;
+  existsByEmail(email: string): Promise<boolean>;
+  getByEmail(email: string): Promise<User>;
+}
+
 const USER_ENTITY_NAME = 'User';
 const EMAIL_FIELD = 'email';
 
-export class UserRepository extends BaseRepository<UserRecord> {
+export class UserRepository extends BaseRepository<UserRecord> implements IUserRepository {
   constructor() {
     super(UserModel, USER_ENTITY_NAME);
   }

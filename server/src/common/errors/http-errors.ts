@@ -1,4 +1,4 @@
-import { ERROR_CODE } from '../constants/error-codes';
+import { ERROR_CODE, type ErrorCode } from '../constants/error-codes';
 import { HTTP_STATUS } from '../constants/http-status';
 import { AppError } from './app-error';
 import type { ErrorDetail, ErrorResponseBody } from './error-response';
@@ -43,7 +43,7 @@ export class UnauthorizedError extends AppError {
 }
 
 export class ConflictError extends AppError {
-  constructor(message: string) {
-    super(message, HTTP_STATUS.CONFLICT, ERROR_CODE.CONFLICT);
+  constructor(message: string, code: ErrorCode = ERROR_CODE.CONFLICT) {
+    super(message, HTTP_STATUS.CONFLICT, code);
   }
 }

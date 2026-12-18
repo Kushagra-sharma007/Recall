@@ -46,6 +46,14 @@ describe('ValidationError', () => {
   });
 });
 
+describe('ConflictError', () => {
+  it('uses a more specific code when one is given', () => {
+    const error = new ConflictError('Email is already registered', 'EMAIL_TAKEN');
+
+    expect(error.code).toBe('EMAIL_TAKEN');
+  });
+});
+
 describe('AppError.toResponseBody', () => {
   it('returns the code and the message', () => {
     const error = new ConflictError('Email is already registered');
