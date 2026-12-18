@@ -4,8 +4,12 @@ import { AppError } from './app-error';
 import type { ErrorDetail, ErrorResponseBody } from './error-response';
 
 export class NotFoundError extends AppError {
-  constructor(entity: string, id: string) {
-    super(`${entity} with id ${id} was not found`, HTTP_STATUS.NOT_FOUND, ERROR_CODE.NOT_FOUND);
+  constructor(entity: string, value: string, field = 'id') {
+    super(
+      `${entity} with ${field} ${value} was not found`,
+      HTTP_STATUS.NOT_FOUND,
+      ERROR_CODE.NOT_FOUND,
+    );
   }
 }
 

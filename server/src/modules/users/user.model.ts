@@ -1,4 +1,4 @@
-import { model, Schema } from 'mongoose';
+import { type InferSchemaType, model, Schema } from 'mongoose';
 
 import {
   DAILY_MINUTES_OPTIONS,
@@ -39,5 +39,7 @@ const userSchema = new Schema(
   },
   { timestamps: true },
 );
+
+export type UserRecord = InferSchemaType<typeof userSchema>;
 
 export const UserModel = model('User', userSchema);

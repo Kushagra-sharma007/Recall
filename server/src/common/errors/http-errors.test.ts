@@ -13,6 +13,12 @@ describe('NotFoundError', () => {
 
     expect(error.message).toBe('Topic with id t_1 was not found');
   });
+
+  it('names another field when one is given', () => {
+    const error = new NotFoundError('User', 'rahul@test.com', 'email');
+
+    expect(error.message).toBe('User with email rahul@test.com was not found');
+  });
 });
 
 describe('RouteNotFoundError', () => {
