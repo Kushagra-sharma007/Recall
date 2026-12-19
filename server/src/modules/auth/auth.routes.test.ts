@@ -1,10 +1,8 @@
-import type { Express } from 'express';
 import request from 'supertest';
 
-import { createApp } from '../../app';
 import { ERROR_CODE } from '../../common/constants/error-codes';
 import { ConflictError, UnauthorizedError } from '../../common/errors/http-errors';
-import { AuthController } from './auth.controller';
+import { createTestApp } from '../../testing/create-test-app';
 import type { IAuthService } from './auth.service';
 import type { AuthResponse, LoginRequest, RegisterRequest } from './auth.types';
 
@@ -35,16 +33,9 @@ class FakeAuthService implements IAuthService {
   }
 }
 
-function createTestApp(authService: IAuthService): Express {
-  return createApp({
-    clientUrl: 'http://localhost:5173',
-    controllers: { auth: new AuthController(authService) },
-  });
-}
-
 describe('POST /api/auth/register', () => {
   it('responds with 201, the token and isSetupComplete false', async () => {
-    const app = createTestApp(new FakeAuthService());
+    const app = createTestApp({ authService: new FakeAuthService() });
 
     const response = await request(app).post('/api/auth/register').send(REGISTER_BODY);
 
@@ -54,7 +45,7 @@ describe('POST /api/auth/register', () => {
 
   it('passes the parsed body to the service, without unknown fields', async () => {
     const authService = new FakeAuthService();
-    const app = createTestApp(authService);
+    const app = createTestApp({ authService });
 
     await request(app)
       .post('/api/auth/register')
@@ -64,7 +55,7 @@ describe('POST /api/auth/register', () => {
   });
 
   it('responds with 400 and the field when the password is too short', async () => {
-    const app = createTestApp(new FakeAuthService());
+    const app = createTestApp({ authService: new FakeAuthService() });
 
     const response = await request(app)
       .post('/api/auth/register')
@@ -77,7 +68,7 @@ describe('POST /api/auth/register', () => {
   });
 
   it('responds with 409 EMAIL_TAKEN when the email is already registered', async () => {
-    const app = createTestApp(new FakeAuthService());
+    const app = createTestApp({ authService: new FakeAuthService() });
 
     const response = await request(app)
       .post('/api/auth/register')
@@ -90,7 +81,7 @@ describe('POST /api/auth/register', () => {
 
 describe('POST /api/auth/login', () => {
   it('responds with 200, the token and isSetupComplete', async () => {
-    const app = createTestApp(new FakeAuthService());
+    const app = createTestApp({ authService: new FakeAuthService() });
 
     const response = await request(app).post('/api/auth/login').send(LOGIN_BODY);
 
@@ -99,7 +90,7 @@ describe('POST /api/auth/login', () => {
   });
 
   it('responds with 401 when the password is wrong', async () => {
-    const app = createTestApp(new FakeAuthService());
+    const app = createTestApp({ authService: new FakeAuthService() });
 
     const response = await request(app)
       .post('/api/auth/login')
@@ -110,7 +101,7 @@ describe('POST /api/auth/login', () => {
   });
 
   it('responds with 400 when the email is missing', async () => {
-    const app = createTestApp(new FakeAuthService());
+    const app = createTestApp({ authService: new FakeAuthService() });
 
     const response = await request(app)
       .post('/api/auth/login')

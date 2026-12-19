@@ -1,13 +1,15 @@
-import type { AppControllers } from './app';
+import type { AppDependencies } from './app';
+import { requireAuth } from './common/middleware/require-auth';
 import { env } from './config/env';
 import { BcryptPasswordHasher } from './infrastructure/security/bcrypt-password-hasher';
 import { JwtTokenService } from './infrastructure/security/jwt-token-service';
 import { AuthController } from './modules/auth/auth.controller';
 import { AuthService } from './modules/auth/auth.service';
+import { SettingsController } from './modules/settings/settings.controller';
+import { SettingsService } from './modules/settings/settings.service';
 import { UserRepository } from './modules/users/user.repository';
 
-/** The only place that creates services and their dependencies. */
-export function createControllers(): AppControllers {
+export function createDependencies(): AppDependencies {
   const userRepository = new UserRepository();
   const passwordHasher = new BcryptPasswordHasher();
   const tokenService = new JwtTokenService({
@@ -15,6 +17,13 @@ export function createControllers(): AppControllers {
     expiresIn: env.JWT_EXPIRES_IN,
   });
   const authService = new AuthService(userRepository, passwordHasher, tokenService);
+  const settingsService = new SettingsService(userRepository);
 
-  return { auth: new AuthController(authService) };
+  return {
+    authenticate: requireAuth(tokenService),
+    controllers: {
+      auth: new AuthController(authService),
+      settings: new SettingsController(settingsService),
+    },
+  };
 }

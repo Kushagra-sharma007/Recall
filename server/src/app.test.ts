@@ -1,30 +1,6 @@
-import type { Express } from 'express';
 import request from 'supertest';
 
-import { createApp } from './app';
-import { AuthController } from './modules/auth/auth.controller';
-import type { IAuthService } from './modules/auth/auth.service';
-import type { AuthResponse } from './modules/auth/auth.types';
-
-const CLIENT_URL = 'http://localhost:5173';
-
-/** These tests never reach the auth routes; this service only fills the required slot. */
-class UnusedAuthService implements IAuthService {
-  register(): Promise<AuthResponse> {
-    return Promise.reject(new Error('register is not used in these tests'));
-  }
-
-  login(): Promise<AuthResponse> {
-    return Promise.reject(new Error('login is not used in these tests'));
-  }
-}
-
-function createTestApp(): Express {
-  return createApp({
-    clientUrl: CLIENT_URL,
-    controllers: { auth: new AuthController(new UnusedAuthService()) },
-  });
-}
+import { createTestApp, TEST_CLIENT_URL } from './testing/create-test-app';
 
 describe('GET /api/health', () => {
   it('reports the API as healthy', async () => {
@@ -70,9 +46,9 @@ describe('CORS', () => {
   it('allows requests from the client URL', async () => {
     const app = createTestApp();
 
-    const response = await request(app).get('/api/health').set('Origin', CLIENT_URL);
+    const response = await request(app).get('/api/health').set('Origin', TEST_CLIENT_URL);
 
-    expect(response.headers['access-control-allow-origin']).toBe(CLIENT_URL);
+    expect(response.headers['access-control-allow-origin']).toBe(TEST_CLIENT_URL);
   });
 
   it('does not allow requests from another origin', async () => {

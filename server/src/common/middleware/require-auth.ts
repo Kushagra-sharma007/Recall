@@ -19,6 +19,13 @@ export function requireAuth(tokenService: ITokenService): RequestHandler {
   };
 }
 
+export function getAuthenticatedUserId(request: Request): string {
+  if (request.userId === undefined) {
+    throw new UnauthorizedError(MISSING_TOKEN_MESSAGE);
+  }
+  return request.userId;
+}
+
 function readBearerToken(request: Request): string {
   const header = request.headers.authorization;
   if (!header?.startsWith(BEARER_PREFIX)) {

@@ -7,11 +7,14 @@ import {
 import { UserModel, type UserRecord } from './user.model';
 
 export type User = Entity<UserRecord>;
+export type UserSettings = UserRecord['settings'];
 
 export interface IUserRepository {
   create(data: Partial<UserRecord>): Promise<User>;
   existsByEmail(email: string): Promise<boolean>;
   getByEmail(email: string): Promise<User>;
+  getById(id: string): Promise<User>;
+  saveSettingsAndCompleteSetup(id: string, settings: UserSettings): Promise<User>;
 }
 
 const USER_ENTITY_NAME = 'User';
@@ -35,6 +38,10 @@ export class UserRepository extends BaseRepository<UserRecord> implements IUserR
       throw new NotFoundError(this.entityName, email, EMAIL_FIELD);
     }
     return this.toEntity(record);
+  }
+
+  async saveSettingsAndCompleteSetup(id: string, settings: UserSettings): Promise<User> {
+    return this.updateById(id, { settings, isSetupComplete: true });
   }
 }
 

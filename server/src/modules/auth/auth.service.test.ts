@@ -1,34 +1,11 @@
-import { now } from 'mongoose';
-
-import { DEFAULT_SETTINGS } from '../../common/constants/settings';
-import { ConflictError, NotFoundError, UnauthorizedError } from '../../common/errors/http-errors';
+import { ConflictError, UnauthorizedError } from '../../common/errors/http-errors';
 import type { IPasswordHasher } from '../../infrastructure/security/password-hasher';
 import type { ITokenService } from '../../infrastructure/security/token-service';
-import type { UserRecord } from '../users/user.model';
-import type { IUserRepository, User } from '../users/user.repository';
+import { FakeUserRepository } from '../../testing/fake-user-repository';
 import { AuthService } from './auth.service';
 
 const REGISTER_REQUEST = { name: 'Rahul', email: 'rahul@test.com', password: 'Password123' };
 const LOGIN_REQUEST = { email: REGISTER_REQUEST.email, password: REGISTER_REQUEST.password };
-
-class FakeUserRepository implements IUserRepository {
-  readonly users: User[] = [];
-
-  create(data: Partial<UserRecord>): Promise<User> {
-    const user = { ...buildNewUser(String(this.users.length + 1)), ...data };
-    this.users.push(user);
-    return Promise.resolve(user);
-  }
-
-  existsByEmail(email: string): Promise<boolean> {
-    return Promise.resolve(this.users.some((user) => user.email === email));
-  }
-
-  getByEmail(email: string): Promise<User> {
-    const user = this.users.find((candidate) => candidate.email === email);
-    return user ? Promise.resolve(user) : Promise.reject(new NotFoundError('User', email, 'email'));
-  }
-}
 
 class FakePasswordHasher implements IPasswordHasher {
   hash(password: string): Promise<string> {
@@ -48,21 +25,6 @@ class FakeTokenService implements ITokenService {
   verifyToken(token: string): string {
     return token.replace('token-for-', '');
   }
-}
-
-function buildNewUser(id: string): User {
-  const createdAt = now();
-  return {
-    id,
-    name: '',
-    email: '',
-    passwordHash: '',
-    isSetupComplete: false,
-    settings: { ...DEFAULT_SETTINGS },
-    streak: 0,
-    createdAt,
-    updatedAt: createdAt,
-  };
 }
 
 function createAuthService(userRepository = new FakeUserRepository()): AuthService {
