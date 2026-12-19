@@ -2,11 +2,28 @@ import type { Express } from 'express';
 import request from 'supertest';
 
 import { createApp } from './app';
+import { AuthController } from './modules/auth/auth.controller';
+import type { IAuthService } from './modules/auth/auth.service';
+import type { AuthResponse } from './modules/auth/auth.types';
 
 const CLIENT_URL = 'http://localhost:5173';
 
+/** These tests never reach the auth routes; this service only fills the required slot. */
+class UnusedAuthService implements IAuthService {
+  register(): Promise<AuthResponse> {
+    return Promise.reject(new Error('register is not used in these tests'));
+  }
+
+  login(): Promise<AuthResponse> {
+    return Promise.reject(new Error('login is not used in these tests'));
+  }
+}
+
 function createTestApp(): Express {
-  return createApp({ clientUrl: CLIENT_URL });
+  return createApp({
+    clientUrl: CLIENT_URL,
+    controllers: { auth: new AuthController(new UnusedAuthService()) },
+  });
 }
 
 describe('GET /api/health', () => {

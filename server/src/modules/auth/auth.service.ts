@@ -9,7 +9,12 @@ const EMAIL_TAKEN_MESSAGE = 'Email is already registered';
 // One message for an unknown email and a wrong password, so nobody can probe which emails exist.
 const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password';
 
-export class AuthService {
+export interface IAuthService {
+  register(request: RegisterRequest): Promise<AuthResponse>;
+  login(request: LoginRequest): Promise<AuthResponse>;
+}
+
+export class AuthService implements IAuthService {
   constructor(
     private readonly userRepository: IUserRepository,
     private readonly passwordHasher: IPasswordHasher,
