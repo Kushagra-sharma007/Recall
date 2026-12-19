@@ -44,6 +44,10 @@ class FakeTokenService implements ITokenService {
   createToken(userId: string): string {
     return `token-for-${userId}`;
   }
+
+  verifyToken(token: string): string {
+    return token.replace('token-for-', '');
+  }
 }
 
 function buildNewUser(id: string): User {

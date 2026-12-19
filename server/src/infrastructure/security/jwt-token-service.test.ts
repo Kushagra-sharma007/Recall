@@ -1,5 +1,6 @@
 import jwt, { type JwtPayload } from 'jsonwebtoken';
 
+import { UnauthorizedError } from '../../common/errors/http-errors';
 import { JwtTokenService } from './jwt-token-service';
 
 const SECRET = 'test-secret-that-is-at-least-32-characters';
@@ -29,5 +30,37 @@ describe('JwtTokenService', () => {
     const token = tokenService.createToken(USER_ID);
 
     expect(() => jwt.verify(token, 'a-different-secret-of-32-characters')).toThrow();
+  });
+
+  it('returns the user id from a valid token', () => {
+    const token = tokenService.createToken(USER_ID);
+
+    expect(tokenService.verifyToken(token)).toBe(USER_ID);
+  });
+
+  it('rejects a token signed with another secret', () => {
+    const otherService = new JwtTokenService({
+      secret: 'a-different-secret-of-32-characters',
+      expiresIn: '7d',
+    });
+    const token = otherService.createToken(USER_ID);
+
+    expect(() => tokenService.verifyToken(token)).toThrow(UnauthorizedError);
+  });
+
+  it('rejects an expired token', () => {
+    const token = jwt.sign({}, SECRET, { subject: USER_ID, expiresIn: -1 });
+
+    expect(() => tokenService.verifyToken(token)).toThrow(UnauthorizedError);
+  });
+
+  it('rejects a malformed token', () => {
+    expect(() => tokenService.verifyToken('not-a-jwt')).toThrow(UnauthorizedError);
+  });
+
+  it('rejects a token without a subject', () => {
+    const token = jwt.sign({}, SECRET);
+
+    expect(() => tokenService.verifyToken(token)).toThrow(UnauthorizedError);
   });
 });
