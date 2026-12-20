@@ -1,13 +1,36 @@
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter } from 'react-router';
 
+import { GuestRoute, ProtectedRoute } from '@/app/route-guards';
+import { ComingSoonPage } from '@/components/common/coming-soon-page';
+import { NotFoundPage } from '@/components/common/not-found-page';
+import { AppShell } from '@/components/layout/app-shell';
 import { ROUTES } from '@/constants/routes';
 import { LoginPage } from '@/features/auth/pages/login-page';
 import { SignUpPage } from '@/features/auth/pages/sign-up-page';
 import { TodayPage } from '@/features/dashboard/pages/today-page';
 
 export const router = createBrowserRouter([
-  { path: ROUTES.TODAY, element: <TodayPage /> },
-  { path: ROUTES.LOGIN, element: <LoginPage /> },
-  { path: ROUTES.SIGN_UP, element: <SignUpPage /> },
-  { path: '*', element: <Navigate to={ROUTES.TODAY} replace /> },
+  {
+    element: <GuestRoute />,
+    children: [
+      { path: ROUTES.LOGIN, element: <LoginPage /> },
+      { path: ROUTES.SIGN_UP, element: <SignUpPage /> },
+    ],
+  },
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { path: ROUTES.TODAY, element: <TodayPage /> },
+          { path: ROUTES.TOPICS, element: <ComingSoonPage title="Topics" /> },
+          { path: ROUTES.ADD_TOPIC, element: <ComingSoonPage title="Add topic" /> },
+          { path: ROUTES.STARRED, element: <ComingSoonPage title="Starred" /> },
+          { path: ROUTES.SETTINGS, element: <ComingSoonPage title="Settings" /> },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <NotFoundPage /> },
 ]);

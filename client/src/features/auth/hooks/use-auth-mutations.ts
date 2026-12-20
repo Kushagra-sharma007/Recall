@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 
 import { ROUTES } from '@/constants/routes';
 import type { ApiError } from '@/lib/api-error';
+import { saveEmail } from '@/lib/email-storage';
 import { saveToken } from '@/lib/token-storage';
 
 import { login, register } from '../api';
@@ -24,10 +25,11 @@ export function useLogin(): UseMutationResult<AuthResponse, ApiError, LoginReque
   });
 }
 
-function useSaveTokenAndContinue(): (response: AuthResponse) => void {
+function useSaveTokenAndContinue(): (response: AuthResponse, request: LoginRequest) => void {
   const navigate = useNavigate();
-  return (response) => {
+  return (response, request) => {
     saveToken(response.token);
+    saveEmail(request.email);
     void navigate(ROUTES.TODAY, { replace: true });
   };
 }

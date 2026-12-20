@@ -59,6 +59,30 @@
   background: radial-gradient(ellipse 120% 70% at 50% 115%, var(--night-glow), transparent 70%);
 }
 
+@utility warm-horizon {
+  background: radial-gradient(
+    ellipse 80% 75% at 50% 0%,
+    color-mix(in oklab, var(--primary) 28%, transparent),
+    color-mix(in oklab, var(--primary) 9%, transparent) 50%,
+    transparent 70%
+  );
+}
+
+@utility side-dots {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in oklab, var(--foreground) 14%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 16px 16px;
+  mask-image: radial-gradient(
+    ellipse 90% 70% at 50% 0%,
+    transparent 35%,
+    black 70%,
+    transparent 100%
+  );
+}
+
 @utility stars-small {
   background-image:
     radial-gradient(1px 1px at 18px 32px, var(--star), transparent),
