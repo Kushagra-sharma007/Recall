@@ -13,6 +13,15 @@ export function getBrowserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
+export function formatTimeZoneOffset(timeZone: string): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    timeZoneName: 'longOffset',
+  }).formatToParts(new Date());
+  const offset = parts.find((part) => part.type === 'timeZoneName')?.value ?? 'GMT';
+  return offset.replace('GMT', 'UTC');
+}
+
 export function formatTimeOfDay(time: string): string {
   const [hours = 0, minutes = 0] = time.split(':').map(Number);
   const date = new Date();
