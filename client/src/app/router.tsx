@@ -8,6 +8,7 @@ import { ROUTES } from '@/constants/routes';
 import { LoginPage } from '@/features/auth/pages/login-page';
 import { SignUpPage } from '@/features/auth/pages/sign-up-page';
 import { TodayPage } from '@/features/dashboard/pages/today-page';
+import { SetupPage } from '@/features/settings/pages/setup-page';
 
 export const router = createBrowserRouter([
   {
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
+      { path: ROUTES.SETUP, element: <SetupPage /> },
       {
         element: <AppShell />,
         children: [

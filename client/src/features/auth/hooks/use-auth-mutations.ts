@@ -30,6 +30,6 @@ function useSaveTokenAndContinue(): (response: AuthResponse, request: LoginReque
   return (response, request) => {
     saveToken(response.token);
     saveEmail(request.email);
-    void navigate(ROUTES.TODAY, { replace: true });
+    void navigate(response.isSetupComplete ? ROUTES.TODAY : ROUTES.SETUP, { replace: true });
   };
 }
