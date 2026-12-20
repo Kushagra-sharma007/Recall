@@ -41,6 +41,54 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+@theme {
+  --animate-twinkle: twinkle 8s ease-in-out infinite;
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 0.8;
+    }
+  }
+}
+
+@utility night-sky {
+  background: radial-gradient(ellipse 120% 70% at 50% 115%, var(--night-glow), transparent 70%);
+}
+
+@utility stars-small {
+  background-image:
+    radial-gradient(1px 1px at 18px 32px, var(--star), transparent),
+    radial-gradient(1px 1px at 96px 140px, var(--star), transparent),
+    radial-gradient(1px 1px at 150px 60px, var(--star), transparent),
+    radial-gradient(1px 1px at 60px 190px, var(--star), transparent),
+    radial-gradient(1px 1px at 200px 110px, var(--star), transparent),
+    radial-gradient(1px 1px at 230px 220px, var(--star), transparent);
+  background-size: 260px 260px;
+  opacity: 0.45;
+}
+
+@utility stars-large {
+  background-image:
+    radial-gradient(1.5px 1.5px at 70px 90px, var(--star), transparent),
+    radial-gradient(1.5px 1.5px at 280px 40px, var(--star), transparent),
+    radial-gradient(1.5px 1.5px at 190px 300px, var(--star), transparent),
+    radial-gradient(1.5px 1.5px at 360px 230px, var(--star), transparent);
+  background-size: 420px 420px;
+  opacity: 0.6;
+}
+
+@utility stars-twinkle {
+  background-image:
+    radial-gradient(2px 2px at 120px 150px, var(--star), transparent),
+    radial-gradient(2px 2px at 460px 80px, var(--star), transparent),
+    radial-gradient(2px 2px at 330px 420px, var(--primary), transparent);
+  background-size: 580px 580px;
+}
+
 :root {
   --background: #0b0c10;
   --foreground: #ebeae5;
@@ -65,6 +113,8 @@
   --fading: #e8b34b;
   --weak: #fe7a8a;
   --plan: #8e85fe;
+  --night-glow: #161a2b;
+  --star: #ebeae5;
   --radius: 0.625rem;
 }
 
