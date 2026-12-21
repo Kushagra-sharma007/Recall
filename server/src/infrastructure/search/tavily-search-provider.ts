@@ -12,6 +12,8 @@ const tavilyResponseSchema = z.object({
 });
 
 export class TavilySearchProvider implements ISearchProvider {
+  readonly name = PROVIDER_NAME;
+
   constructor(private readonly apiKey: string) {}
 
   async search(query: string): Promise<SearchResult[]> {
