@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+import { DEFAULT_GEMINI_MODEL } from '../common/constants/ai';
+
 const JWT_SECRET_MIN_LENGTH = 32;
 const DEFAULT_JWT_EXPIRES_IN = '7d';
 /** A number with a time unit, as jsonwebtoken expects: "7d", "12h", "30m". */
@@ -12,6 +14,9 @@ const envSchema = z.object({
   CLIENT_URL: z.url(),
   JWT_SECRET: z.string().min(JWT_SECRET_MIN_LENGTH),
   JWT_EXPIRES_IN: z.string().regex(JWT_EXPIRES_IN_PATTERN).default(DEFAULT_JWT_EXPIRES_IN),
+  GEMINI_API_KEY: z.string().min(1),
+  GEMINI_MODEL: z.string().min(1).default(DEFAULT_GEMINI_MODEL),
+  TAVILY_API_KEY: z.string().min(1),
 });
 
 export type Env = z.infer<typeof envSchema>;

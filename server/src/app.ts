@@ -5,12 +5,15 @@ import { errorHandler } from './common/middleware/error-handler';
 import { notFoundHandler } from './common/middleware/not-found-handler';
 import type { AuthController } from './modules/auth/auth.controller';
 import { createAuthRouter } from './modules/auth/auth.routes';
+import type { LessonController } from './modules/lessons/lesson.controller';
+import { createLessonRouter } from './modules/lessons/lesson.routes';
 import type { SettingsController } from './modules/settings/settings.controller';
 import { createSettingsRouter } from './modules/settings/settings.routes';
 
 export interface AppControllers {
   auth: AuthController;
   settings: SettingsController;
+  lessons: LessonController;
 }
 
 export interface AppDependencies {
@@ -36,6 +39,8 @@ export function createApp(options: AppOptions): Express {
     '/api/settings',
     createSettingsRouter(options.controllers.settings, options.authenticate),
   );
+
+  app.use('/api/lessons', createLessonRouter(options.controllers.lessons, options.authenticate));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

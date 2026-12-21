@@ -1,6 +1,7 @@
 import { AppError } from './app-error';
 import {
   ConflictError,
+  ExternalServiceError,
   NotFoundError,
   RouteNotFoundError,
   UnauthorizedError,
@@ -51,6 +52,16 @@ describe('ConflictError', () => {
     const error = new ConflictError('Email is already registered', 'EMAIL_TAKEN');
 
     expect(error.code).toBe('EMAIL_TAKEN');
+  });
+});
+
+describe('ExternalServiceError', () => {
+  it('names the provider and the reason', () => {
+    const error = new ExternalServiceError('Gemini', 'status 429');
+
+    expect(error.message).toBe('Gemini request failed: status 429');
+    expect(error.statusCode).toBe(502);
+    expect(error.code).toBe('EXTERNAL_SERVICE_FAILED');
   });
 });
 

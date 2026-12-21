@@ -2,6 +2,9 @@ import type { Express, NextFunction, Request, RequestHandler, Response } from 'e
 
 import { type AppDependencies, createApp } from '../app';
 import { AuthController } from '../modules/auth/auth.controller';
+import { LessonController } from '../modules/lessons/lesson.controller';
+import type { ILessonService } from '../modules/lessons/lesson.service';
+import type { LessonPreview } from '../modules/lessons/lesson.types';
 import type { IAuthService } from '../modules/auth/auth.service';
 import type { AuthResponse } from '../modules/auth/auth.types';
 import { SettingsController } from '../modules/settings/settings.controller';
@@ -30,6 +33,12 @@ class UnusedSettingsService implements ISettingsService {
   }
 }
 
+class UnusedLessonService implements ILessonService {
+  previewLesson(): Promise<LessonPreview> {
+    return Promise.reject(new Error('previewLesson is not used in this test'));
+  }
+}
+
 function letEveryoneThrough(_request: Request, _response: Response, next: NextFunction): void {
   next();
 }
@@ -37,6 +46,7 @@ function letEveryoneThrough(_request: Request, _response: Response, next: NextFu
 interface TestAppOverrides {
   authService?: IAuthService;
   settingsService?: ISettingsService;
+  lessonService?: ILessonService;
   authenticate?: RequestHandler;
 }
 
@@ -46,6 +56,7 @@ export function createTestApp(overrides: TestAppOverrides = {}): Express {
     controllers: {
       auth: new AuthController(overrides.authService ?? new UnusedAuthService()),
       settings: new SettingsController(overrides.settingsService ?? new UnusedSettingsService()),
+      lessons: new LessonController(overrides.lessonService ?? new UnusedLessonService()),
     },
   };
   return createApp({ clientUrl: TEST_CLIENT_URL, ...dependencies });
