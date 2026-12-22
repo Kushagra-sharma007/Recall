@@ -17,6 +17,7 @@ const envSchema = z.object({
   GEMINI_API_KEY: z.string().min(1),
   GEMINI_MODEL: z.string().min(1).default(DEFAULT_GEMINI_MODEL),
   TAVILY_API_KEY: z.string().min(1),
+  EXA_API_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

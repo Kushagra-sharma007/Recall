@@ -1,5 +1,7 @@
 export const AI_REQUEST_TIMEOUT_MS = 30_000;
+export const SEARCH_TIMEOUT_MS = 10_000;
 export const SEARCH_MAX_RESULTS = 5;
+export const SOURCE_MAX_CHARACTERS = 1_000;
 export const AI_RESPONSE_ATTEMPTS = 2;
 export const AI_BUSY_RETRY_DELAY_MS = 1_500;
 export const TOPIC_MAX_LENGTH = 200;

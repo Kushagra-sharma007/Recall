@@ -3,8 +3,12 @@ import { requireAuth } from './common/middleware/require-auth';
 import { env } from './config/env';
 import { GeminiProvider } from './infrastructure/llm/gemini-provider';
 import { CachedSearchProvider } from './infrastructure/search/cached-search-provider';
+import { ExaSearchProvider } from './infrastructure/search/exa-search-provider';
+import { FallbackSearchProvider } from './infrastructure/search/fallback-search-provider';
+import type { ISearchProvider } from './infrastructure/search/search-provider';
 import { SourceCacheRepository } from './infrastructure/search/source-cache.repository';
 import { TavilySearchProvider } from './infrastructure/search/tavily-search-provider';
+import { WikipediaSearchProvider } from './infrastructure/search/wikipedia-search-provider';
 import { BcryptPasswordHasher } from './infrastructure/security/bcrypt-password-hasher';
 import { JwtTokenService } from './infrastructure/security/jwt-token-service';
 import { AuthController } from './modules/auth/auth.controller';
@@ -24,12 +28,8 @@ export function createDependencies(): AppDependencies {
   });
   const authService = new AuthService(userRepository, passwordHasher, tokenService);
   const settingsService = new SettingsService(userRepository);
-  const searchProvider = new CachedSearchProvider(
-    new TavilySearchProvider(env.TAVILY_API_KEY),
-    new SourceCacheRepository(),
-  );
   const lessonService = new LessonService(
-    searchProvider,
+    createSearchProvider(),
     new GeminiProvider({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL }),
   );
 
@@ -41,4 +41,16 @@ export function createDependencies(): AppDependencies {
       lessons: new LessonController(lessonService),
     },
   };
+}
+
+function createSearchProvider(): ISearchProvider {
+  const sourceCache = new SourceCacheRepository();
+  const providers: ISearchProvider[] = [
+    new TavilySearchProvider(env.TAVILY_API_KEY),
+    ...(env.EXA_API_KEY ? [new ExaSearchProvider(env.EXA_API_KEY)] : []),
+    new WikipediaSearchProvider(),
+  ];
+  return new FallbackSearchProvider(
+    providers.map((provider) => new CachedSearchProvider(provider, sourceCache)),
+  );
 }
