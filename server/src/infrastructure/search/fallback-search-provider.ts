@@ -1,4 +1,5 @@
 import { ExternalServiceError } from '../../common/errors/http-errors';
+import { logProviderFailure } from '../log-provider-failure';
 import type { ISearchProvider, SearchResult } from './search-provider';
 
 /** Tries the providers in order and returns the first results; a failed or empty search moves on. */
@@ -28,11 +29,4 @@ export class FallbackSearchProvider implements ISearchProvider {
     }
     return [];
   }
-}
-
-function logProviderFailure(error: unknown): void {
-  if (!(error instanceof ExternalServiceError)) {
-    throw error;
-  }
-  console.error(`${error.message}; trying the next search provider`);
 }

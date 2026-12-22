@@ -10,3 +10,4 @@ export const SOURCE_CACHE_TTL_SECONDS = SOURCE_CACHE_DAYS * 24 * 60 * 60;
 export const LESSON_KEY_POINTS = { MIN: 3, MAX: 6 } as const;
 export const LESSON_COMMON_MISTAKES = { MIN: 1, MAX: 4 } as const;
 export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+export const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';

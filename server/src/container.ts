@@ -1,7 +1,10 @@
 import type { AppDependencies } from './app';
 import { requireAuth } from './common/middleware/require-auth';
 import { env } from './config/env';
+import { FallbackLLMProvider } from './infrastructure/llm/fallback-llm-provider';
 import { GeminiProvider } from './infrastructure/llm/gemini-provider';
+import { GroqProvider } from './infrastructure/llm/groq-provider';
+import type { ILLMProvider } from './infrastructure/llm/llm-provider';
 import { CachedSearchProvider } from './infrastructure/search/cached-search-provider';
 import { ExaSearchProvider } from './infrastructure/search/exa-search-provider';
 import { FallbackSearchProvider } from './infrastructure/search/fallback-search-provider';
@@ -28,10 +31,7 @@ export function createDependencies(): AppDependencies {
   });
   const authService = new AuthService(userRepository, passwordHasher, tokenService);
   const settingsService = new SettingsService(userRepository);
-  const lessonService = new LessonService(
-    createSearchProvider(),
-    new GeminiProvider({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL }),
-  );
+  const lessonService = new LessonService(createSearchProvider(), createLLMProvider());
 
   return {
     authenticate: requireAuth(tokenService),
@@ -53,4 +53,13 @@ function createSearchProvider(): ISearchProvider {
   return new FallbackSearchProvider(
     providers.map((provider) => new CachedSearchProvider(provider, sourceCache)),
   );
+}
+
+function createLLMProvider(): ILLMProvider {
+  return new FallbackLLMProvider([
+    new GeminiProvider({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL }),
+    ...(env.GROQ_API_KEY
+      ? [new GroqProvider({ apiKey: env.GROQ_API_KEY, model: env.GROQ_MODEL })]
+      : []),
+  ]);
 }

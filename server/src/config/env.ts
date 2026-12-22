@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
-import { DEFAULT_GEMINI_MODEL } from '../common/constants/ai';
+import { DEFAULT_GEMINI_MODEL, DEFAULT_GROQ_MODEL } from '../common/constants/ai';
 
 const JWT_SECRET_MIN_LENGTH = 32;
 const DEFAULT_JWT_EXPIRES_IN = '7d';
@@ -16,6 +16,8 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().regex(JWT_EXPIRES_IN_PATTERN).default(DEFAULT_JWT_EXPIRES_IN),
   GEMINI_API_KEY: z.string().min(1),
   GEMINI_MODEL: z.string().min(1).default(DEFAULT_GEMINI_MODEL),
+  GROQ_API_KEY: z.string().optional(),
+  GROQ_MODEL: z.string().min(1).default(DEFAULT_GROQ_MODEL),
   TAVILY_API_KEY: z.string().min(1),
   EXA_API_KEY: z.string().optional(),
 });
