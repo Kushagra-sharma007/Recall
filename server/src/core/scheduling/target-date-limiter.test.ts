@@ -40,4 +40,13 @@ describe('TargetDateLimiter', () => {
       expect(limiter.limit({ reviewDate, today, targetDate })).toBe(reviewDate);
     },
   );
+
+  it.each([
+    ['2026-12-23', false],
+    ['2026-12-24', true],
+    ['2026-12-30', true],
+    ['2026-12-31', false],
+  ])('checks whether a review is allowed on %s: %s', (reviewDate, isAllowed) => {
+    expect(limiter.isAllowed({ reviewDate, today, targetDate: '2026-12-30' })).toBe(isAllowed);
+  });
 });

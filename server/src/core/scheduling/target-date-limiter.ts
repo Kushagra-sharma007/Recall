@@ -18,4 +18,8 @@ export class TargetDateLimiter {
     const dayBeforeTarget = addDays(targetDate, -1);
     return dayBeforeTarget < tomorrow ? tomorrow : dayBeforeTarget;
   }
+
+  isAllowed(request: TargetDateLimit): boolean {
+    return request.reviewDate > request.today && this.limit(request) === request.reviewDate;
+  }
 }

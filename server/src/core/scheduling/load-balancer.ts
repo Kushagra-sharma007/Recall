@@ -34,11 +34,8 @@ export class LoadBalancer {
   }
 
   private canMoveTo(date: CalendarDate, request: BalanceRequest): boolean {
-    return date > request.today && this.isWithinTargetDate(date, request) && hasRoom(date, request);
-  }
-
-  private isWithinTargetDate(date: CalendarDate, { today, targetDate }: BalanceRequest): boolean {
-    return this.targetDateLimiter.limit({ reviewDate: date, today, targetDate }) === date;
+    const isAllowed = this.targetDateLimiter.isAllowed({ ...request, reviewDate: date });
+    return isAllowed && hasRoom(date, request);
   }
 }
 
