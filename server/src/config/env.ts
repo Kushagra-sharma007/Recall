@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { z } from 'zod';
 
 const JWT_SECRET_MIN_LENGTH = 32;
-const DEFAULT_JWT_EXPIRES_IN = '7d';
+const DEFAULT_JWT_EXPIRES_IN = '1d';
 /** A number with a time unit, as jsonwebtoken expects: "7d", "12h", "30m". */
 const JWT_EXPIRES_IN_PATTERN = /^\d+(ms|s|m|h|d|w|y)$/;
 
