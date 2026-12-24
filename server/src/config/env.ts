@@ -1,9 +1,17 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+const JWT_SECRET_MIN_LENGTH = 32;
+const DEFAULT_JWT_EXPIRES_IN = '1d';
+/** A number with a time unit, as jsonwebtoken expects: "7d", "12h", "30m". */
+const JWT_EXPIRES_IN_PATTERN = /^\d+(ms|s|m|h|d|w|y)$/;
+
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive(),
   MONGODB_URI: z.string().min(1),
+  CLIENT_URL: z.url(),
+  JWT_SECRET: z.string().min(JWT_SECRET_MIN_LENGTH),
+  JWT_EXPIRES_IN: z.string().regex(JWT_EXPIRES_IN_PATTERN).default(DEFAULT_JWT_EXPIRES_IN),
 });
 
 export type Env = z.infer<typeof envSchema>;

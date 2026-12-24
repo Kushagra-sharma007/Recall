@@ -40,5 +40,9 @@ export default defineConfig([
       eqeqeq: 'error',
     },
   },
+  {
+    files: ['src/constants/**/*.ts'],
+    rules: { '@typescript-eslint/no-magic-numbers': 'off' },
+  },
   prettier,
 ]);

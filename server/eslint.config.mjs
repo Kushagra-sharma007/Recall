@@ -40,5 +40,13 @@ export default defineConfig(
       'max-lines-per-function': 'off',
     },
   },
+  {
+    files: ['src/common/constants/**/*.ts'],
+    rules: { '@typescript-eslint/no-magic-numbers': 'off' },
+  },
+  {
+    files: ['**/*.model.ts'],
+    rules: { '@typescript-eslint/no-unsafe-class-instance-assignment': 'off' },
+  },
   prettier,
 );

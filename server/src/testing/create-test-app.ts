@@ -1,0 +1,52 @@
+import type { Express, NextFunction, Request, RequestHandler, Response } from 'express';
+
+import { type AppDependencies, createApp } from '../app';
+import { AuthController } from '../modules/auth/auth.controller';
+import type { IAuthService } from '../modules/auth/auth.service';
+import type { AuthResponse } from '../modules/auth/auth.types';
+import { SettingsController } from '../modules/settings/settings.controller';
+import type { ISettingsService } from '../modules/settings/settings.service';
+import type { Settings } from '../modules/settings/settings.types';
+
+export const TEST_CLIENT_URL = 'http://localhost:5173';
+
+class UnusedAuthService implements IAuthService {
+  register(): Promise<AuthResponse> {
+    return Promise.reject(new Error('register is not used in this test'));
+  }
+
+  login(): Promise<AuthResponse> {
+    return Promise.reject(new Error('login is not used in this test'));
+  }
+}
+
+class UnusedSettingsService implements ISettingsService {
+  getSettings(): Promise<Settings> {
+    return Promise.reject(new Error('getSettings is not used in this test'));
+  }
+
+  updateSettings(): Promise<Settings> {
+    return Promise.reject(new Error('updateSettings is not used in this test'));
+  }
+}
+
+function letEveryoneThrough(_request: Request, _response: Response, next: NextFunction): void {
+  next();
+}
+
+interface TestAppOverrides {
+  authService?: IAuthService;
+  settingsService?: ISettingsService;
+  authenticate?: RequestHandler;
+}
+
+export function createTestApp(overrides: TestAppOverrides = {}): Express {
+  const dependencies: AppDependencies = {
+    authenticate: overrides.authenticate ?? letEveryoneThrough,
+    controllers: {
+      auth: new AuthController(overrides.authService ?? new UnusedAuthService()),
+      settings: new SettingsController(overrides.settingsService ?? new UnusedSettingsService()),
+    },
+  };
+  return createApp({ clientUrl: TEST_CLIENT_URL, ...dependencies });
+}
