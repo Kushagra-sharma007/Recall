@@ -32,10 +32,6 @@ const userSchema = new Schema(
     passwordHash: { type: String, required: true },
     isSetupComplete: { type: Boolean, default: false },
     settings: { type: settingsSchema, default: () => ({}) },
-    lastReminderSentAt: { type: Date },
-    lastWeeklyReportAt: { type: Date },
-    streak: { type: Number, default: 0 },
-    lastActiveDate: { type: Date },
   },
   { timestamps: true },
 );
