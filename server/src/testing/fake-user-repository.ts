@@ -45,7 +45,6 @@ function buildNewUser(id: string): User {
     passwordHash: '',
     isSetupComplete: false,
     settings: { ...DEFAULT_SETTINGS },
-    streak: 0,
     createdAt,
     updatedAt: createdAt,
   };
