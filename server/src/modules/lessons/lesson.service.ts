@@ -1,5 +1,5 @@
 import { LESSON_TIME_LIMIT_MS } from '../../common/constants/ai';
-import { ExternalServiceError, ValidationError } from '../../common/errors/http-errors';
+import { ExternalServiceError } from '../../common/errors/http-errors';
 import { withTimeLimit } from '../../common/utils/with-time-limit';
 import { generateStructured } from '../../infrastructure/llm/generate-structured';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
@@ -8,6 +8,7 @@ import { buildLessonPrompt } from './lesson.prompt';
 import type { LessonPreview } from './lesson.types';
 import { type GeneratedLesson, lessonAnswerSchema, sourceUrlSchema } from './lesson.validation';
 import { NoSourcesFoundError } from './no-sources-found-error';
+import { NotLearningTopicError } from './not-learning-topic-error';
 
 export interface ILessonService {
   previewLesson(topic: string): Promise<LessonPreview>;
@@ -56,9 +57,7 @@ export class LessonService implements ILessonService {
       lessonAnswerSchema,
     );
     if ('isLearningTopic' in answer) {
-      throw new ValidationError(
-        'This is not a learning topic. Pick something you want to learn and remember, like "Generative AI" or "How black holes form".',
-      );
+      throw new NotLearningTopicError();
     }
     return answer;
   }

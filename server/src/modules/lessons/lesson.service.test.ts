@@ -1,5 +1,6 @@
 import { LESSON_TIME_LIMIT_MS } from '../../common/constants/ai';
-import { ExternalServiceError, ValidationError } from '../../common/errors/http-errors';
+import { ERROR_CODE } from '../../common/constants/error-codes';
+import { ExternalServiceError } from '../../common/errors/http-errors';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
 import type { ISearchProvider, SearchResult } from '../../infrastructure/search/search-provider';
 import { LessonService } from './lesson.service';
@@ -107,9 +108,9 @@ describe('LessonService.previewLesson learning topics', () => {
     const llm = new FakeLlmProvider({ isLearningTopic: false });
     const service = new LessonService(new FakeSearchProvider([SOURCE]), llm);
 
-    await expect(service.previewLesson('give me a funny joke')).rejects.toBeInstanceOf(
-      ValidationError,
-    );
+    await expect(service.previewLesson('give me a funny joke')).rejects.toMatchObject({
+      code: ERROR_CODE.NOT_LEARNING_TOPIC,
+    });
   });
 
   it('accepts a lesson that also says it is a learning topic', async () => {
