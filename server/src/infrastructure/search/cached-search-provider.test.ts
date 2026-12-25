@@ -1,3 +1,4 @@
+import { SOURCE_CACHE_TIMEOUT_MS } from '../../common/constants/ai';
 import { CachedSearchProvider } from './cached-search-provider';
 import type { ISearchProvider, SearchResult } from './search-provider';
 import type { CacheKey, ISourceCacheRepository } from './source-cache.repository';
@@ -89,5 +90,45 @@ describe('CachedSearchProvider', () => {
     );
 
     expect(cachedSearch.name).toBe('Fake search');
+  });
+});
+
+describe('CachedSearchProvider with a broken cache', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'error').mockReturnValue(undefined);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it('searches when the cache cannot be read', async () => {
+    const cache = new FakeSourceCache();
+    jest.spyOn(cache, 'getResults').mockRejectedValue(new Error('Mongo timeout'));
+    const cachedSearch = new CachedSearchProvider(new FakeSearchProvider([SOURCE]), cache);
+
+    await expect(cachedSearch.search('https')).resolves.toEqual([SOURCE]);
+  });
+
+  it('returns the results when they cannot be saved', async () => {
+    const cache = new FakeSourceCache();
+    jest.spyOn(cache, 'saveResults').mockRejectedValue(new Error('Mongo timeout'));
+    const cachedSearch = new CachedSearchProvider(new FakeSearchProvider([SOURCE]), cache);
+
+    await expect(cachedSearch.search('https')).resolves.toEqual([SOURCE]);
+  });
+
+  it('stops waiting for a cache that does not answer', async () => {
+    jest.useFakeTimers();
+    const cache = new FakeSourceCache();
+    jest.spyOn(cache, 'getResults').mockReturnValue(new Promise(() => undefined));
+    const search = new CachedSearchProvider(new FakeSearchProvider([SOURCE]), cache).search(
+      'https',
+    );
+
+    await jest.advanceTimersByTimeAsync(SOURCE_CACHE_TIMEOUT_MS);
+
+    await expect(search).resolves.toEqual([SOURCE]);
   });
 });

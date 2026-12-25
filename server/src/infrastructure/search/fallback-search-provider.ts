@@ -1,5 +1,5 @@
 import { ExternalServiceError } from '../../common/errors/http-errors';
-import { logProviderFailure } from '../log-provider-failure';
+import { logOrRethrowProviderError } from '../log-or-rethrow-provider-error';
 import type { ISearchProvider, SearchResult } from './search-provider';
 
 /** Tries the providers in order and returns the first results; a failed or empty search moves on. */
@@ -17,7 +17,7 @@ export class FallbackSearchProvider implements ISearchProvider {
           return results;
         }
       } catch (error) {
-        logProviderFailure(error);
+        logOrRethrowProviderError(error);
         failureCount += 1;
       }
     }
