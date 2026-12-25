@@ -10,9 +10,12 @@ import type { AuthResponse } from '../modules/auth/auth.types';
 import { SettingsController } from '../modules/settings/settings.controller';
 import type { ISettingsService } from '../modules/settings/settings.service';
 import type { Settings } from '../modules/settings/settings.types';
+import { TopicController } from '../modules/topics/topic.controller';
+import type { ITopicService } from '../modules/topics/topic.service';
+import type { TopicAnalysis } from '../modules/topics/topic.types';
 
 export const TEST_CLIENT_URL = 'http://localhost:5173';
-const TEST_USER_ID = 'test-user';
+export const TEST_USER_ID = 'test-user';
 
 class UnusedAuthService implements IAuthService {
   register(): Promise<AuthResponse> {
@@ -40,6 +43,12 @@ class UnusedLessonService implements ILessonService {
   }
 }
 
+class UnusedTopicService implements ITopicService {
+  analyzeTopic(): Promise<TopicAnalysis> {
+    return Promise.reject(new Error('analyzeTopic is not used in this test'));
+  }
+}
+
 function logInTestUser(request: Request, _response: Response, next: NextFunction): void {
   request.userId = TEST_USER_ID;
   next();
@@ -49,6 +58,7 @@ interface TestAppOverrides {
   authService?: IAuthService;
   settingsService?: ISettingsService;
   lessonService?: ILessonService;
+  topicService?: ITopicService;
   authenticate?: RequestHandler;
 }
 
@@ -59,6 +69,7 @@ export function createTestApp(overrides: TestAppOverrides = {}): Express {
       auth: new AuthController(overrides.authService ?? new UnusedAuthService()),
       settings: new SettingsController(overrides.settingsService ?? new UnusedSettingsService()),
       lessons: new LessonController(overrides.lessonService ?? new UnusedLessonService()),
+      topics: new TopicController(overrides.topicService ?? new UnusedTopicService()),
     },
   };
   return createApp({ clientUrl: TEST_CLIENT_URL, ...dependencies });

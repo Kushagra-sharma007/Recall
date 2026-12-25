@@ -9,11 +9,14 @@ import type { LessonController } from './modules/lessons/lesson.controller';
 import { createLessonRouter } from './modules/lessons/lesson.routes';
 import type { SettingsController } from './modules/settings/settings.controller';
 import { createSettingsRouter } from './modules/settings/settings.routes';
+import type { TopicController } from './modules/topics/topic.controller';
+import { createTopicRouter } from './modules/topics/topic.routes';
 
 export interface AppControllers {
   auth: AuthController;
   settings: SettingsController;
   lessons: LessonController;
+  topics: TopicController;
 }
 
 export interface AppDependencies {
@@ -41,6 +44,7 @@ export function createApp(options: AppOptions): Express {
   );
 
   app.use('/api/lessons', createLessonRouter(options.controllers.lessons, options.authenticate));
+  app.use('/api/topics', createTopicRouter(options.controllers.topics, options.authenticate));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

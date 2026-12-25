@@ -1,0 +1,28 @@
+import { type RequestHandler, Router } from 'express';
+
+import { ANALYSIS_RATE_LIMIT } from '../../common/constants/topics';
+import { limitRequestsPerUser } from '../../common/middleware/limit-requests-per-user';
+import { validateBody } from '../../common/middleware/validate-body';
+import type { TopicController } from './topic.controller';
+import { analyzeTopicRequestSchema } from './topic.validation';
+
+export function createTopicRouter(
+  controller: TopicController,
+  authenticate: RequestHandler,
+): Router {
+  const router = Router();
+
+  router.use(authenticate);
+  router.post(
+    '/analyze',
+    validateBody(analyzeTopicRequestSchema),
+    limitRequestsPerUser({
+      maxRequests: ANALYSIS_RATE_LIMIT.MAX_REQUESTS,
+      windowMs: ANALYSIS_RATE_LIMIT.WINDOW_MS,
+      message: 'Too many topics, please wait a minute and try again',
+    }),
+    (request, response) => controller.analyze(request, response),
+  );
+
+  return router;
+}

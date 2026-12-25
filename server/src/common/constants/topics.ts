@@ -5,6 +5,13 @@ export const TOPIC_MODE = {
 
 export type TopicMode = (typeof TOPIC_MODE)[keyof typeof TOPIC_MODE];
 
+/** Article and YouTube links get their own input types when they are supported. */
+export const INPUT_TYPE = { TOPIC: 'TOPIC' } as const;
+
+export type InputType = (typeof INPUT_TYPE)[keyof typeof INPUT_TYPE];
+
+export const ANALYSIS_TIME_LIMIT_MS = 45_000;
+export const ANALYSIS_RATE_LIMIT = { MAX_REQUESTS: 5, WINDOW_MS: 60_000 } as const;
 export const SUBTOPIC_COUNT = { MIN: 1, MAX: 15 } as const;
 export const SUBTOPIC_MINUTES = { MIN: 5, MAX: 20 } as const;
 export const SUBTOPIC_TITLE_MAX_WORDS = 8;

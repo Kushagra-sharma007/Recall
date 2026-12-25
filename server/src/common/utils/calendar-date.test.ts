@@ -1,4 +1,15 @@
-import { addDays, getDaysBetween } from './calendar-date';
+import { addDays, getCalendarDate, getDaysBetween } from './calendar-date';
+
+describe('getCalendarDate', () => {
+  it.each([
+    ['Asia/Kolkata', '2026-12-26'],
+    ['America/New_York', '2026-12-25'],
+  ])('returns the day it is in %s', (timeZone, expectedDate) => {
+    const moment = new Date('2026-12-25T20:00:00Z');
+
+    expect(getCalendarDate(moment, timeZone)).toBe(expectedDate);
+  });
+});
 
 describe('addDays', () => {
   it('adds days within a month', () => {

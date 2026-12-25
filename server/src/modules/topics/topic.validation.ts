@@ -1,8 +1,14 @@
 import { z } from 'zod';
 
+import { TOPIC_MAX_LENGTH } from '../../common/constants/ai';
 import { SUBTOPIC_COUNT, SUBTOPIC_MINUTES } from '../../common/constants/topics';
 import type { Subtopic } from '../../core/planning/plan-sizer';
 import { refusedTopicSchema } from '../lessons/lesson.validation';
+import type { AnalyzeTopicRequest } from './topic.types';
+
+export const analyzeTopicRequestSchema = z.object({
+  input: z.string().trim().min(1, 'Enter a topic').max(TOPIC_MAX_LENGTH),
+}) satisfies z.ZodType<AnalyzeTopicRequest>;
 
 const subtopicSchema = z.object({
   title: z.string().trim().min(1),
