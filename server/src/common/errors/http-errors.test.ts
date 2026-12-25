@@ -4,6 +4,7 @@ import {
   ExternalServiceError,
   NotFoundError,
   RouteNotFoundError,
+  TooManyRequestsError,
   UnauthorizedError,
   ValidationError,
 } from './http-errors';
@@ -82,6 +83,7 @@ describe('http errors', () => {
     [400, new ValidationError('Email is not valid')],
     [401, new UnauthorizedError('Token is missing')],
     [409, new ConflictError('Email is already registered')],
+    [429, new TooManyRequestsError('Too many lessons')],
   ];
 
   const codesWithErrors: [string, AppError][] = [
@@ -90,6 +92,7 @@ describe('http errors', () => {
     ['VALIDATION_FAILED', new ValidationError('Email is not valid')],
     ['UNAUTHORIZED', new UnauthorizedError('Token is missing')],
     ['CONFLICT', new ConflictError('Email is already registered')],
+    ['TOO_MANY_REQUESTS', new TooManyRequestsError('Too many lessons')],
   ];
 
   const namesWithErrors: [string, AppError][] = [
@@ -98,6 +101,7 @@ describe('http errors', () => {
     ['ValidationError', new ValidationError('Email is not valid')],
     ['UnauthorizedError', new UnauthorizedError('Token is missing')],
     ['ConflictError', new ConflictError('Email is already registered')],
+    ['TooManyRequestsError', new TooManyRequestsError('Too many lessons')],
   ];
 
   it.each(namesWithErrors)('%s is an AppError and an Error', (_name, error) => {

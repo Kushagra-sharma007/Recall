@@ -12,6 +12,7 @@ import type { ISettingsService } from '../modules/settings/settings.service';
 import type { Settings } from '../modules/settings/settings.types';
 
 export const TEST_CLIENT_URL = 'http://localhost:5173';
+const TEST_USER_ID = 'test-user';
 
 class UnusedAuthService implements IAuthService {
   register(): Promise<AuthResponse> {
@@ -39,7 +40,8 @@ class UnusedLessonService implements ILessonService {
   }
 }
 
-function letEveryoneThrough(_request: Request, _response: Response, next: NextFunction): void {
+function logInTestUser(request: Request, _response: Response, next: NextFunction): void {
+  request.userId = TEST_USER_ID;
   next();
 }
 
@@ -52,7 +54,7 @@ interface TestAppOverrides {
 
 export function createTestApp(overrides: TestAppOverrides = {}): Express {
   const dependencies: AppDependencies = {
-    authenticate: overrides.authenticate ?? letEveryoneThrough,
+    authenticate: overrides.authenticate ?? logInTestUser,
     controllers: {
       auth: new AuthController(overrides.authService ?? new UnusedAuthService()),
       settings: new SettingsController(overrides.settingsService ?? new UnusedSettingsService()),
