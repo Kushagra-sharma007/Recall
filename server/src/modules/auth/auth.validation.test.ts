@@ -23,6 +23,17 @@ describe('registerSchema', () => {
     );
   });
 
+  it('accepts a password of 72 characters and rejects a longer one', () => {
+    const longestPassword = 'a'.repeat(72);
+
+    expect(registerSchema.safeParse({ ...VALID_REGISTER, password: longestPassword }).success).toBe(
+      true,
+    );
+    expect(
+      registerSchema.safeParse({ ...VALID_REGISTER, password: `${longestPassword}a` }).success,
+    ).toBe(false);
+  });
+
   it('rejects an invalid email', () => {
     expect(registerSchema.safeParse({ ...VALID_REGISTER, email: 'rahul' }).success).toBe(false);
   });
@@ -35,5 +46,11 @@ describe('registerSchema', () => {
 describe('loginSchema', () => {
   it('rejects an empty password', () => {
     expect(loginSchema.safeParse({ email: 'rahul@test.com', password: '' }).success).toBe(false);
+  });
+
+  it('still accepts a long password, so accounts made before the limit can log in', () => {
+    const request = { email: 'rahul@test.com', password: 'a'.repeat(100) };
+
+    expect(loginSchema.safeParse(request).success).toBe(true);
   });
 });
