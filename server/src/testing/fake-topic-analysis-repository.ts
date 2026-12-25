@@ -15,12 +15,17 @@ export class FakeTopicAnalysisRepository implements ITopicAnalysisRepository {
     return Promise.resolve(savedAnalysis);
   }
 
-  takeForUser(id: string, userId: string): Promise<SavedTopicAnalysis> {
+  getForUser(id: string, userId: string): Promise<SavedTopicAnalysis> {
     const analysis = this.analyses.get(id);
     if (analysis?.userId !== userId) {
       return Promise.reject(new NotFoundError('Topic analysis', id));
     }
-    this.analyses.delete(id);
     return Promise.resolve(analysis);
+  }
+
+  async takeForUser(id: string, userId: string): Promise<SavedTopicAnalysis> {
+    const analysis = await this.getForUser(id, userId);
+    this.analyses.delete(id);
+    return analysis;
   }
 }

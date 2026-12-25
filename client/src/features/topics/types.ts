@@ -17,16 +17,30 @@ export interface AnalyzeTopicRequest {
   input: string;
 }
 
-export interface TopicAnalysis {
+/** The plan for one choice of minutes per day. */
+export interface PlanPreview {
+  minutesPerDay: number;
+  suggestedDays: number;
+  endDate: string;
+  days: SizedDay[];
+}
+
+export interface TopicAnalysis extends PlanPreview {
   analysisId: string;
   inputType: 'TOPIC';
   suggestedMode: TopicMode;
   totalMinutes: number;
-  minutesPerDay: number;
-  suggestedDays: number;
-  endDate: string;
   subtopics: Subtopic[];
-  days: SizedDay[];
+}
+
+export interface CheckTargetDateRequest {
+  analysisId: string;
+  targetDate: string;
+}
+
+export interface TargetDateCheck {
+  /** Present only when the plan would end after the target date. */
+  fasterPlan?: PlanPreview;
 }
 
 export interface CreateTopicRequest {

@@ -2,36 +2,29 @@ import { CircleCheck, Play } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { NOT_FOUND_CODE, TOPIC_MODE } from '@/constants/topics';
-import { FormAlert } from '@/features/auth/components/form-alert';
-import type { ApiError } from '@/lib/api-error';
+import { TOPIC_MODE } from '@/constants/topics';
 
-import { useCreateTopic } from '../hooks/use-topic-mutations';
-import type { TopicAnalysis, TopicMode } from '../types';
+import type { TopicMode } from '../types';
 
 interface StartActionsProps {
-  analysis: TopicAnalysis;
-  onAddAnother: () => void;
+  suggestedMode: TopicMode;
+  isSaving: boolean;
+  onStart: (mode: TopicMode) => void;
 }
 
-export function StartActions({ analysis, onAddAnother }: StartActionsProps): ReactElement {
-  const creation = useCreateTopic();
-  const isPlan = analysis.suggestedMode === TOPIC_MODE.PLAN;
+export function StartActions({
+  suggestedMode,
+  isSaving,
+  onStart,
+}: StartActionsProps): ReactElement {
+  const isPlan = suggestedMode === TOPIC_MODE.PLAN;
 
-  function startAs(mode: TopicMode): void {
-    creation.mutate({ analysisId: analysis.analysisId, mode });
-  }
-
-  if (creation.isSuccess) {
-    return <TopicSaved onAddAnother={onAddAnother} />;
-  }
   return (
     <div className="grid gap-3">
-      {creation.isError && <FormAlert message={getStartErrorMessage(creation.error)} />}
       <Button
-        disabled={creation.isPending}
+        disabled={isSaving}
         onClick={() => {
-          startAs(analysis.suggestedMode);
+          onStart(suggestedMode);
         }}
         className="h-14 rounded-full text-base font-semibold"
       >
@@ -41,9 +34,9 @@ export function StartActions({ analysis, onAddAnother }: StartActionsProps): Rea
       {isPlan && (
         <Button
           variant="outline"
-          disabled={creation.isPending}
+          disabled={isSaving}
           onClick={() => {
-            startAs(TOPIC_MODE.SINGLE_LESSON);
+            onStart(TOPIC_MODE.SINGLE_LESSON);
           }}
           className="h-11 rounded-full"
         >
@@ -55,7 +48,7 @@ export function StartActions({ analysis, onAddAnother }: StartActionsProps): Rea
   );
 }
 
-function TopicSaved({ onAddAnother }: { onAddAnother: () => void }): ReactElement {
+export function TopicSaved({ onAddAnother }: { onAddAnother: () => void }): ReactElement {
   return (
     <div className="grid gap-4 rounded-2xl border bg-card p-6">
       <p role="status" className="flex items-center gap-2 font-semibold">
@@ -67,10 +60,4 @@ function TopicSaved({ onAddAnother }: { onAddAnother: () => void }): ReactElemen
       </Button>
     </div>
   );
-}
-
-function getStartErrorMessage(error: ApiError): string {
-  return error.code === NOT_FOUND_CODE
-    ? 'This suggestion has expired. Go back and analyze the topic again.'
-    : error.message;
 }

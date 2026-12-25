@@ -6,9 +6,10 @@ import { UnauthorizedError } from '../../common/errors/http-errors';
 import { createTestApp, TEST_USER_ID } from '../../testing/create-test-app';
 import type { ITopicAnalysisService } from './topic-analysis.service';
 import type { ITopicService } from './topic.service';
-import type { CreatedTopic, TopicAnalysis } from './topic.types';
+import type { CreatedTopic, TargetDateCheck, TopicAnalysis } from './topic.types';
 
 const ANALYZE_PATH = '/api/topics/analyze';
+const TARGET_DATE_PATH = '/api/topics/target-date';
 const TOPICS_PATH = '/api/topics';
 const SUBTOPIC = { title: 'What is Generative AI', minutes: 15 };
 const ANALYSIS: TopicAnalysis = {
@@ -23,6 +24,9 @@ const ANALYSIS: TopicAnalysis = {
   days: [{ dayNumber: 1, minutes: 15, subtopics: [SUBTOPIC] }],
 };
 
+const TARGET_DATE_CHECK: TargetDateCheck = {
+  fasterPlan: { minutesPerDay: 40, suggestedDays: 1, endDate: '2026-12-25', days: ANALYSIS.days },
+};
 const CREATED_TOPIC: CreatedTopic = { topicId: 'topic-1' };
 const CREATE_REQUEST = {
   analysisId: 'analysis-1',
@@ -33,6 +37,7 @@ const CREATE_REQUEST = {
 
 class FakeTopicAnalysisService implements ITopicAnalysisService {
   readonly analyzeTopic = jest.fn(() => Promise.resolve(ANALYSIS));
+  readonly checkTargetDate = jest.fn(() => Promise.resolve(TARGET_DATE_CHECK));
 }
 
 class FakeTopicService implements ITopicService {
@@ -82,6 +87,29 @@ describe('POST /api/topics/analyze', () => {
     const response = await request(app).post(ANALYZE_PATH).send({ input: 'Generative AI' });
 
     expect(response.status).toBe(429);
+  });
+});
+
+describe('POST /api/topics/target-date', () => {
+  const checkRequest = { analysisId: 'analysis-1', targetDate: '2026-12-31' };
+
+  it('returns the faster plan for the logged-in user', async () => {
+    const topicAnalysisService = new FakeTopicAnalysisService();
+    const app = createTestApp({ topicAnalysisService });
+
+    const response = await request(app).post(TARGET_DATE_PATH).send(checkRequest);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(TARGET_DATE_CHECK);
+    expect(topicAnalysisService.checkTargetDate).toHaveBeenCalledWith(TEST_USER_ID, checkRequest);
+  });
+
+  it('returns 400 when the date is missing', async () => {
+    const app = createTestApp({ topicAnalysisService: new FakeTopicAnalysisService() });
+
+    const response = await request(app).post(TARGET_DATE_PATH).send({ analysisId: 'analysis-1' });
+
+    expect(response.status).toBe(400);
   });
 });
 

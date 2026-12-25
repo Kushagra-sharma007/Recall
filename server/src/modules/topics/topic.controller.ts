@@ -6,12 +6,19 @@ import type { ITopicAnalysisService } from './topic-analysis.service';
 import type { ITopicService } from './topic.service';
 import type {
   AnalyzeTopicRequest,
+  CheckTargetDateRequest,
   CreatedTopic,
   CreateTopicRequest,
+  TargetDateCheck,
   TopicAnalysis,
 } from './topic.types';
 
 type AnalyzeTopicHttpRequest = Request<Record<string, string>, TopicAnalysis, AnalyzeTopicRequest>;
+type CheckTargetDateHttpRequest = Request<
+  Record<string, string>,
+  TargetDateCheck,
+  CheckTargetDateRequest
+>;
 type CreateTopicHttpRequest = Request<Record<string, string>, CreatedTopic, CreateTopicRequest>;
 
 export class TopicController {
@@ -29,6 +36,17 @@ export class TopicController {
       request.body.input,
     );
     response.status(HTTP_STATUS.OK).json(analysis);
+  }
+
+  async checkTargetDate(
+    request: CheckTargetDateHttpRequest,
+    response: Response<TargetDateCheck>,
+  ): Promise<void> {
+    const check = await this.topicAnalysisService.checkTargetDate(
+      getAuthenticatedUserId(request),
+      request.body,
+    );
+    response.status(HTTP_STATUS.OK).json(check);
   }
 
   async create(request: CreateTopicHttpRequest, response: Response<CreatedTopic>): Promise<void> {

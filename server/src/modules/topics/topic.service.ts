@@ -1,11 +1,11 @@
 import { PLAN_DAY_STATUS, TOPIC_MODE } from '../../common/constants/topics';
-import { ValidationError } from '../../common/errors/http-errors';
 import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-date';
 import type { PlanSizer, SizedDay, Subtopic } from '../../core/planning/plan-sizer';
 import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { IUserRepository } from '../users/user.repository';
 import type { PlanDayRecord } from './plan-day.model';
 import type { IPlanDayRepository } from './plan-day.repository';
+import { ensureTargetDateIsAfter } from './target-date';
 import type { ITopicAnalysisRepository } from './topic-analysis.repository';
 import type { ITopicRepository } from './topic.repository';
 import type { CreatedTopic, CreateTopicRequest } from './topic.types';
@@ -69,13 +69,6 @@ export class TopicService implements ITopicService {
     const dailyLimit = mode === TOPIC_MODE.SINGLE_LESSON ? Infinity : minutesPerDay;
     return this.dependencies.planSizer.size({ subtopics, minutesPerDay: dailyLimit, startDate })
       .days;
-  }
-}
-
-function ensureTargetDateIsAfter(today: CalendarDate, targetDate?: CalendarDate): void {
-  if (targetDate !== undefined && targetDate <= today) {
-    const message = 'The target date must be after today';
-    throw new ValidationError(message, [{ field: 'targetDate', message }]);
   }
 }
 

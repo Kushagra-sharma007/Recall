@@ -13,7 +13,7 @@ import type { Settings } from '../modules/settings/settings.types';
 import type { ITopicAnalysisService } from '../modules/topics/topic-analysis.service';
 import { TopicController } from '../modules/topics/topic.controller';
 import type { ITopicService } from '../modules/topics/topic.service';
-import type { CreatedTopic, TopicAnalysis } from '../modules/topics/topic.types';
+import type { CreatedTopic, TargetDateCheck, TopicAnalysis } from '../modules/topics/topic.types';
 
 export const TEST_CLIENT_URL = 'http://localhost:5173';
 export const TEST_USER_ID = 'test-user';
@@ -53,6 +53,10 @@ class UnusedTopicService implements ITopicService {
 class UnusedTopicAnalysisService implements ITopicAnalysisService {
   analyzeTopic(): Promise<TopicAnalysis> {
     return Promise.reject(new Error('analyzeTopic is not used in this test'));
+  }
+
+  checkTargetDate(): Promise<TargetDateCheck> {
+    return Promise.reject(new Error('checkTargetDate is not used in this test'));
   }
 }
 
