@@ -1,8 +1,10 @@
 import { AppError } from './app-error';
 import {
   ConflictError,
+  ExternalServiceError,
   NotFoundError,
   RouteNotFoundError,
+  TooManyRequestsError,
   UnauthorizedError,
   ValidationError,
 } from './http-errors';
@@ -54,6 +56,16 @@ describe('ConflictError', () => {
   });
 });
 
+describe('ExternalServiceError', () => {
+  it('names the provider and the reason', () => {
+    const error = new ExternalServiceError('Gemini', 'status 429');
+
+    expect(error.message).toBe('Gemini request failed: status 429');
+    expect(error.statusCode).toBe(502);
+    expect(error.code).toBe('EXTERNAL_SERVICE_FAILED');
+  });
+});
+
 describe('AppError.toResponseBody', () => {
   it('returns the code and the message', () => {
     const error = new ConflictError('Email is already registered');
@@ -71,6 +83,7 @@ describe('http errors', () => {
     [400, new ValidationError('Email is not valid')],
     [401, new UnauthorizedError('Token is missing')],
     [409, new ConflictError('Email is already registered')],
+    [429, new TooManyRequestsError('Too many lessons')],
   ];
 
   const codesWithErrors: [string, AppError][] = [
@@ -79,6 +92,7 @@ describe('http errors', () => {
     ['VALIDATION_FAILED', new ValidationError('Email is not valid')],
     ['UNAUTHORIZED', new UnauthorizedError('Token is missing')],
     ['CONFLICT', new ConflictError('Email is already registered')],
+    ['TOO_MANY_REQUESTS', new TooManyRequestsError('Too many lessons')],
   ];
 
   const namesWithErrors: [string, AppError][] = [
@@ -87,6 +101,7 @@ describe('http errors', () => {
     ['ValidationError', new ValidationError('Email is not valid')],
     ['UnauthorizedError', new UnauthorizedError('Token is missing')],
     ['ConflictError', new ConflictError('Email is already registered')],
+    ['TooManyRequestsError', new TooManyRequestsError('Too many lessons')],
   ];
 
   it.each(namesWithErrors)('%s is an AppError and an Error', (_name, error) => {

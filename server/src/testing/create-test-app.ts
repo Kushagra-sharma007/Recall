@@ -2,6 +2,9 @@ import type { Express, NextFunction, Request, RequestHandler, Response } from 'e
 
 import { type AppDependencies, createApp } from '../app';
 import { AuthController } from '../modules/auth/auth.controller';
+import { LessonController } from '../modules/lessons/lesson.controller';
+import type { ILessonService } from '../modules/lessons/lesson.service';
+import type { LessonPreview } from '../modules/lessons/lesson.types';
 import type { IAuthService } from '../modules/auth/auth.service';
 import type { AuthResponse } from '../modules/auth/auth.types';
 import { SettingsController } from '../modules/settings/settings.controller';
@@ -9,6 +12,7 @@ import type { ISettingsService } from '../modules/settings/settings.service';
 import type { Settings } from '../modules/settings/settings.types';
 
 export const TEST_CLIENT_URL = 'http://localhost:5173';
+const TEST_USER_ID = 'test-user';
 
 class UnusedAuthService implements IAuthService {
   register(): Promise<AuthResponse> {
@@ -30,22 +34,31 @@ class UnusedSettingsService implements ISettingsService {
   }
 }
 
-function letEveryoneThrough(_request: Request, _response: Response, next: NextFunction): void {
+class UnusedLessonService implements ILessonService {
+  previewLesson(): Promise<LessonPreview> {
+    return Promise.reject(new Error('previewLesson is not used in this test'));
+  }
+}
+
+function logInTestUser(request: Request, _response: Response, next: NextFunction): void {
+  request.userId = TEST_USER_ID;
   next();
 }
 
 interface TestAppOverrides {
   authService?: IAuthService;
   settingsService?: ISettingsService;
+  lessonService?: ILessonService;
   authenticate?: RequestHandler;
 }
 
 export function createTestApp(overrides: TestAppOverrides = {}): Express {
   const dependencies: AppDependencies = {
-    authenticate: overrides.authenticate ?? letEveryoneThrough,
+    authenticate: overrides.authenticate ?? logInTestUser,
     controllers: {
       auth: new AuthController(overrides.authService ?? new UnusedAuthService()),
       settings: new SettingsController(overrides.settingsService ?? new UnusedSettingsService()),
+      lessons: new LessonController(overrides.lessonService ?? new UnusedLessonService()),
     },
   };
   return createApp({ clientUrl: TEST_CLIENT_URL, ...dependencies });

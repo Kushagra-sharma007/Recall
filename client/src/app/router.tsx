@@ -8,6 +8,7 @@ import { ROUTES } from '@/constants/routes';
 import { LoginPage } from '@/features/auth/pages/login-page';
 import { SignUpPage } from '@/features/auth/pages/sign-up-page';
 import { TodayPage } from '@/features/dashboard/pages/today-page';
+import { AddTopicPage } from '@/features/lessons/pages/add-topic-page';
 import { SettingsPage } from '@/features/settings/pages/settings-page';
 import { SetupPage } from '@/features/settings/pages/setup-page';
 
@@ -28,7 +29,7 @@ export const router = createBrowserRouter([
         children: [
           { path: ROUTES.TODAY, element: <TodayPage /> },
           { path: ROUTES.TOPICS, element: <ComingSoonPage title="Topics" /> },
-          { path: ROUTES.ADD_TOPIC, element: <ComingSoonPage title="Add topic" /> },
+          { path: ROUTES.ADD_TOPIC, element: <AddTopicPage /> },
           { path: ROUTES.STARRED, element: <ComingSoonPage title="Starred" /> },
           { path: ROUTES.SETTINGS, element: <SettingsPage /> },
         ],

@@ -47,3 +47,19 @@ export class ConflictError extends AppError {
     super(message, HTTP_STATUS.CONFLICT, code);
   }
 }
+
+export class TooManyRequestsError extends AppError {
+  constructor(message: string) {
+    super(message, HTTP_STATUS.TOO_MANY_REQUESTS, ERROR_CODE.TOO_MANY_REQUESTS);
+  }
+}
+
+export class ExternalServiceError extends AppError {
+  constructor(provider: string, reason: string) {
+    super(
+      `${provider} request failed: ${reason}`,
+      HTTP_STATUS.BAD_GATEWAY,
+      ERROR_CODE.EXTERNAL_SERVICE_FAILED,
+    );
+  }
+}
