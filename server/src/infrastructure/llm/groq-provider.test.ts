@@ -31,6 +31,15 @@ describe('GroqProvider', () => {
     expect(requestInit?.body).toContain('"model":"test-model"');
   });
 
+  it('limits the length of the answer', async () => {
+    const fetchSpy = mockFetchAnswer('{}');
+
+    await new GroqProvider(OPTIONS).generateJson('prompt');
+
+    const [, requestInit] = fetchSpy.mock.calls[0] ?? [];
+    expect(requestInit?.body).toContain('"max_completion_tokens":4096');
+  });
+
   it('throws an ExternalServiceError when the answer is not JSON', async () => {
     mockFetchAnswer('not json');
 

@@ -40,6 +40,15 @@ describe('GeminiProvider', () => {
     );
   });
 
+  it('limits the length of the answer', async () => {
+    const fetchSpy = mockFetchResponse(200, geminiBody('{}'));
+
+    await new GeminiProvider(OPTIONS).generateJson('prompt');
+
+    const [, requestInit] = fetchSpy.mock.calls[0] ?? [];
+    expect(requestInit?.body).toContain('"maxOutputTokens":2048');
+  });
+
   it('throws an ExternalServiceError when the answer is not JSON', async () => {
     mockFetchResponse(200, geminiBody('not json'));
 

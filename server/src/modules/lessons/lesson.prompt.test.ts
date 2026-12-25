@@ -31,4 +31,15 @@ describe('buildLessonPrompt', () => {
 
     expect(prompt.split('</sources>')).toHaveLength(2);
   });
+
+  it.each([
+    ['overview', 60],
+    ['keyPoints', 25],
+    ['example', 60],
+    ['commonMistakes', 25],
+  ])('asks for a short %s, at most %i words', (field, maxWords) => {
+    const prompt = buildLessonPrompt('Docker', [createSource()]);
+
+    expect(prompt).toMatch(new RegExp(`- ${field}: .*at most ${maxWords} words`));
+  });
 });

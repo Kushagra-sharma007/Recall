@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { AI_BUSY_RETRY_DELAY_MS, AI_REQUEST_TIMEOUT_MS } from '../../common/constants/ai';
+import {
+  AI_BUSY_RETRY_DELAY_MS,
+  AI_MAX_OUTPUT_TOKENS,
+  AI_REQUEST_TIMEOUT_MS,
+} from '../../common/constants/ai';
 import { HTTP_STATUS } from '../../common/constants/http-status';
 import { ExternalServiceError } from '../../common/errors/http-errors';
 import type { ILLMProvider } from './llm-provider';
@@ -63,7 +67,10 @@ export class GeminiProvider implements ILLMProvider {
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.options.apiKey },
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json' },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            maxOutputTokens: AI_MAX_OUTPUT_TOKENS.GEMINI,
+          },
         }),
         signal: AbortSignal.timeout(AI_REQUEST_TIMEOUT_MS),
       });
