@@ -4,6 +4,7 @@ import {
   type Entity,
   type StoredRecord,
 } from '../../common/repositories/base.repository';
+import { EmailTakenError } from './email-taken-error';
 import { UserModel, type UserRecord } from './user.model';
 
 export type User = Entity<UserRecord>;
@@ -19,10 +20,23 @@ export interface IUserRepository {
 
 const USER_ENTITY_NAME = 'User';
 const EMAIL_FIELD = 'email';
+const DUPLICATE_KEY_CODE = 11000;
 
 export class UserRepository extends BaseRepository<UserRecord> implements IUserRepository {
   constructor() {
     super(UserModel, USER_ENTITY_NAME);
+  }
+
+  // Two sign ups at the same moment both pass existsByEmail; the unique index stops the second.
+  override async create(data: Partial<UserRecord>): Promise<User> {
+    try {
+      return await super.create(data);
+    } catch (error) {
+      if (isDuplicateKeyError(error)) {
+        throw new EmailTakenError();
+      }
+      throw error;
+    }
   }
 
   async existsByEmail(email: string): Promise<boolean> {
@@ -43,6 +57,10 @@ export class UserRepository extends BaseRepository<UserRecord> implements IUserR
   async saveSettingsAndCompleteSetup(id: string, settings: UserSettings): Promise<User> {
     return this.updateById(id, { settings, isSetupComplete: true });
   }
+}
+
+function isDuplicateKeyError(error: unknown): boolean {
+  return error instanceof Error && 'code' in error && error.code === DUPLICATE_KEY_CODE;
 }
 
 // Stored emails are trimmed and lowercased by the model, so lookups must match that form.

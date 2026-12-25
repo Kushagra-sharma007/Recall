@@ -1,5 +1,5 @@
 import { ExternalServiceError } from '../../common/errors/http-errors';
-import { logProviderFailure } from '../log-provider-failure';
+import { logOrRethrowProviderError } from '../log-or-rethrow-provider-error';
 import type { ILLMProvider } from './llm-provider';
 
 /** Tries the language models in order and returns the first answer. */
@@ -11,7 +11,7 @@ export class FallbackLLMProvider implements ILLMProvider {
       try {
         return await provider.generateJson(prompt);
       } catch (error) {
-        logProviderFailure(error);
+        logOrRethrowProviderError(error);
       }
     }
     throw new ExternalServiceError(

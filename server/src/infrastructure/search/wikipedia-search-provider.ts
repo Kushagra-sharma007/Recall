@@ -9,8 +9,8 @@ import { requestJson } from '../request-json';
 import type { ISearchProvider, SearchResult } from './search-provider';
 
 const WIKIPEDIA_API_URL = 'https://en.wikipedia.org/w/api.php';
-/** Wikipedia refuses requests that do not name their client. */
-const USER_AGENT = 'learning-app/1.0';
+/** Wikipedia asks every client for a name and a way to contact it. */
+const USER_AGENT = 'recall-learning-app/1.0 (https://github.com/Kushagra-sharma007/Recall)';
 
 const wikipediaResponseSchema = z.object({
   // Wikipedia leaves "query" out when nothing matches.

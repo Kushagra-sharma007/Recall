@@ -27,6 +27,15 @@ describe('WikipediaSearchProvider', () => {
     await expect(new WikipediaSearchProvider().search('zzzz')).resolves.toEqual([]);
   });
 
+  it('tells Wikipedia how to contact us', async () => {
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(new Response('{}'));
+
+    await new WikipediaSearchProvider().search('https');
+
+    const headers = new Headers(fetchSpy.mock.calls[0]?.[1]?.headers);
+    expect(headers.get('User-Agent')).toContain('https://github.com/');
+  });
+
   it('leaves out pages without an extract', async () => {
     mockFetchBody({ query: { pages: [{ ...HTTPS_PAGE, extract: '' }] } });
 

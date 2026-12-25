@@ -48,6 +48,12 @@ export class ConflictError extends AppError {
   }
 }
 
+export class TooManyRequestsError extends AppError {
+  constructor(message: string) {
+    super(message, HTTP_STATUS.TOO_MANY_REQUESTS, ERROR_CODE.TOO_MANY_REQUESTS);
+  }
+}
+
 export class ExternalServiceError extends AppError {
   constructor(provider: string, reason: string) {
     super(

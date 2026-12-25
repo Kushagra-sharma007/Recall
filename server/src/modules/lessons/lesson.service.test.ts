@@ -1,7 +1,9 @@
+import { LESSON_TIME_LIMIT_MS } from '../../common/constants/ai';
 import { ExternalServiceError, ValidationError } from '../../common/errors/http-errors';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
 import type { ISearchProvider, SearchResult } from '../../infrastructure/search/search-provider';
 import { LessonService } from './lesson.service';
+import { NoSourcesFoundError } from './no-sources-found-error';
 
 const SOURCE: SearchResult = {
   title: 'Generative AI',
@@ -41,7 +43,17 @@ class FakeLlmProvider implements ILLMProvider {
   }
 }
 
+class HangingLlmProvider implements ILLMProvider {
+  generateJson(): Promise<unknown> {
+    return new Promise(() => undefined);
+  }
+}
+
 describe('LessonService.previewLesson', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('returns the generated lesson with the topic as title and the source links', async () => {
     const service = new LessonService(new FakeSearchProvider([SOURCE]), new FakeLlmProvider());
 
@@ -61,10 +73,32 @@ describe('LessonService.previewLesson', () => {
     expect(llm.lastPrompt).toContain(SOURCE.content);
   });
 
-  it('throws an ExternalServiceError when no sources are found', async () => {
+  it('throws a NoSourcesFoundError when no sources are found', async () => {
     const service = new LessonService(new FakeSearchProvider([]), new FakeLlmProvider());
 
-    await expect(service.previewLesson('xyz')).rejects.toBeInstanceOf(ExternalServiceError);
+    await expect(service.previewLesson('xyz')).rejects.toBeInstanceOf(NoSourcesFoundError);
+  });
+
+  it.each(['', '/wiki/genai', 'javascript:alert(1)'])(
+    'leaves out a source whose link is "%s"',
+    async (url) => {
+      const search = new FakeSearchProvider([{ ...SOURCE, url }, SOURCE]);
+      const service = new LessonService(search, new FakeLlmProvider());
+
+      const lesson = await service.previewLesson('Generative AI');
+
+      expect(lesson.sources).toEqual([{ title: SOURCE.title, url: SOURCE.url }]);
+    },
+  );
+
+  it('stops waiting when the lesson takes longer than the time limit', async () => {
+    jest.useFakeTimers();
+    const service = new LessonService(new FakeSearchProvider([SOURCE]), new HangingLlmProvider());
+    const check = expect(service.previewLesson('GenAI')).rejects.toThrow(ExternalServiceError);
+
+    await jest.advanceTimersByTimeAsync(LESSON_TIME_LIMIT_MS);
+
+    await check;
   });
 });
 
