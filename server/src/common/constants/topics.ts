@@ -10,6 +10,15 @@ export const INPUT_TYPE = { TOPIC: 'TOPIC' } as const;
 
 export type InputType = (typeof INPUT_TYPE)[keyof typeof INPUT_TYPE];
 
+/** A locked day opens on the day after the previous one is completed. */
+export const PLAN_DAY_STATUS = {
+  LOCKED: 'LOCKED',
+  AVAILABLE: 'AVAILABLE',
+  COMPLETED: 'COMPLETED',
+} as const;
+
+export type PlanDayStatus = (typeof PLAN_DAY_STATUS)[keyof typeof PLAN_DAY_STATUS];
+
 export const ANALYSIS_TIME_LIMIT_MS = 45_000;
 export const ANALYSIS_RATE_LIMIT = { MAX_REQUESTS: 5, WINDOW_MS: 60_000 } as const;
 export const SUBTOPIC_COUNT = { MIN: 1, MAX: 15 } as const;
