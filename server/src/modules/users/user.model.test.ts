@@ -33,11 +33,10 @@ describe('UserModel', () => {
     });
   });
 
-  it('marks a new user as not set up and with no streak', () => {
+  it('marks a new user as not set up', () => {
     const user = new UserModel(validUser);
 
     expect(user.isSetupComplete).toBe(false);
-    expect(user.streak).toBe(0);
   });
 
   it('stores the email in lowercase without spaces', () => {

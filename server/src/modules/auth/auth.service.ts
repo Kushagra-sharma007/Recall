@@ -1,12 +1,11 @@
-import { ERROR_CODE } from '../../common/constants/error-codes';
-import { ConflictError, NotFoundError, UnauthorizedError } from '../../common/errors/http-errors';
+import { NotFoundError, UnauthorizedError } from '../../common/errors/http-errors';
 import type { IPasswordHasher } from '../../infrastructure/security/password-hasher';
 import type { ITokenService } from '../../infrastructure/security/token-service';
+import { EmailTakenError } from '../users/email-taken-error';
 import type { IUserRepository, User } from '../users/user.repository';
 import type { AuthResponse, LoginRequest, RegisterRequest } from './auth.types';
 
-const EMAIL_TAKEN_MESSAGE = 'Email is already registered';
-// One message for an unknown email and a wrong password, so nobody can probe which emails exist.
+// One message for an unknown email and a wrong password, so it does not say which one was wrong.
 const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password';
 
 export interface IAuthService {
@@ -23,7 +22,7 @@ export class AuthService implements IAuthService {
 
   async register(request: RegisterRequest): Promise<AuthResponse> {
     if (await this.userRepository.existsByEmail(request.email)) {
-      throw new ConflictError(EMAIL_TAKEN_MESSAGE, ERROR_CODE.EMAIL_TAKEN);
+      throw new EmailTakenError();
     }
     const passwordHash = await this.passwordHasher.hash(request.password);
     const user = await this.userRepository.create({
