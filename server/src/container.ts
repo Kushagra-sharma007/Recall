@@ -1,8 +1,8 @@
 import type { AppDependencies } from './app';
 import { requireAuth } from './common/middleware/require-auth';
 import { env } from './config/env';
-import { GeminiProvider } from './infrastructure/llm/gemini-provider';
-import { TavilySearchProvider } from './infrastructure/search/tavily-search-provider';
+import { ProviderFactory } from './infrastructure/provider-factory';
+import { SourceCacheRepository } from './infrastructure/search/source-cache.repository';
 import { BcryptPasswordHasher } from './infrastructure/security/bcrypt-password-hasher';
 import { JwtTokenService } from './infrastructure/security/jwt-token-service';
 import { AuthController } from './modules/auth/auth.controller';
@@ -22,9 +22,10 @@ export function createDependencies(): AppDependencies {
   });
   const authService = new AuthService(userRepository, passwordHasher, tokenService);
   const settingsService = new SettingsService(userRepository);
+  const providerFactory = new ProviderFactory(env, new SourceCacheRepository());
   const lessonService = new LessonService(
-    new TavilySearchProvider(env.TAVILY_API_KEY),
-    new GeminiProvider({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL }),
+    providerFactory.createSearchProvider(),
+    providerFactory.createLLMProvider(),
   );
 
   return {

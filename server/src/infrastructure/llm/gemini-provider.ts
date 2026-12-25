@@ -4,6 +4,7 @@ import { AI_BUSY_RETRY_DELAY_MS, AI_REQUEST_TIMEOUT_MS } from '../../common/cons
 import { HTTP_STATUS } from '../../common/constants/http-status';
 import { ExternalServiceError } from '../../common/errors/http-errors';
 import type { ILLMProvider } from './llm-provider';
+import { parseJsonText } from './parse-json-text';
 
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 const PROVIDER_NAME = 'Gemini';
@@ -43,7 +44,7 @@ export class GeminiProvider implements ILLMProvider {
       throw new ExternalServiceError(PROVIDER_NAME, 'unexpected response shape');
     }
     const text = parsed.data.candidates[0]?.content.parts.map((part) => part.text).join('') ?? '';
-    return parseJsonText(text);
+    return parseJsonText(PROVIDER_NAME, text);
   }
 
   private async sendPromptWithBusyRetry(prompt: string): Promise<Response> {
@@ -81,12 +82,4 @@ function isBusy(status: number): boolean {
 
 function wait(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
-
-function parseJsonText(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new ExternalServiceError(PROVIDER_NAME, 'the answer was not valid JSON');
-  }
 }

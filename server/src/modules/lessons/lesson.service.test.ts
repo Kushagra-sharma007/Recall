@@ -23,6 +23,8 @@ const GENERATED_LESSON = {
 };
 
 class FakeSearchProvider implements ISearchProvider {
+  readonly name = 'Fake search';
+
   constructor(private readonly results: SearchResult[]) {}
 
   search(): Promise<SearchResult[]> {
