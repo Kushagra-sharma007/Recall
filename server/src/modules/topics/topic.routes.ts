@@ -4,7 +4,7 @@ import { ANALYSIS_RATE_LIMIT } from '../../common/constants/topics';
 import { limitRequestsPerUser } from '../../common/middleware/limit-requests-per-user';
 import { validateBody } from '../../common/middleware/validate-body';
 import type { TopicController } from './topic.controller';
-import { analyzeTopicRequestSchema } from './topic.validation';
+import { analyzeTopicRequestSchema, createTopicRequestSchema } from './topic.validation';
 
 export function createTopicRouter(
   controller: TopicController,
@@ -22,6 +22,9 @@ export function createTopicRouter(
       message: 'Too many topics, please wait a minute and try again',
     }),
     (request, response) => controller.analyze(request, response),
+  );
+  router.post('/', validateBody(createTopicRequestSchema), (request, response) =>
+    controller.create(request, response),
   );
 
   return router;

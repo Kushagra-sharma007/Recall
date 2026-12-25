@@ -20,7 +20,11 @@ export const PLAN_DAY_STATUS = {
 export type PlanDayStatus = (typeof PLAN_DAY_STATUS)[keyof typeof PLAN_DAY_STATUS];
 
 export const ANALYSIS_TIME_LIMIT_MS = 45_000;
+/** An analysis that never becomes a topic is deleted after a day. */
+export const ANALYSIS_TTL_SECONDS = 24 * 60 * 60;
 export const ANALYSIS_RATE_LIMIT = { MAX_REQUESTS: 5, WINDOW_MS: 60_000 } as const;
 export const SUBTOPIC_COUNT = { MIN: 1, MAX: 15 } as const;
 export const SUBTOPIC_MINUTES = { MIN: 5, MAX: 20 } as const;
 export const SUBTOPIC_TITLE_MAX_WORDS = 8;
+/** From the shortest daily study time up to the longest topic in one day (15 subtopics of 20). */
+export const PLAN_MINUTES_PER_DAY = { MIN: 10, MAX: 300 } as const;

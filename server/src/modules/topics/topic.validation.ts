@@ -1,14 +1,26 @@
 import { z } from 'zod';
 
 import { TOPIC_MAX_LENGTH } from '../../common/constants/ai';
-import { SUBTOPIC_COUNT, SUBTOPIC_MINUTES } from '../../common/constants/topics';
+import {
+  PLAN_MINUTES_PER_DAY,
+  SUBTOPIC_COUNT,
+  SUBTOPIC_MINUTES,
+  TOPIC_MODE,
+} from '../../common/constants/topics';
 import type { Subtopic } from '../../core/planning/plan-sizer';
 import { refusedTopicSchema } from '../lessons/lesson.validation';
-import type { AnalyzeTopicRequest } from './topic.types';
+import type { AnalyzeTopicRequest, CreateTopicRequest } from './topic.types';
 
 export const analyzeTopicRequestSchema = z.object({
   input: z.string().trim().min(1, 'Enter a topic').max(TOPIC_MAX_LENGTH),
 }) satisfies z.ZodType<AnalyzeTopicRequest>;
+
+export const createTopicRequestSchema = z.object({
+  analysisId: z.string().min(1),
+  mode: z.enum(TOPIC_MODE),
+  targetDate: z.iso.date('Must be a real date, for example 2026-12-31').optional(),
+  minutesPerDay: z.int().min(PLAN_MINUTES_PER_DAY.MIN).max(PLAN_MINUTES_PER_DAY.MAX).optional(),
+}) satisfies z.ZodType<CreateTopicRequest>;
 
 const subtopicSchema = z.object({
   title: z.string().trim().min(1),

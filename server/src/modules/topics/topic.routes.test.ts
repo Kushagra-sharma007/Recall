@@ -4,12 +4,15 @@ import { ERROR_CODE } from '../../common/constants/error-codes';
 import { ANALYSIS_RATE_LIMIT, INPUT_TYPE, TOPIC_MODE } from '../../common/constants/topics';
 import { UnauthorizedError } from '../../common/errors/http-errors';
 import { createTestApp, TEST_USER_ID } from '../../testing/create-test-app';
+import type { ITopicAnalysisService } from './topic-analysis.service';
 import type { ITopicService } from './topic.service';
-import type { TopicAnalysis } from './topic.types';
+import type { CreatedTopic, TopicAnalysis } from './topic.types';
 
 const ANALYZE_PATH = '/api/topics/analyze';
+const TOPICS_PATH = '/api/topics';
 const SUBTOPIC = { title: 'What is Generative AI', minutes: 15 };
 const ANALYSIS: TopicAnalysis = {
+  analysisId: 'analysis-1',
   inputType: INPUT_TYPE.TOPIC,
   suggestedMode: TOPIC_MODE.SINGLE_LESSON,
   totalMinutes: 15,
@@ -20,24 +23,36 @@ const ANALYSIS: TopicAnalysis = {
   days: [{ dayNumber: 1, minutes: 15, subtopics: [SUBTOPIC] }],
 };
 
-class FakeTopicService implements ITopicService {
+const CREATED_TOPIC: CreatedTopic = { topicId: 'topic-1' };
+const CREATE_REQUEST = {
+  analysisId: 'analysis-1',
+  mode: TOPIC_MODE.PLAN,
+  targetDate: '2026-12-31',
+  minutesPerDay: 30,
+};
+
+class FakeTopicAnalysisService implements ITopicAnalysisService {
   readonly analyzeTopic = jest.fn(() => Promise.resolve(ANALYSIS));
+}
+
+class FakeTopicService implements ITopicService {
+  readonly createTopic = jest.fn(() => Promise.resolve(CREATED_TOPIC));
 }
 
 describe('POST /api/topics/analyze', () => {
   it('returns the analysis of the trimmed topic for the logged-in user', async () => {
-    const topicService = new FakeTopicService();
-    const app = createTestApp({ topicService });
+    const topicAnalysisService = new FakeTopicAnalysisService();
+    const app = createTestApp({ topicAnalysisService });
 
     const response = await request(app).post(ANALYZE_PATH).send({ input: '  Generative AI  ' });
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual(ANALYSIS);
-    expect(topicService.analyzeTopic).toHaveBeenCalledWith(TEST_USER_ID, 'Generative AI');
+    expect(topicAnalysisService.analyzeTopic).toHaveBeenCalledWith(TEST_USER_ID, 'Generative AI');
   });
 
   it('returns 400 when the topic is empty', async () => {
-    const app = createTestApp({ topicService: new FakeTopicService() });
+    const app = createTestApp({ topicAnalysisService: new FakeTopicAnalysisService() });
 
     const response = await request(app).post(ANALYZE_PATH).send({ input: '   ' });
 
@@ -47,7 +62,7 @@ describe('POST /api/topics/analyze', () => {
 
   it('returns 401 when the learner is not logged in', async () => {
     const app = createTestApp({
-      topicService: new FakeTopicService(),
+      topicAnalysisService: new FakeTopicAnalysisService(),
       authenticate: (_request, _response, next) => {
         next(new UnauthorizedError('No token'));
       },
@@ -59,7 +74,7 @@ describe('POST /api/topics/analyze', () => {
   });
 
   it('returns 429 when a user analyzes too many topics in a minute', async () => {
-    const app = createTestApp({ topicService: new FakeTopicService() });
+    const app = createTestApp({ topicAnalysisService: new FakeTopicAnalysisService() });
     for (let count = 0; count < ANALYSIS_RATE_LIMIT.MAX_REQUESTS; count++) {
       await request(app).post(ANALYZE_PATH).send({ input: 'Generative AI' });
     }
@@ -67,5 +82,43 @@ describe('POST /api/topics/analyze', () => {
     const response = await request(app).post(ANALYZE_PATH).send({ input: 'Generative AI' });
 
     expect(response.status).toBe(429);
+  });
+});
+
+describe('POST /api/topics', () => {
+  it('creates the topic for the logged-in user', async () => {
+    const topicService = new FakeTopicService();
+    const app = createTestApp({ topicService });
+
+    const response = await request(app).post(TOPICS_PATH).send(CREATE_REQUEST);
+
+    expect(response.status).toBe(201);
+    expect(response.body).toEqual(CREATED_TOPIC);
+    expect(topicService.createTopic).toHaveBeenCalledWith(TEST_USER_ID, CREATE_REQUEST);
+  });
+
+  it('accepts a topic without a target date and minutes per day', async () => {
+    const app = createTestApp({ topicService: new FakeTopicService() });
+    const { analysisId, mode } = CREATE_REQUEST;
+
+    const response = await request(app).post(TOPICS_PATH).send({ analysisId, mode });
+
+    expect(response.status).toBe(201);
+  });
+
+  it.each([
+    ['a mode that does not exist', { mode: 'MONTHLY' }],
+    ['a date that does not exist', { targetDate: '2026-02-30' }],
+    ['too few minutes per day', { minutesPerDay: 0 }],
+    ['an empty analysis id', { analysisId: '' }],
+  ])('returns 400 for %s', async (_description, wrongField) => {
+    const app = createTestApp({ topicService: new FakeTopicService() });
+
+    const response = await request(app)
+      .post(TOPICS_PATH)
+      .send({ ...CREATE_REQUEST, ...wrongField });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: { code: ERROR_CODE.VALIDATION_FAILED } });
   });
 });

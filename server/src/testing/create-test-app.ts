@@ -10,9 +10,10 @@ import type { AuthResponse } from '../modules/auth/auth.types';
 import { SettingsController } from '../modules/settings/settings.controller';
 import type { ISettingsService } from '../modules/settings/settings.service';
 import type { Settings } from '../modules/settings/settings.types';
+import type { ITopicAnalysisService } from '../modules/topics/topic-analysis.service';
 import { TopicController } from '../modules/topics/topic.controller';
 import type { ITopicService } from '../modules/topics/topic.service';
-import type { TopicAnalysis } from '../modules/topics/topic.types';
+import type { CreatedTopic, TopicAnalysis } from '../modules/topics/topic.types';
 
 export const TEST_CLIENT_URL = 'http://localhost:5173';
 export const TEST_USER_ID = 'test-user';
@@ -44,6 +45,12 @@ class UnusedLessonService implements ILessonService {
 }
 
 class UnusedTopicService implements ITopicService {
+  createTopic(): Promise<CreatedTopic> {
+    return Promise.reject(new Error('createTopic is not used in this test'));
+  }
+}
+
+class UnusedTopicAnalysisService implements ITopicAnalysisService {
   analyzeTopic(): Promise<TopicAnalysis> {
     return Promise.reject(new Error('analyzeTopic is not used in this test'));
   }
@@ -59,6 +66,7 @@ interface TestAppOverrides {
   settingsService?: ISettingsService;
   lessonService?: ILessonService;
   topicService?: ITopicService;
+  topicAnalysisService?: ITopicAnalysisService;
   authenticate?: RequestHandler;
 }
 
@@ -69,7 +77,10 @@ export function createTestApp(overrides: TestAppOverrides = {}): Express {
       auth: new AuthController(overrides.authService ?? new UnusedAuthService()),
       settings: new SettingsController(overrides.settingsService ?? new UnusedSettingsService()),
       lessons: new LessonController(overrides.lessonService ?? new UnusedLessonService()),
-      topics: new TopicController(overrides.topicService ?? new UnusedTopicService()),
+      topics: new TopicController(
+        overrides.topicService ?? new UnusedTopicService(),
+        overrides.topicAnalysisService ?? new UnusedTopicAnalysisService(),
+      ),
     },
   };
   return createApp({ clientUrl: TEST_CLIENT_URL, ...dependencies });

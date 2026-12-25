@@ -1,56 +1,90 @@
-import { ANALYSIS_TIME_LIMIT_MS, INPUT_TYPE } from '../../common/constants/topics';
-import { ExternalServiceError } from '../../common/errors/http-errors';
-import { getCalendarDate } from '../../common/utils/calendar-date';
-import { withTimeLimit } from '../../common/utils/with-time-limit';
-import type { PlanSizer } from '../../core/planning/plan-sizer';
-import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
-import type { ISearchProvider } from '../../infrastructure/search/search-provider';
-import { findSources } from '../lessons/find-sources';
+import { PLAN_DAY_STATUS, TOPIC_MODE } from '../../common/constants/topics';
+import { ValidationError } from '../../common/errors/http-errors';
+import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-date';
+import type { PlanSizer, SizedDay, Subtopic } from '../../core/planning/plan-sizer';
+import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { IUserRepository } from '../users/user.repository';
-import { generateSubtopics } from './generate-subtopics';
-import type { TopicAnalysis } from './topic.types';
+import type { PlanDayRecord } from './plan-day.model';
+import type { IPlanDayRepository } from './plan-day.repository';
+import type { ITopicAnalysisRepository } from './topic-analysis.repository';
+import type { ITopicRepository } from './topic.repository';
+import type { CreatedTopic, CreateTopicRequest } from './topic.types';
 
 export interface ITopicService {
-  analyzeTopic(userId: string, topic: string): Promise<TopicAnalysis>;
+  createTopic(userId: string, request: CreateTopicRequest): Promise<CreatedTopic>;
 }
 
 export interface TopicServiceDependencies {
   readonly userRepository: IUserRepository;
-  readonly searchProvider: ISearchProvider;
-  readonly llmProvider: ILLMProvider;
+  readonly analysisRepository: ITopicAnalysisRepository;
+  readonly topicRepository: ITopicRepository;
+  readonly planDayRepository: IPlanDayRepository;
   readonly planSizer: PlanSizer;
+  readonly transactionRunner: ITransactionRunner;
+}
+
+interface NewTopic extends CreateTopicRequest {
+  userId: string;
+  minutesPerDay: number;
+  startDate: CalendarDate;
 }
 
 export class TopicService implements ITopicService {
   constructor(private readonly dependencies: TopicServiceDependencies) {}
 
-  analyzeTopic(userId: string, topic: string): Promise<TopicAnalysis> {
-    return withTimeLimit(
-      this.createAnalysis(userId, topic),
-      ANALYSIS_TIME_LIMIT_MS,
-      new ExternalServiceError('Topic', 'this is taking too long, please try again'),
-    );
+  async createTopic(userId: string, request: CreateTopicRequest): Promise<CreatedTopic> {
+    const { userRepository, transactionRunner } = this.dependencies;
+    const { settings } = await userRepository.getById(userId);
+    const today = getCalendarDate(new Date(), settings.timeZone);
+    ensureTargetDateIsAfter(today, request.targetDate);
+
+    const minutesPerDay = request.minutesPerDay ?? settings.dailyMinutes;
+    const newTopic = { ...request, userId, minutesPerDay, startDate: today };
+    return transactionRunner.run(() => this.saveTopicWithDays(newTopic));
   }
 
-  private async createAnalysis(userId: string, topic: string): Promise<TopicAnalysis> {
-    const { userRepository, searchProvider, llmProvider, planSizer } = this.dependencies;
-    const { settings } = await userRepository.getById(userId);
-    const sources = await findSources(searchProvider, topic);
-    const subtopics = await generateSubtopics(llmProvider, topic, sources);
-    const plan = planSizer.size({
-      subtopics,
-      minutesPerDay: settings.dailyMinutes,
-      startDate: getCalendarDate(new Date(), settings.timeZone),
+  private async saveTopicWithDays(newTopic: NewTopic): Promise<CreatedTopic> {
+    const { analysisRepository, topicRepository, planDayRepository } = this.dependencies;
+    const { analysisId, userId, mode, minutesPerDay, targetDate } = newTopic;
+    const { title, inputType, subtopics } = await analysisRepository.takeForUser(
+      analysisId,
+      userId,
+    );
+    const topic = await topicRepository.create({
+      userId,
+      title,
+      inputType,
+      mode,
+      minutesPerDay,
+      targetDate,
     });
-    return {
-      inputType: INPUT_TYPE.TOPIC,
-      suggestedMode: plan.mode,
-      totalMinutes: plan.totalMinutes,
-      minutesPerDay: settings.dailyMinutes,
-      suggestedDays: plan.days.length,
-      endDate: plan.endDate,
-      subtopics,
-      days: plan.days,
-    };
+    const days = this.splitIntoDays(subtopics, newTopic);
+    await planDayRepository.createMany(days.map((day) => toPlanDay(topic.id, day)));
+    return { topicId: topic.id };
   }
+
+  private splitIntoDays(subtopics: readonly Subtopic[], newTopic: NewTopic): readonly SizedDay[] {
+    const { mode, minutesPerDay, startDate } = newTopic;
+    // A single lesson covers the whole topic, so all of it goes into one day.
+    const dailyLimit = mode === TOPIC_MODE.SINGLE_LESSON ? Infinity : minutesPerDay;
+    return this.dependencies.planSizer.size({ subtopics, minutesPerDay: dailyLimit, startDate })
+      .days;
+  }
+}
+
+function ensureTargetDateIsAfter(today: CalendarDate, targetDate?: CalendarDate): void {
+  if (targetDate !== undefined && targetDate <= today) {
+    const message = 'The target date must be after today';
+    throw new ValidationError(message, [{ field: 'targetDate', message }]);
+  }
+}
+
+function toPlanDay(topicId: string, day: SizedDay): PlanDayRecord {
+  return {
+    topicId,
+    dayNumber: day.dayNumber,
+    subtopics: [...day.subtopics],
+    estimatedMinutes: day.minutes,
+    status: day.dayNumber === 1 ? PLAN_DAY_STATUS.AVAILABLE : PLAN_DAY_STATUS.LOCKED,
+  };
 }

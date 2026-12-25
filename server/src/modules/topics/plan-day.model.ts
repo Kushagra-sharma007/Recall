@@ -11,7 +11,7 @@ export interface PlanDayRecord {
   status: PlanDayStatus;
 }
 
-const subtopicSchema = new Schema<Subtopic>(
+export const subtopicSchema = new Schema<Subtopic>(
   {
     title: { type: String, required: true },
     minutes: { type: Number, required: true },

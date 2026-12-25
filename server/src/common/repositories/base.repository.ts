@@ -43,13 +43,13 @@ export abstract class BaseRepository<TRecord> {
   }
 
   // A malformed id would make Mongoose throw a CastError (500); it simply matches no record.
-  private ensureValidId(id: string): void {
+  protected ensureValidId(id: string): void {
     if (!isObjectIdOrHexString(id)) {
       throw new NotFoundError(this.entityName, id);
     }
   }
 
-  private toFoundEntity(record: StoredRecord<TRecord> | null, id: string): Entity<TRecord> {
+  protected toFoundEntity(record: StoredRecord<TRecord> | null, id: string): Entity<TRecord> {
     if (record === null) {
       throw new NotFoundError(this.entityName, id);
     }
