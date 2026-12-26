@@ -1,4 +1,4 @@
-import type { InputType, TopicMode } from '../../common/constants/topics';
+import type { InputType, PlanDayStatus, TopicMode } from '../../common/constants/topics';
 import type { CalendarDate } from '../../common/utils/calendar-date';
 import type { SizedDay, Subtopic } from '../../core/planning/plan-sizer';
 
@@ -43,4 +43,21 @@ export interface CreateTopicRequest {
 
 export interface CreatedTopic {
   topicId: string;
+}
+
+export interface TopicSummary {
+  topicId: string;
+  title: string;
+  mode: TopicMode;
+  targetDate?: CalendarDate;
+  completedDays: number;
+  totalDays: number;
+}
+
+export interface TopicDay extends SizedDay {
+  readonly status: PlanDayStatus;
+}
+
+export interface TopicDetail extends TopicSummary {
+  days: readonly TopicDay[];
 }

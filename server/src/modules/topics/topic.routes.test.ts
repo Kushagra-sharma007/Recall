@@ -1,12 +1,23 @@
 import request from 'supertest';
 
 import { ERROR_CODE } from '../../common/constants/error-codes';
-import { ANALYSIS_RATE_LIMIT, INPUT_TYPE, TOPIC_MODE } from '../../common/constants/topics';
-import { UnauthorizedError } from '../../common/errors/http-errors';
+import {
+  ANALYSIS_RATE_LIMIT,
+  INPUT_TYPE,
+  PLAN_DAY_STATUS,
+  TOPIC_MODE,
+} from '../../common/constants/topics';
+import { NotFoundError, UnauthorizedError } from '../../common/errors/http-errors';
 import { createTestApp, TEST_USER_ID } from '../../testing/create-test-app';
 import type { ITopicAnalysisService } from './topic-analysis.service';
 import type { ITopicService } from './topic.service';
-import type { CreatedTopic, TargetDateCheck, TopicAnalysis } from './topic.types';
+import type {
+  CreatedTopic,
+  TargetDateCheck,
+  TopicAnalysis,
+  TopicDetail,
+  TopicSummary,
+} from './topic.types';
 
 const ANALYZE_PATH = '/api/topics/analyze';
 const TARGET_DATE_PATH = '/api/topics/target-date';
@@ -35,6 +46,18 @@ const CREATE_REQUEST = {
   minutesPerDay: 30,
 };
 
+const TOPIC_SUMMARY: TopicSummary = {
+  topicId: 'topic-1',
+  title: 'Generative AI',
+  mode: TOPIC_MODE.SINGLE_LESSON,
+  completedDays: 0,
+  totalDays: 1,
+};
+const TOPIC_DETAIL: TopicDetail = {
+  ...TOPIC_SUMMARY,
+  days: [{ dayNumber: 1, status: PLAN_DAY_STATUS.AVAILABLE, minutes: 15, subtopics: [SUBTOPIC] }],
+};
+
 class FakeTopicAnalysisService implements ITopicAnalysisService {
   readonly analyzeTopic = jest.fn(() => Promise.resolve(ANALYSIS));
   readonly checkTargetDate = jest.fn(() => Promise.resolve(TARGET_DATE_CHECK));
@@ -42,6 +65,9 @@ class FakeTopicAnalysisService implements ITopicAnalysisService {
 
 class FakeTopicService implements ITopicService {
   readonly createTopic = jest.fn(() => Promise.resolve(CREATED_TOPIC));
+  readonly getTopics = jest.fn(() => Promise.resolve([TOPIC_SUMMARY]));
+  readonly getTopic = jest.fn(() => Promise.resolve(TOPIC_DETAIL));
+  readonly deleteTopic = jest.fn(() => Promise.resolve());
 }
 
 describe('POST /api/topics/analyze', () => {
@@ -148,5 +174,55 @@ describe('POST /api/topics', () => {
 
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ error: { code: ERROR_CODE.VALIDATION_FAILED } });
+  });
+});
+
+describe('GET /api/topics', () => {
+  it('returns the topics of the logged-in user', async () => {
+    const topicService = new FakeTopicService();
+    const app = createTestApp({ topicService });
+
+    const response = await request(app).get(TOPICS_PATH);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([TOPIC_SUMMARY]);
+    expect(topicService.getTopics).toHaveBeenCalledWith(TEST_USER_ID);
+  });
+});
+
+describe('GET /api/topics/:topicId', () => {
+  it('returns the topic with its days', async () => {
+    const topicService = new FakeTopicService();
+    const app = createTestApp({ topicService });
+
+    const response = await request(app).get(`${TOPICS_PATH}/topic-1`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(TOPIC_DETAIL);
+    expect(topicService.getTopic).toHaveBeenCalledWith(TEST_USER_ID, 'topic-1');
+  });
+
+  it('returns 404 when the topic does not exist', async () => {
+    const topicService = new FakeTopicService();
+    topicService.getTopic.mockRejectedValue(new NotFoundError('Topic', 'topic-9'));
+    const app = createTestApp({ topicService });
+
+    const response = await request(app).get(`${TOPICS_PATH}/topic-9`);
+
+    expect(response.status).toBe(404);
+    expect(response.body).toMatchObject({ error: { code: ERROR_CODE.NOT_FOUND } });
+  });
+});
+
+describe('DELETE /api/topics/:topicId', () => {
+  it('deletes the topic and answers without a body', async () => {
+    const topicService = new FakeTopicService();
+    const app = createTestApp({ topicService });
+
+    const response = await request(app).delete(`${TOPICS_PATH}/topic-1`);
+
+    expect(response.status).toBe(204);
+    expect(response.text).toBe('');
+    expect(topicService.deleteTopic).toHaveBeenCalledWith(TEST_USER_ID, 'topic-1');
   });
 });

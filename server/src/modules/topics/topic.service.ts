@@ -4,14 +4,24 @@ import type { PlanSizer, SizedDay, Subtopic } from '../../core/planning/plan-siz
 import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { IUserRepository } from '../users/user.repository';
 import type { PlanDayRecord } from './plan-day.model';
-import type { IPlanDayRepository } from './plan-day.repository';
+import type { IPlanDayRepository, PlanDay } from './plan-day.repository';
 import { ensureTargetDateIsAfter } from './target-date';
 import type { ITopicAnalysisRepository } from './topic-analysis.repository';
-import type { ITopicRepository } from './topic.repository';
-import type { CreatedTopic, CreateTopicRequest } from './topic.types';
+import type { ITopicRepository, Topic } from './topic.repository';
+import type {
+  CreatedTopic,
+  CreateTopicRequest,
+  TopicDay,
+  TopicDetail,
+  TopicSummary,
+} from './topic.types';
 
 export interface ITopicService {
   createTopic(userId: string, request: CreateTopicRequest): Promise<CreatedTopic>;
+  getTopics(userId: string): Promise<TopicSummary[]>;
+  getTopic(userId: string, topicId: string): Promise<TopicDetail>;
+  /** Deletes the topic and everything that belongs to it. */
+  deleteTopic(userId: string, topicId: string): Promise<void>;
 }
 
 export interface TopicServiceDependencies {
@@ -41,6 +51,31 @@ export class TopicService implements ITopicService {
     const minutesPerDay = request.minutesPerDay ?? settings.dailyMinutes;
     const newTopic = { ...request, userId, minutesPerDay, startDate: today };
     return transactionRunner.run(() => this.saveTopicWithDays(newTopic));
+  }
+
+  async getTopics(userId: string): Promise<TopicSummary[]> {
+    const { topicRepository, planDayRepository } = this.dependencies;
+    const topics = await topicRepository.getAllForUser(userId);
+    const days = await planDayRepository.getForTopics(topics.map((topic) => topic.id));
+    return topics.map((topic) => {
+      const daysOfTopic = days.filter((day) => day.topicId === topic.id);
+      return toTopicSummary(topic, daysOfTopic);
+    });
+  }
+
+  async getTopic(userId: string, topicId: string): Promise<TopicDetail> {
+    const { topicRepository, planDayRepository } = this.dependencies;
+    const topic = await topicRepository.getForUser(topicId, userId);
+    const days = await planDayRepository.getForTopics([topicId]);
+    return { ...toTopicSummary(topic, days), days: days.map(toTopicDay) };
+  }
+
+  async deleteTopic(userId: string, topicId: string): Promise<void> {
+    const { topicRepository, planDayRepository, transactionRunner } = this.dependencies;
+    await transactionRunner.run(async () => {
+      await topicRepository.deleteForUser(topicId, userId);
+      await planDayRepository.deleteForTopic(topicId);
+    });
   }
 
   private async saveTopicWithDays(newTopic: NewTopic): Promise<CreatedTopic> {
@@ -80,4 +115,19 @@ function toPlanDay(topicId: string, day: SizedDay): PlanDayRecord {
     estimatedMinutes: day.minutes,
     status: day.dayNumber === 1 ? PLAN_DAY_STATUS.AVAILABLE : PLAN_DAY_STATUS.LOCKED,
   };
+}
+
+function toTopicSummary(topic: Topic, days: readonly PlanDay[]): TopicSummary {
+  return {
+    topicId: topic.id,
+    title: topic.title,
+    mode: topic.mode,
+    targetDate: topic.targetDate ?? undefined,
+    completedDays: days.filter((day) => day.status === PLAN_DAY_STATUS.COMPLETED).length,
+    totalDays: days.length,
+  };
+}
+
+function toTopicDay({ dayNumber, status, estimatedMinutes, subtopics }: PlanDay): TopicDay {
+  return { dayNumber, status, minutes: estimatedMinutes, subtopics };
 }

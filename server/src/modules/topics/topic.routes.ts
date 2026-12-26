@@ -33,6 +33,9 @@ export function createTopicRouter(
   router.post('/', validateBody(createTopicRequestSchema), (request, response) =>
     controller.create(request, response),
   );
+  router.get('/', (request, response) => controller.getAll(request, response));
+  router.get('/:topicId', (request, response) => controller.getOne(request, response));
+  router.delete('/:topicId', (request, response) => controller.delete(request, response));
 
   return router;
 }

@@ -1,63 +1,37 @@
-import { now } from 'mongoose';
-
 import { DEFAULT_SETTINGS } from '../../common/constants/settings';
 import { INPUT_TYPE, PLAN_DAY_STATUS, TOPIC_MODE } from '../../common/constants/topics';
 import { NotFoundError, ValidationError } from '../../common/errors/http-errors';
 import { PlanSizer } from '../../core/planning/plan-sizer';
+import { FakePlanDayRepository } from '../../testing/fake-plan-day-repository';
 import { FakeTopicAnalysisRepository } from '../../testing/fake-topic-analysis-repository';
+import { FakeTopicRepository } from '../../testing/fake-topic-repository';
 import { FakeUserRepository } from '../../testing/fake-user-repository';
 import type { PlanDayRecord } from './plan-day.model';
-import type { IPlanDayRepository } from './plan-day.repository';
-import type { TopicRecord } from './topic.model';
-import type { ITopicRepository, Topic } from './topic.repository';
 import { TopicService } from './topic.service';
-import type { CreatedTopic, CreateTopicRequest } from './topic.types';
+import type { CreateTopicRequest } from './topic.types';
 
 const WHAT_IS_IT = { title: 'What is Generative AI', minutes: 15 };
 const HOW_IT_WORKS = { title: 'How LLMs work', minutes: 20 };
 
-class FakeTopicRepository implements ITopicRepository {
-  readonly topics: Topic[] = [];
-
-  create(data: Partial<TopicRecord>): Promise<Topic> {
-    const createdAt = now();
-    const topic = {
-      id: `topic-${String(this.topics.length + 1)}`,
-      userId: '',
-      title: '',
-      inputType: INPUT_TYPE.TOPIC,
-      mode: TOPIC_MODE.PLAN,
-      minutesPerDay: 0,
-      createdAt,
-      updatedAt: createdAt,
-      ...data,
-    };
-    this.topics.push(topic);
-    return Promise.resolve(topic);
-  }
-}
-
-class FakePlanDayRepository implements IPlanDayRepository {
-  readonly days: PlanDayRecord[] = [];
-
-  createMany(days: PlanDayRecord[]): Promise<void> {
-    this.days.push(...days);
-    return Promise.resolve();
-  }
-}
-
-interface TestSetup {
-  readonly topicRepository: FakeTopicRepository;
-  readonly planDayRepository: FakePlanDayRepository;
-  readonly createTopic: (request?: Partial<CreateTopicRequest>) => Promise<CreatedTopic>;
+function createServiceWithFakes() {
+  const fakes = {
+    userRepository: new FakeUserRepository(),
+    analysisRepository: new FakeTopicAnalysisRepository(),
+    topicRepository: new FakeTopicRepository(),
+    planDayRepository: new FakePlanDayRepository(),
+  };
+  const topicService = new TopicService({
+    ...fakes,
+    planSizer: new PlanSizer(),
+    transactionRunner: { run: (work) => work() },
+  });
+  return { ...fakes, topicService };
 }
 
 /** Everything a learner has after analyzing "Generative AI" with 20 minutes a day. */
-async function setUpAnalyzedTopic(ownerId?: string): Promise<TestSetup> {
-  const userRepository = new FakeUserRepository();
-  const analysisRepository = new FakeTopicAnalysisRepository();
-  const topicRepository = new FakeTopicRepository();
-  const planDayRepository = new FakePlanDayRepository();
+async function setUpAnalyzedTopic(ownerId?: string) {
+  const { userRepository, analysisRepository, topicService, ...repositories } =
+    createServiceWithFakes();
   const user = await userRepository.create({
     settings: { ...DEFAULT_SETTINGS, dailyMinutes: 20, timeZone: 'Asia/Kolkata' },
   });
@@ -67,18 +41,9 @@ async function setUpAnalyzedTopic(ownerId?: string): Promise<TestSetup> {
     inputType: INPUT_TYPE.TOPIC,
     subtopics: [WHAT_IS_IT, HOW_IT_WORKS],
   });
-  const topicService = new TopicService({
-    userRepository,
-    analysisRepository,
-    topicRepository,
-    planDayRepository,
-    planSizer: new PlanSizer(),
-    transactionRunner: { run: (work) => work() },
-  });
   return {
-    topicRepository,
-    planDayRepository,
-    createTopic: (request) =>
+    ...repositories,
+    createTopic: (request?: Partial<CreateTopicRequest>) =>
       topicService.createTopic(user.id, {
         analysisId: analysis.id,
         mode: TOPIC_MODE.PLAN,
@@ -112,7 +77,7 @@ describe('TopicService.createTopic', () => {
 
     await createTopic();
 
-    expect(planDayRepository.days).toEqual([
+    expect(planDayRepository.days).toMatchObject([
       {
         topicId: 'topic-1',
         dayNumber: 1,
@@ -170,5 +135,109 @@ describe('TopicService.createTopic', () => {
     const { createTopic } = await setUpAnalyzedTopic('another-user');
 
     await expect(createTopic()).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+const LEARNER_ID = 'learner-1';
+const OTHER_LEARNER_ID = 'learner-2';
+
+/** Two topics of one learner: a plan with its first day completed, then a single lesson. */
+async function setUpSavedTopics() {
+  const { topicService, topicRepository, planDayRepository } = createServiceWithFakes();
+  const { COMPLETED, AVAILABLE } = PLAN_DAY_STATUS;
+  await topicRepository.create({
+    userId: LEARNER_ID,
+    title: 'Generative AI',
+    targetDate: '2026-12-31',
+  });
+  await topicRepository.create({
+    userId: LEARNER_ID,
+    title: 'Binary search',
+    mode: TOPIC_MODE.SINGLE_LESSON,
+  });
+  await planDayRepository.createMany([
+    buildDay({ topicId: 'topic-1', dayNumber: 1, status: COMPLETED }),
+    buildDay({ topicId: 'topic-1', dayNumber: 2, status: AVAILABLE }),
+    buildDay({ topicId: 'topic-2', dayNumber: 1, status: AVAILABLE }),
+  ]);
+  return { topicService, planDayRepository };
+}
+
+function buildDay(day: Pick<PlanDayRecord, 'topicId' | 'dayNumber' | 'status'>): PlanDayRecord {
+  return { ...day, subtopics: [WHAT_IS_IT], estimatedMinutes: 15 };
+}
+
+describe('TopicService.getTopics', () => {
+  it('returns every topic of the learner with its own progress', async () => {
+    const { topicService } = await setUpSavedTopics();
+
+    await expect(topicService.getTopics(LEARNER_ID)).resolves.toEqual([
+      {
+        topicId: 'topic-2',
+        title: 'Binary search',
+        mode: TOPIC_MODE.SINGLE_LESSON,
+        completedDays: 0,
+        totalDays: 1,
+      },
+      {
+        topicId: 'topic-1',
+        title: 'Generative AI',
+        mode: TOPIC_MODE.PLAN,
+        targetDate: '2026-12-31',
+        completedDays: 1,
+        totalDays: 2,
+      },
+    ]);
+  });
+
+  it('returns an empty list for a learner without topics', async () => {
+    const { topicService } = await setUpSavedTopics();
+
+    await expect(topicService.getTopics(OTHER_LEARNER_ID)).resolves.toEqual([]);
+  });
+});
+
+describe('TopicService.getTopic', () => {
+  it('returns the topic with its days', async () => {
+    const { topicService } = await setUpSavedTopics();
+
+    const topic = await topicService.getTopic(LEARNER_ID, 'topic-1');
+
+    expect(topic).toMatchObject({ title: 'Generative AI', completedDays: 1, totalDays: 2 });
+    expect(topic.days).toEqual([
+      { dayNumber: 1, status: PLAN_DAY_STATUS.COMPLETED, minutes: 15, subtopics: [WHAT_IS_IT] },
+      { dayNumber: 2, status: PLAN_DAY_STATUS.AVAILABLE, minutes: 15, subtopics: [WHAT_IS_IT] },
+    ]);
+  });
+
+  it('does not show the topic of another learner', async () => {
+    const { topicService } = await setUpSavedTopics();
+
+    await expect(topicService.getTopic(OTHER_LEARNER_ID, 'topic-1')).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+  });
+});
+
+describe('TopicService.deleteTopic', () => {
+  it('deletes the topic and its days, and nothing else', async () => {
+    const { topicService, planDayRepository } = await setUpSavedTopics();
+
+    await topicService.deleteTopic(LEARNER_ID, 'topic-1');
+
+    await expect(topicService.getTopics(LEARNER_ID)).resolves.toMatchObject([
+      { topicId: 'topic-2' },
+    ]);
+    expect(planDayRepository.days).toMatchObject([{ topicId: 'topic-2' }]);
+  });
+
+  it('does not delete the topic of another learner', async () => {
+    const { topicService, planDayRepository } = await setUpSavedTopics();
+
+    await expect(topicService.deleteTopic(OTHER_LEARNER_ID, 'topic-1')).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+
+    expect(planDayRepository.days).toHaveLength(3);
   });
 });

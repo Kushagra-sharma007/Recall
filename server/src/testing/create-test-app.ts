@@ -13,7 +13,13 @@ import type { Settings } from '../modules/settings/settings.types';
 import type { ITopicAnalysisService } from '../modules/topics/topic-analysis.service';
 import { TopicController } from '../modules/topics/topic.controller';
 import type { ITopicService } from '../modules/topics/topic.service';
-import type { CreatedTopic, TargetDateCheck, TopicAnalysis } from '../modules/topics/topic.types';
+import type {
+  CreatedTopic,
+  TargetDateCheck,
+  TopicAnalysis,
+  TopicDetail,
+  TopicSummary,
+} from '../modules/topics/topic.types';
 
 export const TEST_CLIENT_URL = 'http://localhost:5173';
 export const TEST_USER_ID = 'test-user';
@@ -47,6 +53,18 @@ class UnusedLessonService implements ILessonService {
 class UnusedTopicService implements ITopicService {
   createTopic(): Promise<CreatedTopic> {
     return Promise.reject(new Error('createTopic is not used in this test'));
+  }
+
+  getTopics(): Promise<TopicSummary[]> {
+    return Promise.reject(new Error('getTopics is not used in this test'));
+  }
+
+  getTopic(): Promise<TopicDetail> {
+    return Promise.reject(new Error('getTopic is not used in this test'));
+  }
+
+  deleteTopic(): Promise<void> {
+    return Promise.reject(new Error('deleteTopic is not used in this test'));
   }
 }
 

@@ -11,6 +11,8 @@ import type {
   CreateTopicRequest,
   TargetDateCheck,
   TopicAnalysis,
+  TopicDetail,
+  TopicSummary,
 } from './topic.types';
 
 type AnalyzeTopicHttpRequest = Request<Record<string, string>, TopicAnalysis, AnalyzeTopicRequest>;
@@ -20,6 +22,7 @@ type CheckTargetDateHttpRequest = Request<
   CheckTargetDateRequest
 >;
 type CreateTopicHttpRequest = Request<Record<string, string>, CreatedTopic, CreateTopicRequest>;
+type OneTopicHttpRequest = Request<{ topicId: string }>;
 
 export class TopicController {
   constructor(
@@ -55,5 +58,23 @@ export class TopicController {
       request.body,
     );
     response.status(HTTP_STATUS.CREATED).json(createdTopic);
+  }
+
+  async getAll(request: Request, response: Response<TopicSummary[]>): Promise<void> {
+    const topics = await this.topicService.getTopics(getAuthenticatedUserId(request));
+    response.status(HTTP_STATUS.OK).json(topics);
+  }
+
+  async getOne(request: OneTopicHttpRequest, response: Response<TopicDetail>): Promise<void> {
+    const topic = await this.topicService.getTopic(
+      getAuthenticatedUserId(request),
+      request.params.topicId,
+    );
+    response.status(HTTP_STATUS.OK).json(topic);
+  }
+
+  async delete(request: OneTopicHttpRequest, response: Response): Promise<void> {
+    await this.topicService.deleteTopic(getAuthenticatedUserId(request), request.params.topicId);
+    response.status(HTTP_STATUS.NO_CONTENT).end();
   }
 }
