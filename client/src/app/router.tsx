@@ -10,6 +10,7 @@ import { SignUpPage } from '@/features/auth/pages/sign-up-page';
 import { TodayPage } from '@/features/dashboard/pages/today-page';
 import { AddTopicPage } from '@/features/lessons/pages/add-topic-page';
 import { LessonPage } from '@/features/lessons/pages/lesson-page';
+import { SessionPage } from '@/features/sessions/pages/session-page';
 import { SettingsPage } from '@/features/settings/pages/settings-page';
 import { SetupPage } from '@/features/settings/pages/setup-page';
 import { TopicPage } from '@/features/topics/pages/topic-page';
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
     children: [
       { path: ROUTES.SETUP, element: <SetupPage /> },
       { path: ROUTES.LESSON, element: <LessonPage /> },
+      { path: ROUTES.SESSION, element: <SessionPage /> },
       {
         element: <AppShell />,
         children: [
