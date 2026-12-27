@@ -10,5 +10,5 @@ export const submitBrainDumpRequestSchema = z
   })
   .refine(({ text, dontRemember }) => dontRemember || text !== '', {
     path: ['text'],
-    message: 'Write what you remember, or say that you do not remember anything',
+    error: 'Write what you remember, or say that you do not remember anything',
   }) satisfies z.ZodType<SubmitBrainDumpRequest>;

@@ -16,7 +16,6 @@ interface BrainDumpFormProps {
 export function BrainDumpForm({ lessonId, onChecked }: BrainDumpFormProps): ReactElement {
   const [text, setText] = useState(() => getDraft(lessonId));
   const { mutate, isPending, error } = useSubmitBrainDump(lessonId);
-  const hasText = text.trim() !== '';
 
   function handleChange(newText: string): void {
     setText(newText);
@@ -38,27 +37,47 @@ export function BrainDumpForm({ lessonId, onChecked }: BrainDumpFormProps): Reac
       </header>
       <BrainDumpBox text={text} isReadOnly={isPending} onChange={handleChange} />
       {error && <FormAlert message={error.message} />}
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Button
-          variant="ghost"
-          disabled={isPending || hasText}
-          onClick={() => {
-            mutate({ text: '', dontRemember: true }, { onSuccess: onChecked });
-          }}
-          className="h-11 rounded-full px-4 font-semibold"
-        >
-          I don&apos;t remember anything
-        </Button>
-        <Button
-          type="submit"
-          disabled={isPending || !hasText}
-          className="h-11 rounded-full px-6 font-semibold"
-        >
-          {isPending ? 'Checking…' : 'Check my recall'}
-          <ArrowRight data-icon="inline-end" />
-        </Button>
-      </div>
+      <BrainDumpActions
+        isChecking={isPending}
+        hasText={text.trim() !== ''}
+        onDontRemember={() => {
+          mutate({ text: '', dontRemember: true }, { onSuccess: onChecked });
+        }}
+      />
     </form>
+  );
+}
+
+interface BrainDumpActionsProps {
+  isChecking: boolean;
+  hasText: boolean;
+  onDontRemember: () => void;
+}
+
+function BrainDumpActions({
+  isChecking,
+  hasText,
+  onDontRemember,
+}: BrainDumpActionsProps): ReactElement {
+  return (
+    <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Button
+        variant="ghost"
+        disabled={isChecking || hasText}
+        onClick={onDontRemember}
+        className="h-11 rounded-full px-4 font-semibold"
+      >
+        I don&apos;t remember anything
+      </Button>
+      <Button
+        type="submit"
+        disabled={isChecking || !hasText}
+        className="h-11 rounded-full px-6 font-semibold"
+      >
+        {isChecking ? 'Checking…' : 'Check my recall'}
+        <ArrowRight data-icon="inline-end" />
+      </Button>
+    </div>
   );
 }
 

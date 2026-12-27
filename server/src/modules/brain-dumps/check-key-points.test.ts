@@ -26,7 +26,7 @@ describe('checkKeyPoints', () => {
   });
 
   it('marks the key points the AI found', async () => {
-    const generateJson = () => Promise.resolve({ coveredNumbers: [2] });
+    const generateJson = jest.fn(() => Promise.resolve({ coveredNumbers: [2] }));
 
     await expect(checkKeyPoints({ generateJson }, KEY_POINTS, TEXT)).resolves.toEqual({
       checklist: [
@@ -50,7 +50,9 @@ describe('checkKeyPoints', () => {
   );
 
   it('compares the words when the AI fails', async () => {
-    const generateJson = () => Promise.reject(new ExternalServiceError('Gemini', 'status 429'));
+    const generateJson = jest.fn(() =>
+      Promise.reject(new ExternalServiceError('Gemini', 'status 429')),
+    );
 
     await expect(checkKeyPoints({ generateJson }, KEY_POINTS, TEXT)).resolves.toEqual(
       FOUND_WITH_KEYWORDS,
@@ -59,7 +61,7 @@ describe('checkKeyPoints', () => {
 
   it('compares the words when the AI takes too long', async () => {
     jest.useFakeTimers();
-    const generateJson = () => new Promise(() => undefined);
+    const generateJson = jest.fn(() => new Promise(() => undefined));
     const check = checkKeyPoints({ generateJson }, KEY_POINTS, TEXT);
 
     await jest.advanceTimersByTimeAsync(BRAIN_DUMP_CHECK_TIME_LIMIT_MS);
@@ -68,7 +70,7 @@ describe('checkKeyPoints', () => {
   });
 
   it('does not hide an error in our own code', async () => {
-    const generateJson = () => Promise.reject(new TypeError('a bug'));
+    const generateJson = jest.fn(() => Promise.reject(new TypeError('a bug')));
 
     await expect(checkKeyPoints({ generateJson }, KEY_POINTS, TEXT)).rejects.toThrow('a bug');
   });
