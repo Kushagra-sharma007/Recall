@@ -10,6 +10,8 @@ import type { ChangedReviewDate, ChangeReviewDateRequest } from './review-date.t
 
 type OneQuestionHttpRequest = Request<{ questionId: string }>;
 
+type TopicQuestionsHttpRequest = Request<{ topicId: string }>;
+
 type EditQuestionHttpRequest = Request<{ questionId: string }, unknown, QuestionContent>;
 
 type ChangeReviewDateHttpRequest = Request<
@@ -28,6 +30,16 @@ export class QuestionController {
     const questions = await this.questionListService.getStarredQuestions(
       getAuthenticatedUserId(request),
     );
+    response.status(HTTP_STATUS.OK).json(questions);
+  }
+
+  async getForTopic(
+    request: TopicQuestionsHttpRequest,
+    response: Response<QuestionDetail[]>,
+  ): Promise<void> {
+    const userId = getAuthenticatedUserId(request);
+    const { topicId } = request.params;
+    const questions = await this.questionListService.getTopicQuestions(userId, topicId);
     response.status(HTTP_STATUS.OK).json(questions);
   }
 

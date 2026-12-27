@@ -9,6 +9,8 @@ import { getTopicMemoryPercent, type LearnerDay } from './topic-memory';
 export interface IQuestionListService {
   /** The starred questions of every topic. The next one to review comes first. */
   getStarredQuestions(userId: string): Promise<QuestionDetail[]>;
+  /** All questions of one topic. The next one to review comes first. */
+  getTopicQuestions(userId: string, topicId: string): Promise<QuestionDetail[]>;
 }
 
 export interface QuestionListServiceDependencies {
@@ -22,20 +24,32 @@ export class QuestionListService implements IQuestionListService {
   constructor(private readonly dependencies: QuestionListServiceDependencies) {}
 
   async getStarredQuestions(userId: string): Promise<QuestionDetail[]> {
-    const { userRepository, topicRepository, questionRepository } = this.dependencies;
+    const topics = await this.dependencies.topicRepository.getAllForUser(userId);
+    const questions = await this.getQuestionsOfTopics(userId, topics);
+    return questions.filter((question) => question.isStarred);
+  }
+
+  async getTopicQuestions(userId: string, topicId: string): Promise<QuestionDetail[]> {
+    const topic = await this.dependencies.topicRepository.getForUser(topicId, userId);
+    return this.getQuestionsOfTopics(userId, [topic]);
+  }
+
+  private async getQuestionsOfTopics(
+    userId: string,
+    topics: readonly Topic[],
+  ): Promise<QuestionDetail[]> {
+    const { userRepository, questionRepository } = this.dependencies;
     const { settings } = await userRepository.getById(userId);
     const { timeZone } = settings;
     const today = getCalendarDate(new Date(), timeZone);
-    const topics = await topicRepository.getAllForUser(userId);
     const questions = await questionRepository.getAllForUser(userId);
 
     return topics
-      .flatMap((topic) => this.getTopicQuestions(topic, questions, { today, timeZone }))
-      .filter((question) => question.isStarred)
+      .flatMap((topic) => this.toQuestionDetails(topic, questions, { today, timeZone }))
       .sort((first, second) => first.nextReviewDate.localeCompare(second.nextReviewDate));
   }
 
-  private getTopicQuestions(
+  private toQuestionDetails(
     { id: topicId, title: topicTitle }: Topic,
     allQuestions: readonly SavedQuestion[],
     day: LearnerDay,

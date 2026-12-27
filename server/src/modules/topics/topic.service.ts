@@ -8,11 +8,13 @@ import type { IQuestionRepository } from '../questions/question.repository';
 import type { IAttemptRepository } from '../reviews/attempt.repository';
 import type { IUserRepository } from '../users/user.repository';
 import type { PlanDayRecord } from './plan-day.model';
-import type { IPlanDayRepository, PlanDay } from './plan-day.repository';
+import type { IPlanDayRepository } from './plan-day.repository';
+import { getMinutesPerDayNeeded } from './minutes-per-day-needed';
 import { ensureTargetDateIsAfter } from './target-date';
 import { toTopicDay } from './topic-day';
 import type { ITopicAnalysisRepository } from './topic-analysis.repository';
-import type { ITopicRepository, Topic } from './topic.repository';
+import { toTopicSummary } from './topic-summary';
+import type { ITopicRepository } from './topic.repository';
 import type { CreatedTopic, CreateTopicRequest, TopicDetail, TopicSummary } from './topic.types';
 
 export interface ITopicService {
@@ -67,16 +69,18 @@ export class TopicService implements ITopicService {
   }
 
   async getTopic(userId: string, topicId: string): Promise<TopicDetail> {
-    const { userRepository, topicRepository, planDayRepository, brainDumpRepository } =
+    const { userRepository, topicRepository, planDayRepository, brainDumpRepository, planSizer } =
       this.dependencies;
     const topic = await topicRepository.getForUser(topicId, userId);
     const { settings } = await userRepository.getById(userId);
     const days = await planDayRepository.getForTopics([topicId]);
-    const context = {
-      brainDumps: await brainDumpRepository.getForTopic(topicId),
-      today: getCalendarDate(new Date(), settings.timeZone),
+    const today = getCalendarDate(new Date(), settings.timeZone);
+    const brainDumps = await brainDumpRepository.getForTopic(topicId);
+    return {
+      ...toTopicSummary(topic, days),
+      minutesPerDayNeeded: getMinutesPerDayNeeded(planSizer, { topic, days, today }),
+      days: days.map((day) => toTopicDay(day, { brainDumps, today })),
     };
-    return { ...toTopicSummary(topic, days), days: days.map((day) => toTopicDay(day, context)) };
   }
 
   async deleteTopic(userId: string, topicId: string): Promise<void> {
@@ -127,16 +131,5 @@ function toPlanDay(topicId: string, day: SizedDay): PlanDayRecord {
     subtopics: [...day.subtopics],
     estimatedMinutes: day.minutes,
     status: day.dayNumber === 1 ? PLAN_DAY_STATUS.AVAILABLE : PLAN_DAY_STATUS.LOCKED,
-  };
-}
-
-function toTopicSummary(topic: Topic, days: readonly PlanDay[]): TopicSummary {
-  return {
-    topicId: topic.id,
-    title: topic.title,
-    mode: topic.mode,
-    targetDate: topic.targetDate ?? undefined,
-    completedDays: days.filter((day) => day.status === PLAN_DAY_STATUS.COMPLETED).length,
-    totalDays: days.length,
   };
 }

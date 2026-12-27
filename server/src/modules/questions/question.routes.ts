@@ -13,6 +13,7 @@ export function createQuestionRouter(
 
   router.use(authenticate);
   router.get('/starred', (request, response) => controller.getStarred(request, response));
+  router.get('/topics/:topicId', (request, response) => controller.getForTopic(request, response));
   router.patch('/:questionId', validateBody(editQuestionRequestSchema), (request, response) =>
     controller.edit(request, response),
   );

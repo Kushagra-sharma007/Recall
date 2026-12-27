@@ -1,5 +1,6 @@
 import { GRADE } from '../../common/constants/grading';
 import { DEFAULT_SETTINGS } from '../../common/constants/settings';
+import { NotFoundError } from '../../common/errors/http-errors';
 import { addDays, getCalendarDate } from '../../common/utils/calendar-date';
 import { MemoryCalculator } from '../../core/memory/memory-calculator';
 import { FixedIntervalStrategy } from '../../core/scheduling/fixed-interval-strategy';
@@ -66,5 +67,31 @@ describe('QuestionListService.getStarredQuestions', () => {
       lastGrade: GRADE.CORRECT,
       topicMemoryPercent: 50,
     });
+  });
+});
+
+describe('QuestionListService.getTopicQuestions', () => {
+  it('returns every question of the topic, the next review first', async () => {
+    const { questionListService, questionRepository } = await setUpTopics();
+    await questionRepository.createMany([
+      buildMcq({ nextReviewDate: addDays(TODAY, 3) }),
+      buildMcq({ topicId: 'topic-2', nextReviewDate: TODAY }),
+      buildShortAnswer({ isStarred: true, nextReviewDate: TODAY }),
+    ]);
+
+    await expect(
+      questionListService.getTopicQuestions(LEARNER_ID, 'topic-1'),
+    ).resolves.toMatchObject([
+      { questionId: 'question-3', isStarred: true, isDue: true },
+      { questionId: 'question-1', isStarred: false, isDue: false },
+    ]);
+  });
+
+  it('does not find the topic of another learner', async () => {
+    const { questionListService } = await setUpTopics();
+
+    await expect(questionListService.getTopicQuestions('2', 'topic-1')).rejects.toThrow(
+      NotFoundError,
+    );
   });
 });

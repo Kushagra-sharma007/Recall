@@ -79,13 +79,28 @@ describe('DELETE /api/questions/:questionId', () => {
 describe('GET /api/questions/starred', () => {
   it('returns 200 with the starred questions of the learner', async () => {
     const getStarredQuestions = jest.fn(() => Promise.resolve([]));
-    const app = createTestApp({ questionListService: { getStarredQuestions } });
+    const questionListService = { getStarredQuestions, getTopicQuestions: jest.fn() };
+    const app = createTestApp({ questionListService });
 
     const response = await request(app).get('/api/questions/starred');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual([]);
     expect(getStarredQuestions).toHaveBeenCalledWith(TEST_USER_ID);
+  });
+});
+
+describe('GET /api/questions/topics/:topicId', () => {
+  it('returns 200 with the questions of the topic', async () => {
+    const getTopicQuestions = jest.fn(() => Promise.resolve([]));
+    const questionListService = { getStarredQuestions: jest.fn(), getTopicQuestions };
+    const app = createTestApp({ questionListService });
+
+    const response = await request(app).get('/api/questions/topics/topic-1');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([]);
+    expect(getTopicQuestions).toHaveBeenCalledWith(TEST_USER_ID, 'topic-1');
   });
 });
 
