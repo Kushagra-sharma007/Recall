@@ -96,7 +96,7 @@ function getNote({ reviews, newLesson, remainingDue }: TodaySession): string | u
 
 function NothingToday(): ReactElement {
   return (
-    <section className="grid justify-items-center gap-3 rounded-2xl border bg-card px-6 py-14 text-center">
+    <section className="grid content-center justify-items-center gap-3 rounded-2xl border bg-card px-6 py-14 text-center">
       <h2 className="text-xl font-semibold">Nothing to study right now</h2>
       <p className="text-muted-foreground">
         Your questions come back here on their day. You can also start something new.

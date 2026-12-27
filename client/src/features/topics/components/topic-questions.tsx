@@ -1,7 +1,8 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
-import { generatePath, Link } from 'react-router';
+import { generatePath } from 'react-router';
 
+import { CardHeader, CardLink } from '@/components/common/card-header';
 import { LoadError } from '@/components/common/load-error';
 import { QUESTION_TYPE_TEXT, TOPIC_QUESTIONS_SHOWN } from '@/constants/questions';
 import { ROUTES } from '@/constants/routes';
@@ -21,17 +22,13 @@ export function TopicQuestions({ topicId, questionsQuery }: TopicQuestionsProps)
 
   return (
     <section className="grid grid-cols-1 gap-4 rounded-2xl border bg-card p-6 md:p-8">
-      <header className="flex items-center justify-between gap-4">
-        <h2 className="text-2xl font-semibold">Questions</h2>
+      <CardHeader title="Questions">
         {questions.length > 0 && (
-          <Link
-            to={generatePath(ROUTES.TOPIC_QUESTIONS, { topicId })}
-            className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
+          <CardLink to={generatePath(ROUTES.TOPIC_QUESTIONS, { topicId })}>
             See all {questions.length}
-          </Link>
+          </CardLink>
         )}
-      </header>
+      </CardHeader>
       {isPending && (
         <p role="status" className="text-muted-foreground">
           Loading the questions…

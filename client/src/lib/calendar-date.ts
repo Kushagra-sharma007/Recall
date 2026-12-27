@@ -10,6 +10,11 @@ export function formatFullDate(calendarDate: string): string {
   return format(parseISO(calendarDate), 'EEE, d MMM yyyy');
 }
 
+/** Turns "2026-12-23" into "Wednesday, 23 December". */
+export function formatLongDay(calendarDate: string): string {
+  return format(parseISO(calendarDate), 'EEEE, d MMMM');
+}
+
 /** Turns a date into "today", "tomorrow" or "Tue, 15 Dec". A date that has passed is due today. */
 export function formatUpcomingDay(calendarDate: string): string {
   const date = parseISO(calendarDate);
