@@ -11,6 +11,11 @@ import { BcryptPasswordHasher } from './infrastructure/security/bcrypt-password-
 import { JwtTokenService } from './infrastructure/security/jwt-token-service';
 import { AuthController } from './modules/auth/auth.controller';
 import { AuthService } from './modules/auth/auth.service';
+import {
+  BrainDumpRepository,
+  type IBrainDumpRepository,
+} from './modules/brain-dumps/brain-dump.repository';
+import { BrainDumpService } from './modules/brain-dumps/brain-dump.service';
 import { LessonController } from './modules/lessons/lesson.controller';
 import { type ILessonRepository, LessonRepository } from './modules/lessons/lesson.repository';
 import { LessonService } from './modules/lessons/lesson.service';
@@ -43,6 +48,7 @@ export function createDependencies(): AppDependencies {
     topicRepository: new TopicRepository(),
     planDayRepository: new PlanDayRepository(),
     lessonRepository: new LessonRepository(),
+    brainDumpRepository: new BrainDumpRepository(),
     transactionRunner: new MongooseTransactionRunner(),
   };
 
@@ -51,7 +57,7 @@ export function createDependencies(): AppDependencies {
     controllers: {
       auth: new AuthController(authService),
       settings: new SettingsController(settingsService),
-      lessons: new LessonController(new LessonService(shared)),
+      lessons: new LessonController(new LessonService(shared), new BrainDumpService(shared)),
       topics: createTopicController(shared),
     },
   };
@@ -64,6 +70,7 @@ interface SharedDependencies {
   readonly topicRepository: ITopicRepository;
   readonly planDayRepository: IPlanDayRepository;
   readonly lessonRepository: ILessonRepository;
+  readonly brainDumpRepository: IBrainDumpRepository;
   readonly transactionRunner: ITransactionRunner;
 }
 

@@ -3,6 +3,7 @@ import { ERROR_CODE } from '../../common/constants/error-codes';
 import { PLAN_DAY_STATUS } from '../../common/constants/topics';
 import { ExternalServiceError, NotFoundError } from '../../common/errors/http-errors';
 import type { SearchResult } from '../../infrastructure/search/search-provider';
+import { FakeBrainDumpRepository } from '../../testing/fake-brain-dump-repository';
 import { FakeLessonRepository } from '../../testing/fake-lesson-repository';
 import { FakePlanDayRepository } from '../../testing/fake-plan-day-repository';
 import { FakeTopicRepository } from '../../testing/fake-topic-repository';
@@ -44,6 +45,7 @@ async function setUpPlan() {
     topicRepository: new FakeTopicRepository(),
     planDayRepository: new FakePlanDayRepository(),
     lessonRepository: new FakeLessonRepository(),
+    brainDumpRepository: new FakeBrainDumpRepository(),
   };
   await repositories.topicRepository.create({ userId: LEARNER_ID, title: 'Generative AI' });
   await repositories.planDayRepository.createMany([
@@ -88,6 +90,25 @@ describe('LessonService.openLesson', () => {
     await expect(lessonService.openLesson(LEARNER_ID, DAY_1)).resolves.toEqual(LESSON);
 
     expect(generateJson).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns what the learner remembered together with the saved lesson', async () => {
+    const { lessonService, lessonRepository, brainDumpRepository } = await setUpPlan();
+    await lessonService.openLesson(LEARNER_ID, DAY_1);
+    const { id } = await brainDumpRepository.create({
+      userId: LEARNER_ID,
+      topicId: 'topic-1',
+      lessonId: 'lesson-1',
+      text: 'it creates content',
+      checklist: [{ keyPoint: 'GenAI creates new content', covered: true }],
+      scorePercent: 100,
+      isApproximate: false,
+    });
+    await lessonRepository.setBrainDump('lesson-1', id);
+
+    const lesson = await lessonService.openLesson(LEARNER_ID, DAY_1);
+
+    expect(lesson.brainDump).toMatchObject({ text: 'it creates content', covered: 1, total: 1 });
   });
 
   it('keeps one lesson when the same day is opened twice at once', async () => {

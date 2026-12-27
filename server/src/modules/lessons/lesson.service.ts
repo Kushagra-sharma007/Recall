@@ -6,6 +6,8 @@ import { withTimeLimit } from '../../common/utils/with-time-limit';
 import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
 import type { ISearchProvider } from '../../infrastructure/search/search-provider';
+import { toBrainDumpResult } from '../brain-dumps/brain-dump-result';
+import type { IBrainDumpRepository } from '../brain-dumps/brain-dump.repository';
 import type { IPlanDayRepository, PlanDay } from '../topics/plan-day.repository';
 import type { ITopicRepository, Topic } from '../topics/topic.repository';
 import { findSources } from './find-sources';
@@ -24,12 +26,13 @@ export interface LessonServiceDependencies {
   readonly topicRepository: ITopicRepository;
   readonly planDayRepository: IPlanDayRepository;
   readonly lessonRepository: ILessonRepository;
+  readonly brainDumpRepository: IBrainDumpRepository;
   readonly searchProvider: ISearchProvider;
   readonly llmProvider: ILLMProvider;
   readonly transactionRunner: ITransactionRunner;
 }
 
-type WrittenLesson = Omit<LessonRecord, 'userId' | 'topicId'>;
+type WrittenLesson = Omit<LessonRecord, 'userId' | 'topicId' | 'brainDumpId'>;
 
 export class LessonService implements ILessonService {
   constructor(private readonly dependencies: LessonServiceDependencies) {}
@@ -38,15 +41,25 @@ export class LessonService implements ILessonService {
     userId: string,
     { topicId, dayNumber }: OpenLessonRequest,
   ): Promise<LessonDetail> {
-    const { topicRepository, planDayRepository, lessonRepository } = this.dependencies;
+    const { topicRepository, planDayRepository } = this.dependencies;
     const topic = await topicRepository.getForUser(topicId, userId);
     const day = await planDayRepository.getDay(topicId, dayNumber);
     if (day.lessonId !== undefined) {
-      return toLessonDetail(await lessonRepository.getForUser(day.lessonId, userId));
+      return this.getSavedLesson(day.lessonId, userId);
     }
     ensureDayIsUnlocked(day);
     const writtenLesson = await this.writeLesson(getLessonContent(topic, day));
     return toLessonDetail(await this.saveLesson(topic, dayNumber, writtenLesson));
+  }
+
+  private async getSavedLesson(lessonId: string, userId: string): Promise<LessonDetail> {
+    const { lessonRepository, brainDumpRepository } = this.dependencies;
+    const lesson = await lessonRepository.getForUser(lessonId, userId);
+    if (lesson.brainDumpId === undefined) {
+      return toLessonDetail(lesson);
+    }
+    const brainDump = await brainDumpRepository.getForUser(lesson.brainDumpId, userId);
+    return { ...toLessonDetail(lesson), brainDump: toBrainDumpResult(brainDump) };
   }
 
   private writeLesson(content: LessonContent): Promise<WrittenLesson> {

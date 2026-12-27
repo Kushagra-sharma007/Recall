@@ -7,6 +7,7 @@ export type Lesson = Entity<LessonRecord>;
 export interface ILessonRepository {
   create(lesson: LessonRecord): Promise<Lesson>;
   getForUser(id: string, userId: string): Promise<Lesson>;
+  setBrainDump(id: string, brainDumpId: string): Promise<void>;
   deleteForTopic(topicId: string): Promise<void>;
 }
 
@@ -18,6 +19,10 @@ export class LessonRepository
 {
   constructor() {
     super(LessonModel, LESSON_ENTITY_NAME);
+  }
+
+  async setBrainDump(id: string, brainDumpId: string): Promise<void> {
+    await this.updateById(id, { brainDumpId });
   }
 
   async deleteForTopic(topicId: string): Promise<void> {

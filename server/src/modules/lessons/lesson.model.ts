@@ -11,6 +11,8 @@ export interface LessonRecord {
   example: string;
   commonMistakes: string[];
   sources: LessonSource[];
+  /** Set when the learner has written what they remember. */
+  brainDumpId?: string;
 }
 
 const sourceSchema = new Schema<LessonSource>(
@@ -31,6 +33,7 @@ const lessonSchema = new Schema<LessonRecord>(
     example: { type: String, required: true },
     commonMistakes: { type: [String], required: true },
     sources: { type: [sourceSchema], required: true },
+    brainDumpId: { type: String },
   },
   { timestamps: true },
 );

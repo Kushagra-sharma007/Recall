@@ -1,6 +1,7 @@
 import { PLAN_DAY_STATUS, TOPIC_MODE } from '../../common/constants/topics';
 import { NotFoundError } from '../../common/errors/http-errors';
 import { createTopicServiceWithFakes } from '../../testing/create-topic-service';
+import type { BrainDumpRecord } from '../brain-dumps/brain-dump.model';
 import type { LessonRecord } from '../lessons/lesson.model';
 import type { PlanDayRecord } from './plan-day.model';
 
@@ -10,8 +11,8 @@ const OTHER_LEARNER_ID = 'learner-2';
 
 /** Two topics of one learner: a plan with its first day completed, then a single lesson. */
 async function setUpSavedTopics() {
-  const { topicService, topicRepository, planDayRepository, lessonRepository } =
-    createTopicServiceWithFakes();
+  const { topicService, topicRepository, ...repositories } = createTopicServiceWithFakes();
+  const { planDayRepository, lessonRepository, brainDumpRepository } = repositories;
   const { COMPLETED, AVAILABLE } = PLAN_DAY_STATUS;
   await topicRepository.create({
     userId: LEARNER_ID,
@@ -30,7 +31,9 @@ async function setUpSavedTopics() {
   ]);
   await lessonRepository.create(buildLesson('topic-1'));
   await lessonRepository.create(buildLesson('topic-2'));
-  return { topicService, planDayRepository, lessonRepository };
+  await brainDumpRepository.create(buildBrainDump('topic-1'));
+  await brainDumpRepository.create(buildBrainDump('topic-2'));
+  return { topicService, planDayRepository, lessonRepository, brainDumpRepository };
 }
 
 function buildDay(day: Pick<PlanDayRecord, 'topicId' | 'dayNumber' | 'status'>): PlanDayRecord {
@@ -47,6 +50,18 @@ function buildLesson(topicId: string): LessonRecord {
     example: '',
     commonMistakes: [],
     sources: [],
+  };
+}
+
+function buildBrainDump(topicId: string): BrainDumpRecord {
+  return {
+    userId: LEARNER_ID,
+    topicId,
+    lessonId: '',
+    text: '',
+    checklist: [],
+    scorePercent: 0,
+    isApproximate: false,
   };
 }
 
@@ -103,8 +118,9 @@ describe('TopicService.getTopic', () => {
 });
 
 describe('TopicService.deleteTopic', () => {
-  it('deletes the topic with its days and lessons, and nothing else', async () => {
-    const { topicService, planDayRepository, lessonRepository } = await setUpSavedTopics();
+  it('deletes the topic with everything that belongs to it, and nothing else', async () => {
+    const { topicService, planDayRepository, lessonRepository, brainDumpRepository } =
+      await setUpSavedTopics();
 
     await topicService.deleteTopic(LEARNER_ID, 'topic-1');
 
@@ -113,6 +129,7 @@ describe('TopicService.deleteTopic', () => {
     ]);
     expect(planDayRepository.days).toMatchObject([{ topicId: 'topic-2' }]);
     expect(lessonRepository.lessons).toMatchObject([{ topicId: 'topic-2' }]);
+    expect(brainDumpRepository.brainDumps).toMatchObject([{ topicId: 'topic-2' }]);
   });
 
   it('does not delete the topic of another learner', async () => {

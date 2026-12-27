@@ -34,7 +34,19 @@ export function LessonView({ lesson, onDone }: LessonViewProps): ReactElement {
         </ul>
       </section>
       <LessonSources sources={lesson.sources} />
-      <DoneReadingCard onDone={onDone} />
+      {lesson.brainDump ? (
+        <DoneReadingCard
+          note="Your result does not change when you read the lesson again."
+          buttonText="Back to my result"
+          onDone={onDone}
+        />
+      ) : (
+        <DoneReadingCard
+          note="The key points will be hidden while you write what you remember."
+          buttonText="I've read it"
+          onDone={onDone}
+        />
+      )}
     </article>
   );
 }

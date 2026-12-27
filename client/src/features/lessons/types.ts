@@ -12,6 +12,26 @@ export interface OpenLessonRequest {
   dayNumber: number;
 }
 
+export interface SubmitBrainDumpRequest {
+  text: string;
+  dontRemember: boolean;
+}
+
+export interface ChecklistItem {
+  keyPoint: string;
+  covered: boolean;
+}
+
+export interface BrainDumpResult {
+  text: string;
+  covered: number;
+  total: number;
+  scorePercent: number;
+  /** True when the AI could not check the text and only the words were compared. */
+  isApproximate: boolean;
+  checklist: ChecklistItem[];
+}
+
 export interface LessonDetail {
   lessonId: string;
   title: string;
@@ -20,4 +40,6 @@ export interface LessonDetail {
   example: string;
   commonMistakes: string[];
   sources: LessonSource[];
+  /** Missing until the learner has written what they remember. */
+  brainDump?: BrainDumpResult;
 }

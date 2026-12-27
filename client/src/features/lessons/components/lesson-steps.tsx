@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import { LESSON_STEPS } from '@/constants/lessons';
@@ -6,39 +7,47 @@ import { cn } from '@/lib/utils';
 import type { LessonStep } from '../types';
 
 export function LessonSteps({ currentStep }: { currentStep: LessonStep }): ReactElement {
+  const currentIndex = LESSON_STEPS.indexOf(currentStep);
   return (
     <ol className="flex items-center gap-3">
       {LESSON_STEPS.map((step, index) => (
-        <StepItem key={step} name={step} number={index + 1} isCurrent={step === currentStep} />
+        <li
+          key={step}
+          aria-current={index === currentIndex ? 'step' : undefined}
+          className={cn(
+            'flex items-center gap-2 font-medium not-first:before:mr-1 not-first:before:h-px not-first:before:w-6 not-first:before:bg-border not-first:before:content-[""]',
+            index > currentIndex && 'text-muted-foreground',
+          )}
+        >
+          {index < currentIndex ? (
+            <DoneMark />
+          ) : (
+            <StepNumber number={index + 1} isCurrent={index === currentIndex} />
+          )}
+          <span className={cn(index !== currentIndex && 'sr-only sm:not-sr-only')}>{step}</span>
+        </li>
       ))}
     </ol>
   );
 }
 
-interface StepItemProps {
-  name: LessonStep;
-  number: number;
-  isCurrent: boolean;
+const MARK_STYLE =
+  'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold';
+
+function DoneMark(): ReactElement {
+  return (
+    <span className={cn(MARK_STYLE, 'border-strong bg-strong text-primary-foreground')}>
+      <Check className="size-3.5" aria-label="Done" />
+    </span>
+  );
 }
 
-function StepItem({ name, number, isCurrent }: StepItemProps): ReactElement {
+function StepNumber({ number, isCurrent }: { number: number; isCurrent: boolean }): ReactElement {
   return (
-    <li
-      aria-current={isCurrent ? 'step' : undefined}
-      className={cn(
-        'flex items-center gap-2 font-medium not-first:before:mr-1 not-first:before:h-px not-first:before:w-6 not-first:before:bg-border not-first:before:content-[""]',
-        !isCurrent && 'text-muted-foreground',
-      )}
+    <span
+      className={cn(MARK_STYLE, isCurrent && 'border-primary bg-primary text-primary-foreground')}
     >
-      <span
-        className={cn(
-          'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold',
-          isCurrent && 'border-primary bg-primary text-primary-foreground',
-        )}
-      >
-        {number}
-      </span>
-      <span className={cn(!isCurrent && 'sr-only sm:not-sr-only')}>{name}</span>
-    </li>
+      {number}
+    </span>
   );
 }

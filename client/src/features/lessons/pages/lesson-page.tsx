@@ -1,13 +1,15 @@
-import { EyeOff } from 'lucide-react';
 import { type ReactElement, useState } from 'react';
-import { useParams } from 'react-router';
+import { generatePath, useParams } from 'react-router';
 
 import { LoadError } from '@/components/common/load-error';
 import { LESSON_STEP } from '@/constants/lessons';
-import { NOT_FOUND_CODE } from '@/constants/topics';
+import { ROUTES } from '@/constants/routes';
+import { NOT_FOUND_CODE, TOPIC_MODE } from '@/constants/topics';
 import { useTopic } from '@/features/topics/hooks/use-topics';
 import type { ApiError } from '@/lib/api-error';
 
+import { BrainDumpForm } from '../components/brain-dump-form';
+import { BrainDumpResultView } from '../components/brain-dump-result-view';
 import { LessonHeader } from '../components/lesson-header';
 import { LessonView } from '../components/lesson-view';
 import { useLesson } from '../hooks/use-lesson';
@@ -18,7 +20,15 @@ export function LessonPage(): ReactElement {
   const dayNumber = Number(dayText);
   const { data: topic } = useTopic(topicId);
   const lessonQuery = useLesson({ topicId, dayNumber });
-  const [step, setStep] = useState<LessonStep>(LESSON_STEP.READ);
+  const [chosenStep, setChosenStep] = useState<LessonStep>();
+  // A lesson that was checked before opens with its result.
+  const firstStep = lessonQuery.data?.brainDump ? LESSON_STEP.CHECK : LESSON_STEP.READ;
+  const step = chosenStep ?? firstStep;
+
+  function showStep(newStep: LessonStep): void {
+    setChosenStep(newStep);
+    window.scrollTo(0, 0);
+  }
 
   return (
     <>
@@ -32,9 +42,11 @@ export function LessonPage(): ReactElement {
           <CurrentStep
             step={step}
             lesson={lessonQuery.data}
-            onRead={() => {
-              setStep(LESSON_STEP.WRITE);
-            }}
+            finishText={
+              topic?.mode === TOPIC_MODE.SINGLE_LESSON ? 'Finish lesson' : `Finish Day ${dayNumber}`
+            }
+            finishPath={generatePath(ROUTES.TOPIC, { topicId })}
+            onStepChange={showStep}
           />
         )}
       </main>
@@ -45,14 +57,40 @@ export function LessonPage(): ReactElement {
 interface CurrentStepProps {
   step: LessonStep;
   lesson: LessonDetail;
-  onRead: () => void;
+  finishText: string;
+  finishPath: string;
+  onStepChange: (step: LessonStep) => void;
 }
 
-function CurrentStep({ step, lesson, onRead }: CurrentStepProps): ReactElement {
-  return step === LESSON_STEP.READ ? (
-    <LessonView lesson={lesson} onDone={onRead} />
-  ) : (
-    <LessonHidden title={lesson.title} />
+function CurrentStep({ step, lesson, onStepChange, ...finish }: CurrentStepProps): ReactElement {
+  if (step === LESSON_STEP.CHECK && lesson.brainDump) {
+    return (
+      <BrainDumpResultView
+        {...finish}
+        result={lesson.brainDump}
+        onReadAgain={() => {
+          onStepChange(LESSON_STEP.READ);
+        }}
+      />
+    );
+  }
+  if (step === LESSON_STEP.WRITE) {
+    return (
+      <BrainDumpForm
+        lessonId={lesson.lessonId}
+        onChecked={() => {
+          onStepChange(LESSON_STEP.CHECK);
+        }}
+      />
+    );
+  }
+  return (
+    <LessonView
+      lesson={lesson}
+      onDone={() => {
+        onStepChange(lesson.brainDump ? LESSON_STEP.CHECK : LESSON_STEP.WRITE);
+      }}
+    />
   );
 }
 
@@ -64,18 +102,6 @@ function WritingLesson(): ReactElement {
         This happens only the first time. After that the lesson is saved.
       </p>
     </div>
-  );
-}
-
-function LessonHidden({ title }: { title: string }): ReactElement {
-  return (
-    <article className="grid gap-6">
-      <h1 className="text-4xl font-semibold wrap-anywhere md:text-[43px]">{title}</h1>
-      <section className="flex items-center gap-3 rounded-2xl border border-dashed p-6 text-muted-foreground">
-        <EyeOff className="size-5 shrink-0" aria-hidden />
-        The lesson is hidden now. Writing what you remember comes next.
-      </section>
-    </article>
   );
 }
 

@@ -5,5 +5,5 @@ export function logOrRethrowProviderError(error: unknown): void {
   if (!(error instanceof ExternalServiceError)) {
     throw error;
   }
-  console.error(`${error.message}; trying the next provider`);
+  console.error(`${error.message}; using the backup instead`);
 }
