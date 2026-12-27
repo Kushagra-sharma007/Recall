@@ -58,7 +58,6 @@ function NavItemLink({ item }: { item: NavItem }): ReactElement {
   return (
     <NavLink
       to={item.path}
-      end
       className={({ isActive }) =>
         cn(
           'rounded-full px-4 py-1.5 text-sm whitespace-nowrap transition-colors',

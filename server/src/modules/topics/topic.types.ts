@@ -1,0 +1,63 @@
+import type { InputType, PlanDayStatus, TopicMode } from '../../common/constants/topics';
+import type { CalendarDate } from '../../common/utils/calendar-date';
+import type { SizedDay, Subtopic } from '../../core/planning/plan-sizer';
+
+export interface AnalyzeTopicRequest {
+  input: string;
+}
+
+/** The plan for one choice of minutes per day. */
+export interface PlanPreview {
+  minutesPerDay: number;
+  suggestedDays: number;
+  endDate: CalendarDate;
+  days: readonly SizedDay[];
+}
+
+export interface TopicAnalysis extends PlanPreview {
+  /** Sent back to create the topic, so the client never sends the plan itself. */
+  analysisId: string;
+  inputType: InputType;
+  suggestedMode: TopicMode;
+  totalMinutes: number;
+  subtopics: readonly Subtopic[];
+}
+
+export interface CheckTargetDateRequest {
+  analysisId: string;
+  targetDate: CalendarDate;
+}
+
+export interface TargetDateCheck {
+  /** Present only when the plan would end after the target date. */
+  fasterPlan?: PlanPreview;
+}
+
+export interface CreateTopicRequest {
+  analysisId: string;
+  mode: TopicMode;
+  targetDate?: CalendarDate;
+  /** The learner's daily study time is used when it is left out. */
+  minutesPerDay?: number;
+}
+
+export interface CreatedTopic {
+  topicId: string;
+}
+
+export interface TopicSummary {
+  topicId: string;
+  title: string;
+  mode: TopicMode;
+  targetDate?: CalendarDate;
+  completedDays: number;
+  totalDays: number;
+}
+
+export interface TopicDay extends SizedDay {
+  readonly status: PlanDayStatus;
+}
+
+export interface TopicDetail extends TopicSummary {
+  days: readonly TopicDay[];
+}

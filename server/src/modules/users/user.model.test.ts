@@ -1,5 +1,4 @@
-import { Error as MongooseError } from 'mongoose';
-
+import { getInvalidFields } from '../../testing/get-invalid-fields';
 import { UserModel } from './user.model';
 
 const validUser = {
@@ -7,18 +6,6 @@ const validUser = {
   email: 'rahul@test.com',
   passwordHash: 'hashed-password',
 };
-
-async function getInvalidFields(user: InstanceType<typeof UserModel>): Promise<string[]> {
-  try {
-    await user.validate();
-    return [];
-  } catch (error) {
-    if (error instanceof MongooseError.ValidationError) {
-      return Object.keys(error.errors);
-    }
-    throw error;
-  }
-}
 
 describe('UserModel', () => {
   it('starts a new user with the default settings', () => {

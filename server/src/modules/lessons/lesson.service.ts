@@ -4,10 +4,10 @@ import { withTimeLimit } from '../../common/utils/with-time-limit';
 import { generateStructured } from '../../infrastructure/llm/generate-structured';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
 import type { ISearchProvider, SearchResult } from '../../infrastructure/search/search-provider';
+import { findSources } from './find-sources';
 import { buildLessonPrompt } from './lesson.prompt';
 import type { LessonPreview } from './lesson.types';
-import { type GeneratedLesson, lessonAnswerSchema, sourceUrlSchema } from './lesson.validation';
-import { NoSourcesFoundError } from './no-sources-found-error';
+import { type GeneratedLesson, lessonAnswerSchema } from './lesson.validation';
 import { NotLearningTopicError } from './not-learning-topic-error';
 
 export interface ILessonService {
@@ -29,22 +29,13 @@ export class LessonService implements ILessonService {
   }
 
   private async createPreview(topic: string): Promise<LessonPreview> {
-    const sources = await this.findSources(topic);
+    const sources = await findSources(this.searchProvider, topic);
     const lesson = await this.generateLesson(topic, sources);
     return {
       title: topic,
       ...lesson,
       sources: sources.map(({ title, url }) => ({ title, url })),
     };
-  }
-
-  private async findSources(topic: string): Promise<SearchResult[]> {
-    const results = await this.searchProvider.search(topic);
-    const sources = results.filter(({ url }) => sourceUrlSchema.safeParse(url).success);
-    if (sources.length === 0) {
-      throw new NoSourcesFoundError(topic);
-    }
-    return sources;
   }
 
   private async generateLesson(

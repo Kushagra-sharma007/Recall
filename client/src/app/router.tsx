@@ -11,6 +11,8 @@ import { TodayPage } from '@/features/dashboard/pages/today-page';
 import { AddTopicPage } from '@/features/lessons/pages/add-topic-page';
 import { SettingsPage } from '@/features/settings/pages/settings-page';
 import { SetupPage } from '@/features/settings/pages/setup-page';
+import { TopicPage } from '@/features/topics/pages/topic-page';
+import { TopicsPage } from '@/features/topics/pages/topics-page';
 
 export const router = createBrowserRouter([
   {
@@ -28,8 +30,9 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { path: ROUTES.TODAY, element: <TodayPage /> },
-          { path: ROUTES.TOPICS, element: <ComingSoonPage title="Topics" /> },
+          { path: ROUTES.TOPICS, element: <TopicsPage /> },
           { path: ROUTES.ADD_TOPIC, element: <AddTopicPage /> },
+          { path: ROUTES.TOPIC, element: <TopicPage /> },
           { path: ROUTES.STARRED, element: <ComingSoonPage title="Starred" /> },
           { path: ROUTES.SETTINGS, element: <SettingsPage /> },
         ],

@@ -1,0 +1,41 @@
+import { apiClient } from '@/lib/api-client';
+
+import type {
+  AnalyzeTopicRequest,
+  CheckTargetDateRequest,
+  CreatedTopic,
+  CreateTopicRequest,
+  TargetDateCheck,
+  TopicAnalysis,
+  TopicDetail,
+  TopicSummary,
+} from './types';
+
+export async function analyzeTopic(request: AnalyzeTopicRequest): Promise<TopicAnalysis> {
+  const response = await apiClient.post<TopicAnalysis>('/topics/analyze', request);
+  return response.data;
+}
+
+export async function checkTargetDate(request: CheckTargetDateRequest): Promise<TargetDateCheck> {
+  const response = await apiClient.post<TargetDateCheck>('/topics/target-date', request);
+  return response.data;
+}
+
+export async function createTopic(request: CreateTopicRequest): Promise<CreatedTopic> {
+  const response = await apiClient.post<CreatedTopic>('/topics', request);
+  return response.data;
+}
+
+export async function getTopics(): Promise<TopicSummary[]> {
+  const response = await apiClient.get<TopicSummary[]>('/topics');
+  return response.data;
+}
+
+export async function getTopic(topicId: string): Promise<TopicDetail> {
+  const response = await apiClient.get<TopicDetail>(`/topics/${topicId}`);
+  return response.data;
+}
+
+export async function deleteTopic(topicId: string): Promise<void> {
+  await apiClient.delete(`/topics/${topicId}`);
+}

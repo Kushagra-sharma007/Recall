@@ -32,7 +32,7 @@ export function TopicSearchBox({ isLoading, onSubmit }: TopicSearchBoxProps): Re
           disabled={isLoading || !topic.trim()}
           className="h-11 rounded-full px-6"
         >
-          {isLoading ? 'Working…' : 'Make lesson'}
+          {isLoading ? 'Working…' : 'Analyze'}
           <ArrowRight data-icon="inline-end" />
         </Button>
       </form>

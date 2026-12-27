@@ -27,7 +27,8 @@ const generatedLessonSchema = z.object({
 
 export type GeneratedLesson = z.infer<typeof generatedLessonSchema>;
 
-const refusedTopicSchema = z.object({ isLearningTopic: z.literal(false) });
+/** What the AI answers when a topic is not for learning. */
+export const refusedTopicSchema = z.object({ isLearningTopic: z.literal(false) });
 
 /** The AI answers with a refusal or with a lesson. */
 export const lessonAnswerSchema = z.union([refusedTopicSchema, generatedLessonSchema]);

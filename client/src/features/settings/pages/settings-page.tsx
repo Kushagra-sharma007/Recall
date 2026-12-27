@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { FormAlert } from '@/features/auth/components/form-alert';
+import { LoadError } from '@/components/common/load-error';
 
 import { SaveStatus } from '../components/save-status';
 import { SettingsCards } from '../components/settings-cards';
@@ -27,15 +26,11 @@ function SettingsContent(): ReactElement {
   }
   if (settingsQuery.isError) {
     return (
-      <div className="mt-8 grid max-w-md gap-4">
-        <FormAlert message={settingsQuery.error.message} />
-        <Button
-          variant="outline"
-          className="w-fit rounded-full"
-          onClick={() => void settingsQuery.refetch()}
-        >
-          Try again
-        </Button>
+      <div className="mt-8">
+        <LoadError
+          message={settingsQuery.error.message}
+          onRetry={() => void settingsQuery.refetch()}
+        />
       </div>
     );
   }
