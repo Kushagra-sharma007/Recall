@@ -1,0 +1,9 @@
+export const QUESTION_TYPE = { MCQ: 'MCQ', SHORT_ANSWER: 'SHORT_ANSWER' } as const;
+
+export const GRADE = { CORRECT: 'CORRECT', PARTIAL: 'PARTIAL', WRONG: 'WRONG' } as const;
+
+/** The same limit as on the server. */
+export const ANSWER_MAX_LENGTH = 1000;
+
+/** With more questions than this the progress bar needs smaller gaps to fit on a phone. */
+export const MAX_WIDE_PROGRESS_GAPS = 20;

@@ -1,8 +1,14 @@
 import type { ReactElement } from 'react';
 
-import { MEMORY_LEVEL_MIN_PERCENT } from '@/constants/memory';
+import { getMemoryLevel } from '@/lib/memory-level';
 
 import type { BrainDumpResult } from '../types';
+
+const RING_COLOR = {
+  STRONG: 'stroke-strong',
+  FADING: 'stroke-fading',
+  WEAK: 'stroke-weak',
+} as const;
 
 const RING = { cx: 50, cy: 50, r: 43, fill: 'none', strokeWidth: 12 } as const;
 
@@ -19,7 +25,7 @@ export function ScoreRing({ covered, total, scorePercent }: ScoreRingProps): Rea
             pathLength={100}
             strokeDasharray={`${scorePercent} 100`}
             strokeLinecap="round"
-            className={getScoreColor(scorePercent)}
+            className={RING_COLOR[getMemoryLevel(scorePercent)]}
           />
         )}
       </svg>
@@ -28,11 +34,4 @@ export function ScoreRing({ covered, total, scorePercent }: ScoreRingProps): Rea
       </span>
     </div>
   );
-}
-
-function getScoreColor(scorePercent: number): string {
-  if (scorePercent >= MEMORY_LEVEL_MIN_PERCENT.STRONG) {
-    return 'stroke-strong';
-  }
-  return scorePercent >= MEMORY_LEVEL_MIN_PERCENT.FADING ? 'stroke-fading' : 'stroke-weak';
 }
