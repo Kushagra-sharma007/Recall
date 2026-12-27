@@ -4,7 +4,7 @@ import type { ApiError } from '@/lib/api-error';
 import { saveDraft } from '@/lib/draft-storage';
 
 import { addResults, getAnswersToSubmit, getDraftAnswers } from '../review-answers';
-import type { ReviewAnswer, ReviewAnswers, SessionReview } from '../types';
+import type { ReviewAnswer, ReviewAnswers, ReviewResult, SessionReview } from '../types';
 import { useAnswerMcq, useSubmitAnswers } from './use-review-mutations';
 
 export interface SessionAnswers {
@@ -23,7 +23,9 @@ export interface SessionAnswers {
 export function useSessionAnswers(reviews: readonly SessionReview[]): SessionAnswers {
   const [answers, setAnswers] = useState(() => getDraftAnswers(reviews));
   const mcqMutation = useAnswerMcq();
-  const submitMutation = useSubmitAnswers();
+  const submission = useSubmission(answers, (results) => {
+    setAnswers((current) => addResults(current, results));
+  });
 
   function saveAnswer(questionId: string, answer: ReviewAnswer): void {
     setAnswers((current) => ({ ...current, [questionId]: answer }));
@@ -31,11 +33,11 @@ export function useSessionAnswers(reviews: readonly SessionReview[]): SessionAns
 
   return {
     answers,
-    isChecking: mcqMutation.isPending || submitMutation.isPending,
-    error: mcqMutation.error ?? submitMutation.error,
+    isChecking: mcqMutation.isPending || submission.isPending,
+    error: mcqMutation.error ?? submission.error,
     clearError() {
       mcqMutation.reset();
-      submitMutation.reset();
+      submission.reset();
     },
     answerMcq(questionId, optionId) {
       const dontKnow = optionId === undefined;
@@ -55,21 +57,40 @@ export function useSessionAnswers(reviews: readonly SessionReview[]): SessionAns
     markDontKnow(questionId) {
       saveAnswer(questionId, { text: '', dontKnow: true });
     },
-    submit(onChecked) {
-      const answersToSubmit = getAnswersToSubmit(answers);
-      if (answersToSubmit.length === 0) {
-        onChecked();
-        return;
-      }
-      submitMutation.mutate(
-        { answers: answersToSubmit },
-        {
-          onSuccess: ({ results }) => {
-            setAnswers((current) => addResults(current, results));
-            onChecked();
-          },
-        },
-      );
-    },
+    submit: submission.submit,
   };
+}
+
+interface Submission {
+  isPending: boolean;
+  error: ApiError | null;
+  reset: () => void;
+  submit: (onChecked: () => void) => void;
+}
+
+/** Sends the short answers that are not checked yet, or finishes at once when there are none. */
+function useSubmission(
+  answers: ReviewAnswers,
+  onResults: (results: readonly ReviewResult[]) => void,
+): Submission {
+  const { mutate, isPending, error, reset } = useSubmitAnswers();
+
+  function submit(onChecked: () => void): void {
+    const answersToSubmit = getAnswersToSubmit(answers);
+    if (answersToSubmit.length === 0) {
+      onChecked();
+      return;
+    }
+    mutate(
+      { answers: answersToSubmit },
+      {
+        onSuccess: ({ results }) => {
+          onResults(results);
+          onChecked();
+        },
+      },
+    );
+  }
+
+  return { isPending, error, reset, submit };
 }
