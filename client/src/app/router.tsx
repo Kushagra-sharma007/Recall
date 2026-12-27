@@ -10,6 +10,7 @@ import { TodayPage } from '@/features/dashboard/pages/today-page';
 import { AddTopicPage } from '@/features/lessons/pages/add-topic-page';
 import { LessonPage } from '@/features/lessons/pages/lesson-page';
 import { StarredPage } from '@/features/questions/pages/starred-page';
+import { TopicQuestionsPage } from '@/features/questions/pages/topic-questions-page';
 import { SessionPage } from '@/features/sessions/pages/session-page';
 import { SettingsPage } from '@/features/settings/pages/settings-page';
 import { SetupPage } from '@/features/settings/pages/setup-page';
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
           { path: ROUTES.TOPICS, element: <TopicsPage /> },
           { path: ROUTES.ADD_TOPIC, element: <AddTopicPage /> },
           { path: ROUTES.TOPIC, element: <TopicPage /> },
+          { path: ROUTES.TOPIC_QUESTIONS, element: <TopicQuestionsPage /> },
           { path: ROUTES.STARRED, element: <StarredPage /> },
           { path: ROUTES.SETTINGS, element: <SettingsPage /> },
         ],

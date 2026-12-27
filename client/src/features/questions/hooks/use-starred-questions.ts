@@ -22,12 +22,12 @@ export function useStarredQuestions(): UseQueryResult<QuestionDetail[], ApiError
   return query;
 }
 
-/** A question without its star stays in the list until the page is left, so a wrong click can be undone. */
+/** A question without its star stays in the open list, so a wrong click can be undone. */
 export function useStarInList(question: QuestionDetail): StarState {
   const queryClient = useQueryClient();
 
   return useStar(question, ({ questionId, isStarred }) => {
-    queryClient.setQueryData<QuestionDetail[]>(STARRED_QUERY_KEY, (questions) =>
+    queryClient.setQueriesData<QuestionDetail[]>({ queryKey: QUESTIONS_QUERY_KEY }, (questions) =>
       questions?.map((saved) =>
         saved.questionId === questionId ? { ...saved, isStarred } : saved,
       ),

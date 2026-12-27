@@ -1,4 +1,3 @@
-import { Star } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import { QUESTION_TYPE_TEXT } from '@/constants/questions';
@@ -7,9 +6,10 @@ import { GRADE_LOOK } from '@/features/sessions/grade-look';
 import { formatUpcomingDay } from '@/lib/calendar-date';
 import { cn } from '@/lib/utils';
 
-import { useStarInList } from '../hooks/use-starred-questions';
 import type { QuestionDetail } from '../types';
 import { DeleteQuestionButton } from './delete-question-button';
+import { EditQuestionButton } from './edit-question-button';
+import { StarToggle } from './star-toggle';
 
 export function QuestionRow({ question }: { question: QuestionDetail }): ReactElement {
   const { questionId, text } = question;
@@ -22,34 +22,11 @@ export function QuestionRow({ question }: { question: QuestionDetail }): ReactEl
         <QuestionFacts question={question} />
       </div>
       <NextReview question={question} />
-      <DeleteQuestionButton questionId={questionId} text={text} />
+      <div className="flex flex-col sm:flex-row">
+        <EditQuestionButton question={question} />
+        <DeleteQuestionButton questionId={questionId} text={text} />
+      </div>
     </li>
-  );
-}
-
-function StarToggle({ question }: { question: QuestionDetail }): ReactElement {
-  const { isStarred, error, toggleStar } = useStarInList(question);
-
-  return (
-    <div className="grid justify-items-center gap-1">
-      <button
-        type="button"
-        aria-pressed={isStarred}
-        aria-label={`Star “${question.text}”`}
-        onClick={toggleStar}
-        className={cn(
-          'rounded-full p-2 transition-colors',
-          isStarred ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
-        )}
-      >
-        <Star className={cn('size-5', isStarred && 'fill-current')} aria-hidden />
-      </button>
-      {error && (
-        <span role="alert" className="text-xs text-destructive">
-          Not saved
-        </span>
-      )}
-    </div>
   );
 }
 

@@ -15,8 +15,13 @@ export const REVISIT_OPTION = {
   CUSTOM_DATE: 'CUSTOM_DATE',
 } as const;
 
-/** The same limit as on the server. */
+/** The same limits as on the server. */
 export const ANSWER_MAX_LENGTH = 1000;
+export const QUESTION_TEXT_MAX_LENGTH = 1000;
+export const MAX_ANSWER_POINTS = 3;
+
+/** How many questions the page of a topic shows next to the plan. */
+export const TOPIC_QUESTIONS_SHOWN = 4;
 
 /** With more questions than this the progress bar needs smaller gaps to fit on a phone. */
 export const MAX_WIDE_PROGRESS_GAPS = 20;

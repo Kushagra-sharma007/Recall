@@ -2,7 +2,7 @@ import { type ReactElement, useState } from 'react';
 
 import { LoadError } from '@/components/common/load-error';
 
-import { QuestionRow } from '../components/question-row';
+import { QuestionList } from '../components/question-list';
 import { TopicFilter } from '../components/topic-filter';
 import { useStarredQuestions } from '../hooks/use-starred-questions';
 import type { QuestionDetail } from '../types';
@@ -55,11 +55,7 @@ function StarredQuestions({ questions }: { questions: readonly QuestionDetail[] 
         selectedTopicId={isTopicShown ? chosenTopicId : undefined}
         onSelect={setChosenTopicId}
       />
-      <ul className="rounded-3xl border bg-card">
-        {(isTopicShown ? topicQuestions : questions).map((question) => (
-          <QuestionRow key={question.questionId} question={question} />
-        ))}
-      </ul>
+      <QuestionList questions={isTopicShown ? topicQuestions : questions} />
       <p className="text-sm text-muted-foreground">
         Tip: star any question during a session with the star button.
       </p>
