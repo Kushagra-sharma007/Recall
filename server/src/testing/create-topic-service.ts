@@ -3,6 +3,7 @@ import { TopicService } from '../modules/topics/topic.service';
 import { FakeBrainDumpRepository } from './fake-brain-dump-repository';
 import { FakeLessonRepository } from './fake-lesson-repository';
 import { FakePlanDayRepository } from './fake-plan-day-repository';
+import { FakeQuestionRepository } from './fake-question-repository';
 import { FakeTopicAnalysisRepository } from './fake-topic-analysis-repository';
 import { FakeTopicRepository } from './fake-topic-repository';
 import { FakeTransactionRunner } from './fake-transaction-runner';
@@ -16,6 +17,7 @@ interface TopicServiceWithFakes {
   readonly planDayRepository: FakePlanDayRepository;
   readonly lessonRepository: FakeLessonRepository;
   readonly brainDumpRepository: FakeBrainDumpRepository;
+  readonly questionRepository: FakeQuestionRepository;
 }
 
 export function createTopicServiceWithFakes(): TopicServiceWithFakes {
@@ -26,6 +28,7 @@ export function createTopicServiceWithFakes(): TopicServiceWithFakes {
     planDayRepository: new FakePlanDayRepository(),
     lessonRepository: new FakeLessonRepository(),
     brainDumpRepository: new FakeBrainDumpRepository(),
+    questionRepository: new FakeQuestionRepository(),
   };
   const topicService = new TopicService({
     ...fakes,

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { Link } from 'react-router';
 
 import { Button, buttonVariants } from '@/components/ui/button';
+import { formatUpcomingDay } from '@/lib/calendar-date';
 import { cn } from '@/lib/utils';
 
 import type { BrainDumpResult, ChecklistItem } from '../types';
@@ -24,7 +25,7 @@ export function BrainDumpResultView({
   return (
     <article className="grid grid-cols-1 gap-6">
       <ScoreCard result={result} />
-      <ChecklistCard checklist={result.checklist} />
+      <ChecklistCard {...result} />
       {result.text && (
         <section className="grid gap-2 rounded-2xl border bg-card p-6">
           <h2 className="font-sans text-sm text-muted-foreground">What you wrote</h2>
@@ -66,8 +67,8 @@ function ScoreCard({ result }: { result: BrainDumpResult }): ReactElement {
         </h1>
         <p className="text-muted-foreground">
           {covered === total
-            ? 'You covered every key point of this lesson.'
-            : 'Read the points you missed once more before you finish.'}
+            ? 'Every key point is now a question that comes back, so you do not forget it.'
+            : 'Every key point is now a question. The ones you missed come back first.'}
         </p>
         {result.isApproximate && (
           <p className="text-sm text-muted-foreground">
@@ -79,10 +80,15 @@ function ScoreCard({ result }: { result: BrainDumpResult }): ReactElement {
   );
 }
 
-function ChecklistCard({ checklist }: { checklist: ChecklistItem[] }): ReactElement {
+type ChecklistCardProps = Pick<BrainDumpResult, 'checklist' | 'questionsCreated'>;
+
+function ChecklistCard({ checklist, questionsCreated }: ChecklistCardProps): ReactElement {
   return (
     <section className="rounded-2xl border bg-card p-6">
-      <h2 className="border-b pb-4 text-xl font-semibold">Key points</h2>
+      <div className="flex items-baseline justify-between gap-4 border-b pb-4">
+        <h2 className="text-xl font-semibold">Key points</h2>
+        <p className="text-sm text-muted-foreground">{questionsCreated} questions created</p>
+      </div>
       <ul className="divide-y">
         {checklist.map((item) => (
           <ChecklistRow key={item.keyPoint} item={item} />
@@ -110,9 +116,16 @@ function ChecklistRow({ item }: { item: ChecklistItem }): ReactElement {
       >
         <Icon className="size-4" aria-hidden />
       </span>
-      <div className="grid gap-1 pt-1">
-        <p>{item.keyPoint}</p>
-        <p className={cn('text-sm', color)}>{text}</p>
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
+        <div className="grid gap-1 pt-1">
+          <p>{item.keyPoint}</p>
+          <p className={cn('text-sm', color)}>{text}</p>
+        </div>
+        {item.reviewDate && (
+          <p className="shrink-0 rounded-full border bg-secondary px-3 py-1 text-xs font-semibold text-foreground/80">
+            Review {formatUpcomingDay(item.reviewDate)}
+          </p>
+        )}
       </div>
     </li>
   );

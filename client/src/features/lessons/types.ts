@@ -20,6 +20,8 @@ export interface SubmitBrainDumpRequest {
 export interface ChecklistItem {
   keyPoint: string;
   covered: boolean;
+  /** When the question about this key point comes back. Missing when it has no question. */
+  reviewDate?: string;
 }
 
 export interface BrainDumpResult {
@@ -30,6 +32,7 @@ export interface BrainDumpResult {
   /** True when the AI could not check the text and only the words were compared. */
   isApproximate: boolean;
   checklist: ChecklistItem[];
+  questionsCreated: number;
 }
 
 export interface LessonDetail {

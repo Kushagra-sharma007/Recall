@@ -19,6 +19,10 @@ export class FakeBrainDumpRepository implements IBrainDumpRepository {
     return Promise.resolve(brainDump);
   }
 
+  getForTopic(topicId: string): Promise<BrainDump[]> {
+    return Promise.resolve(this.brainDumps.filter((brainDump) => brainDump.topicId === topicId));
+  }
+
   deleteForTopic(topicId: string): Promise<void> {
     this.brainDumps = this.brainDumps.filter((brainDump) => brainDump.topicId !== topicId);
     return Promise.resolve();

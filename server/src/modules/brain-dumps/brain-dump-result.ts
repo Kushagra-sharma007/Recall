@@ -1,7 +1,12 @@
+import type { Question } from '../questions/question.repository';
 import type { BrainDumpRecord } from './brain-dump.model';
-import type { BrainDumpResult, ChecklistItem } from './brain-dump.types';
+import type { BrainDumpResult, CheckedKeyPoint, ChecklistItem } from './brain-dump.types';
 
-export function toBrainDumpResult(brainDump: BrainDumpRecord): BrainDumpResult {
+/** The brain dump of a lesson, with the review dates of the questions about its key points. */
+export function toBrainDumpResult(
+  brainDump: BrainDumpRecord,
+  questions: readonly Question[],
+): BrainDumpResult {
   const { text, checklist, scorePercent, isApproximate } = brainDump;
   return {
     text,
@@ -9,8 +14,18 @@ export function toBrainDumpResult(brainDump: BrainDumpRecord): BrainDumpResult {
     total: checklist.length,
     scorePercent,
     isApproximate,
-    checklist,
+    checklist: checklist.map((item, index) => addReviewDate(item, index, questions)),
+    questionsCreated: questions.length,
   };
+}
+
+function addReviewDate(
+  item: ChecklistItem,
+  keyPointIndex: number,
+  questions: readonly Question[],
+): CheckedKeyPoint {
+  const question = questions.find((candidate) => candidate.keyPointIndex === keyPointIndex);
+  return { ...item, reviewDate: question?.nextReviewDate };
 }
 
 export function countCovered(checklist: readonly ChecklistItem[]): number {

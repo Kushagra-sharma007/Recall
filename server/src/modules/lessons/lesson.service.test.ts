@@ -6,12 +6,15 @@ import type { SearchResult } from '../../infrastructure/search/search-provider';
 import { FakeBrainDumpRepository } from '../../testing/fake-brain-dump-repository';
 import { FakeLessonRepository } from '../../testing/fake-lesson-repository';
 import { FakePlanDayRepository } from '../../testing/fake-plan-day-repository';
+import { FakeQuestionRepository } from '../../testing/fake-question-repository';
 import { FakeTopicRepository } from '../../testing/fake-topic-repository';
 import { FakeTransactionRunner } from '../../testing/fake-transaction-runner';
+import { FakeUserRepository } from '../../testing/fake-user-repository';
 import { LessonService } from './lesson.service';
 import { NoSourcesFoundError } from './no-sources-found-error';
 
-const LEARNER_ID = 'learner-1';
+/** The first user FakeUserRepository creates. */
+const LEARNER_ID = '1';
 const DAY_1 = { topicId: 'topic-1', dayNumber: 1 };
 const DAY_2 = { topicId: 'topic-1', dayNumber: 2 };
 
@@ -42,11 +45,14 @@ const LESSON = {
 /** A learner with the plan "Generative AI": day 1 is open and day 2 is locked. */
 async function setUpPlan() {
   const repositories = {
+    userRepository: new FakeUserRepository(),
     topicRepository: new FakeTopicRepository(),
     planDayRepository: new FakePlanDayRepository(),
     lessonRepository: new FakeLessonRepository(),
     brainDumpRepository: new FakeBrainDumpRepository(),
+    questionRepository: new FakeQuestionRepository(),
   };
+  await repositories.userRepository.create({});
   await repositories.topicRepository.create({ userId: LEARNER_ID, title: 'Generative AI' });
   await repositories.planDayRepository.createMany([
     {
@@ -131,6 +137,15 @@ describe('LessonService.openLesson', () => {
     });
 
     expect(generateJson).not.toHaveBeenCalled();
+  });
+
+  it('opens a locked day on its unlock date', async () => {
+    const { lessonService, planDayRepository } = await setUpPlan();
+    await planDayRepository.setUnlockDate(DAY_2.topicId, DAY_2.dayNumber, '2026-12-01');
+
+    await expect(lessonService.openLesson(LEARNER_ID, DAY_2)).resolves.toMatchObject({
+      title: 'How LLMs work',
+    });
   });
 
   it.each([

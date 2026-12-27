@@ -14,7 +14,8 @@ const RESULT: BrainDumpResult = {
   total: 1,
   scorePercent: 100,
   isApproximate: false,
-  checklist: [{ keyPoint: 'GenAI creates new content', covered: true }],
+  checklist: [{ keyPoint: 'GenAI creates new content', covered: true, reviewDate: '2026-12-30' }],
+  questionsCreated: 1,
 };
 
 function returnResult(): Promise<BrainDumpResult> {

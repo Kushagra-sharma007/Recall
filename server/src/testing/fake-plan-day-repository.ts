@@ -1,4 +1,6 @@
+import { PLAN_DAY_STATUS } from '../common/constants/topics';
 import { NotFoundError } from '../common/errors/http-errors';
+import type { CalendarDate } from '../common/utils/calendar-date';
 import type { PlanDayRecord } from '../modules/topics/plan-day.model';
 import type { IPlanDayRepository, PlanDay } from '../modules/topics/plan-day.repository';
 
@@ -25,8 +27,29 @@ export class FakePlanDayRepository implements IPlanDayRepository {
       : Promise.reject(new NotFoundError('Plan day', String(dayNumber), 'day number'));
   }
 
+  getForLesson(lessonId: string): Promise<PlanDay> {
+    const foundDay = this.days.find((day) => day.lessonId === lessonId);
+    return foundDay
+      ? Promise.resolve(foundDay)
+      : Promise.reject(new NotFoundError('Plan day', lessonId, 'lesson'));
+  }
+
   setLesson(id: string, lessonId: string): Promise<void> {
     this.days = this.days.map((day) => (day.id === id ? { ...day, lessonId } : day));
+    return Promise.resolve();
+  }
+
+  complete(id: string, revisionDate?: CalendarDate): Promise<void> {
+    this.days = this.days.map((day) =>
+      day.id === id ? { ...day, status: PLAN_DAY_STATUS.COMPLETED, revisionDate } : day,
+    );
+    return Promise.resolve();
+  }
+
+  setUnlockDate(topicId: string, dayNumber: number, unlockDate: CalendarDate): Promise<void> {
+    this.days = this.days.map((day) =>
+      day.topicId === topicId && day.dayNumber === dayNumber ? { ...day, unlockDate } : day,
+    );
     return Promise.resolve();
   }
 

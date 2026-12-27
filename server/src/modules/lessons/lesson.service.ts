@@ -2,14 +2,18 @@ import { LESSON_TIME_LIMIT_MS } from '../../common/constants/ai';
 import { ERROR_CODE } from '../../common/constants/error-codes';
 import { PLAN_DAY_STATUS } from '../../common/constants/topics';
 import { ConflictError, ExternalServiceError } from '../../common/errors/http-errors';
+import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-date';
 import { withTimeLimit } from '../../common/utils/with-time-limit';
 import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
 import type { ISearchProvider } from '../../infrastructure/search/search-provider';
 import { toBrainDumpResult } from '../brain-dumps/brain-dump-result';
 import type { IBrainDumpRepository } from '../brain-dumps/brain-dump.repository';
+import type { IQuestionRepository } from '../questions/question.repository';
+import { getPlanDayStatus } from '../topics/plan-day-status';
 import type { IPlanDayRepository, PlanDay } from '../topics/plan-day.repository';
 import type { ITopicRepository, Topic } from '../topics/topic.repository';
+import type { IUserRepository } from '../users/user.repository';
 import { findSources } from './find-sources';
 import { generateLesson } from './generate-lesson';
 import { getLessonContent, type LessonContent } from './lesson-content';
@@ -23,10 +27,12 @@ export interface ILessonService {
 }
 
 export interface LessonServiceDependencies {
+  readonly userRepository: IUserRepository;
   readonly topicRepository: ITopicRepository;
   readonly planDayRepository: IPlanDayRepository;
   readonly lessonRepository: ILessonRepository;
   readonly brainDumpRepository: IBrainDumpRepository;
+  readonly questionRepository: IQuestionRepository;
   readonly searchProvider: ISearchProvider;
   readonly llmProvider: ILLMProvider;
   readonly transactionRunner: ITransactionRunner;
@@ -41,25 +47,27 @@ export class LessonService implements ILessonService {
     userId: string,
     { topicId, dayNumber }: OpenLessonRequest,
   ): Promise<LessonDetail> {
-    const { topicRepository, planDayRepository } = this.dependencies;
+    const { userRepository, topicRepository, planDayRepository } = this.dependencies;
     const topic = await topicRepository.getForUser(topicId, userId);
     const day = await planDayRepository.getDay(topicId, dayNumber);
     if (day.lessonId !== undefined) {
       return this.getSavedLesson(day.lessonId, userId);
     }
-    ensureDayIsUnlocked(day);
+    const { settings } = await userRepository.getById(userId);
+    ensureDayIsUnlocked(day, getCalendarDate(new Date(), settings.timeZone));
     const writtenLesson = await this.writeLesson(getLessonContent(topic, day));
     return toLessonDetail(await this.saveLesson(topic, dayNumber, writtenLesson));
   }
 
   private async getSavedLesson(lessonId: string, userId: string): Promise<LessonDetail> {
-    const { lessonRepository, brainDumpRepository } = this.dependencies;
+    const { lessonRepository, brainDumpRepository, questionRepository } = this.dependencies;
     const lesson = await lessonRepository.getForUser(lessonId, userId);
     if (lesson.brainDumpId === undefined) {
       return toLessonDetail(lesson);
     }
     const brainDump = await brainDumpRepository.getForUser(lesson.brainDumpId, userId);
-    return { ...toLessonDetail(lesson), brainDump: toBrainDumpResult(brainDump) };
+    const questions = await questionRepository.getForLesson(lessonId);
+    return { ...toLessonDetail(lesson), brainDump: toBrainDumpResult(brainDump, questions) };
   }
 
   private writeLesson(content: LessonContent): Promise<WrittenLesson> {
@@ -97,9 +105,9 @@ export class LessonService implements ILessonService {
   }
 }
 
-function ensureDayIsUnlocked({ status, dayNumber }: PlanDay): void {
-  if (status === PLAN_DAY_STATUS.LOCKED) {
-    throw new ConflictError(`Day ${dayNumber} is not open yet`, ERROR_CODE.DAY_LOCKED);
+function ensureDayIsUnlocked(day: PlanDay, today: CalendarDate): void {
+  if (getPlanDayStatus(day, today) === PLAN_DAY_STATUS.LOCKED) {
+    throw new ConflictError(`Day ${day.dayNumber} is not open yet`, ERROR_CODE.DAY_LOCKED);
   }
 }
 

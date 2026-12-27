@@ -4,19 +4,15 @@ import type { PlanSizer, SizedDay, Subtopic } from '../../core/planning/plan-siz
 import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { IBrainDumpRepository } from '../brain-dumps/brain-dump.repository';
 import type { ILessonRepository } from '../lessons/lesson.repository';
+import type { IQuestionRepository } from '../questions/question.repository';
 import type { IUserRepository } from '../users/user.repository';
 import type { PlanDayRecord } from './plan-day.model';
 import type { IPlanDayRepository, PlanDay } from './plan-day.repository';
 import { ensureTargetDateIsAfter } from './target-date';
+import { toTopicDay } from './topic-day';
 import type { ITopicAnalysisRepository } from './topic-analysis.repository';
 import type { ITopicRepository, Topic } from './topic.repository';
-import type {
-  CreatedTopic,
-  CreateTopicRequest,
-  TopicDay,
-  TopicDetail,
-  TopicSummary,
-} from './topic.types';
+import type { CreatedTopic, CreateTopicRequest, TopicDetail, TopicSummary } from './topic.types';
 
 export interface ITopicService {
   createTopic(userId: string, request: CreateTopicRequest): Promise<CreatedTopic>;
@@ -33,6 +29,7 @@ export interface TopicServiceDependencies {
   readonly planDayRepository: IPlanDayRepository;
   readonly lessonRepository: ILessonRepository;
   readonly brainDumpRepository: IBrainDumpRepository;
+  readonly questionRepository: IQuestionRepository;
   readonly planSizer: PlanSizer;
   readonly transactionRunner: ITransactionRunner;
 }
@@ -68,20 +65,26 @@ export class TopicService implements ITopicService {
   }
 
   async getTopic(userId: string, topicId: string): Promise<TopicDetail> {
-    const { topicRepository, planDayRepository } = this.dependencies;
+    const { userRepository, topicRepository, planDayRepository, brainDumpRepository } =
+      this.dependencies;
     const topic = await topicRepository.getForUser(topicId, userId);
+    const { settings } = await userRepository.getById(userId);
     const days = await planDayRepository.getForTopics([topicId]);
-    return { ...toTopicSummary(topic, days), days: days.map(toTopicDay) };
+    const context = {
+      brainDumps: await brainDumpRepository.getForTopic(topicId),
+      today: getCalendarDate(new Date(), settings.timeZone),
+    };
+    return { ...toTopicSummary(topic, days), days: days.map((day) => toTopicDay(day, context)) };
   }
 
   async deleteTopic(userId: string, topicId: string): Promise<void> {
-    const { topicRepository, planDayRepository, lessonRepository, brainDumpRepository } =
-      this.dependencies;
-    await this.dependencies.transactionRunner.run(async () => {
-      await topicRepository.deleteForUser(topicId, userId);
-      await planDayRepository.deleteForTopic(topicId);
-      await lessonRepository.deleteForTopic(topicId);
-      await brainDumpRepository.deleteForTopic(topicId);
+    const { dependencies } = this;
+    await dependencies.transactionRunner.run(async () => {
+      await dependencies.topicRepository.deleteForUser(topicId, userId);
+      await dependencies.planDayRepository.deleteForTopic(topicId);
+      await dependencies.lessonRepository.deleteForTopic(topicId);
+      await dependencies.brainDumpRepository.deleteForTopic(topicId);
+      await dependencies.questionRepository.deleteForTopic(topicId);
     });
   }
 
@@ -133,8 +136,4 @@ function toTopicSummary(topic: Topic, days: readonly PlanDay[]): TopicSummary {
     completedDays: days.filter((day) => day.status === PLAN_DAY_STATUS.COMPLETED).length,
     totalDays: days.length,
   };
-}
-
-function toTopicDay({ dayNumber, status, estimatedMinutes, subtopics }: PlanDay): TopicDay {
-  return { dayNumber, status, minutes: estimatedMinutes, subtopics };
 }

@@ -19,6 +19,9 @@ export const PLAN_DAY_STATUS = {
 
 export type PlanDayStatus = (typeof PLAN_DAY_STATUS)[keyof typeof PLAN_DAY_STATUS];
 
+/** A day with a lower score is followed by a revision day before the next day opens. */
+export const REVISION_DAY_BELOW_PERCENT = 40;
+
 export const ANALYSIS_TIME_LIMIT_MS = 45_000;
 /** An analysis that never becomes a topic is deleted after a day. */
 export const ANALYSIS_TTL_SECONDS = 24 * 60 * 60;

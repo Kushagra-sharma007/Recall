@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
 
 import { useLogoutOnUnauthorized } from '@/features/auth/hooks/use-logout-on-unauthorized';
+import { TOPICS_QUERY_KEY } from '@/features/topics/hooks/use-topics';
 import type { ApiError } from '@/lib/api-error';
 import { clearDraft } from '@/lib/draft-storage';
 
@@ -21,6 +22,8 @@ export function useSubmitBrainDump(
       queryClient.setQueriesData<LessonDetail>({ queryKey: LESSONS_QUERY_KEY }, (lesson) =>
         lesson?.lessonId === lessonId ? { ...lesson, brainDump } : lesson,
       );
+      // The day is completed now, so the plan has to be loaded again.
+      void queryClient.invalidateQueries({ queryKey: TOPICS_QUERY_KEY });
     },
     onError: logoutOnUnauthorized,
   });
