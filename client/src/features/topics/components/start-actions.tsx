@@ -1,4 +1,4 @@
-import { CircleCheck, Play } from 'lucide-react';
+import { Play } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -44,20 +44,6 @@ export function StartActions({
         </Button>
       )}
       {isPlan && <p className="text-center text-sm text-muted-foreground">Day 1 is ready today</p>}
-    </div>
-  );
-}
-
-export function TopicSaved({ onAddAnother }: { onAddAnother: () => void }): ReactElement {
-  return (
-    <div className="grid gap-4 rounded-2xl border bg-card p-6">
-      <p role="status" className="flex items-center gap-2 font-semibold">
-        <CircleCheck className="size-5 text-strong" aria-hidden />
-        Saved to your topics
-      </p>
-      <Button variant="outline" onClick={onAddAnother} className="h-11 rounded-full">
-        Add another topic
-      </Button>
     </div>
   );
 }

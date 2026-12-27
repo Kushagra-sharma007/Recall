@@ -8,7 +8,7 @@ import { getTopicErrorMessage } from '../error-message';
 import { useTargetDate } from '../hooks/use-target-date';
 import { useCreateTopic } from '../hooks/use-topic-mutations';
 import type { TopicAnalysis, TopicMode } from '../types';
-import { StartActions, TopicSaved } from './start-actions';
+import { StartActions } from './start-actions';
 import { TargetDateCard } from './target-date-card';
 import { TopicOutlineCard } from './topic-outline-card';
 import { TopicSummaryCard } from './topic-summary-card';
@@ -37,19 +37,13 @@ export function TopicPreview({ title, analysis, onChangeTopic }: TopicPreviewPro
         <TopicOutlineCard analysis={chosenAnalysis} />
         <div className="grid gap-5">
           <TopicSummaryCard analysis={chosenAnalysis} />
-          {creation.isSuccess ? (
-            <TopicSaved onAddAnother={onChangeTopic} />
-          ) : (
-            <>
-              <TargetDateCard plan={analysis} state={dateState} />
-              {creation.isError && <FormAlert message={getTopicErrorMessage(creation.error)} />}
-              <StartActions
-                suggestedMode={analysis.suggestedMode}
-                isSaving={creation.isPending}
-                onStart={startAs}
-              />
-            </>
-          )}
+          <TargetDateCard plan={analysis} state={dateState} />
+          {creation.isError && <FormAlert message={getTopicErrorMessage(creation.error)} />}
+          <StartActions
+            suggestedMode={analysis.suggestedMode}
+            isSaving={creation.isPending}
+            onStart={startAs}
+          />
         </div>
       </div>
     </div>

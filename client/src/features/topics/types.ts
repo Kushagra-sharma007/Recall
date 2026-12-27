@@ -1,6 +1,7 @@
-import type { TOPIC_MODE } from '@/constants/topics';
+import type { PLAN_DAY_STATUS, TOPIC_MODE } from '@/constants/topics';
 
 export type TopicMode = (typeof TOPIC_MODE)[keyof typeof TOPIC_MODE];
+export type PlanDayStatus = (typeof PLAN_DAY_STATUS)[keyof typeof PLAN_DAY_STATUS];
 
 export interface Subtopic {
   title: string;
@@ -52,4 +53,21 @@ export interface CreateTopicRequest {
 
 export interface CreatedTopic {
   topicId: string;
+}
+
+export interface TopicSummary {
+  topicId: string;
+  title: string;
+  mode: TopicMode;
+  targetDate?: string;
+  completedDays: number;
+  totalDays: number;
+}
+
+export interface TopicDay extends SizedDay {
+  status: PlanDayStatus;
+}
+
+export interface TopicDetail extends TopicSummary {
+  days: TopicDay[];
 }
