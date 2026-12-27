@@ -12,6 +12,7 @@ export interface SessionReview {
   topicId: string;
   topicTitle: string;
   topicMemoryPercent: number;
+  isStarred: boolean;
 }
 
 export interface SessionLesson {

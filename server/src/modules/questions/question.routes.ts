@@ -16,6 +16,8 @@ export function createQuestionRouter(
     validateBody(changeReviewDateRequestSchema),
     (request, response) => controller.changeReviewDate(request, response),
   );
+  router.post('/:questionId/star', (request, response) => controller.star(request, response));
+  router.delete('/:questionId/star', (request, response) => controller.unstar(request, response));
 
   return router;
 }

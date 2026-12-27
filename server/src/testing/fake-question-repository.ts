@@ -55,6 +55,13 @@ export class FakeQuestionRepository implements IQuestionRepository {
     return Promise.resolve();
   }
 
+  saveIsStarred(id: string, isStarred: boolean): Promise<void> {
+    this.questions = this.questions.map((question) =>
+      question.id === id ? { ...question, isStarred } : question,
+    );
+    return Promise.resolve();
+  }
+
   deleteForTopic(topicId: string): Promise<void> {
     this.questions = this.questions.filter((question) => question.topicId !== topicId);
     return Promise.resolve();

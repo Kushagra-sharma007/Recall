@@ -17,6 +17,8 @@ export interface IQuestionService {
     questionId: string,
     request: ChangeReviewDateRequest,
   ): Promise<ChangedReviewDate>;
+  starQuestion(userId: string, questionId: string): Promise<void>;
+  unstarQuestion(userId: string, questionId: string): Promise<void>;
 }
 
 export interface QuestionServiceDependencies {
@@ -47,6 +49,24 @@ export class QuestionService implements IQuestionService {
       await attemptRepository.saveChosenOption(lastAttempt.id, request.option);
       return { questionId, nextReviewDate: question.nextReviewDate };
     });
+  }
+
+  starQuestion(userId: string, questionId: string): Promise<void> {
+    return this.saveIsStarred(userId, questionId, true);
+  }
+
+  unstarQuestion(userId: string, questionId: string): Promise<void> {
+    return this.saveIsStarred(userId, questionId, false);
+  }
+
+  private async saveIsStarred(
+    userId: string,
+    questionId: string,
+    isStarred: boolean,
+  ): Promise<void> {
+    const { questionRepository } = this.dependencies;
+    const question = await questionRepository.getForUser(questionId, userId);
+    await questionRepository.saveIsStarred(question.id, isStarred);
   }
 
   private async getReviewWindow(userId: string, topicId: string): Promise<ReviewWindow> {

@@ -65,11 +65,27 @@ describe('SessionService', () => {
           topicId: TOPIC_ID,
           topicTitle: 'Generative AI',
           topicMemoryPercent: 0,
+          isStarred: false,
         },
       ],
       newLesson: undefined,
       remainingDue: 0,
     });
+  });
+
+  it('puts a starred question first when the rest is equal', async () => {
+    const { sessionService, questionRepository } = await setUpLearner();
+    await questionRepository.createMany([
+      buildMcq({ nextReviewDate: TODAY }),
+      buildMcq({ nextReviewDate: TODAY, isStarred: true }),
+    ]);
+
+    const { reviews } = await sessionService.getTodaySession(LEARNER_ID);
+
+    expect(reviews).toMatchObject([
+      { questionId: 'question-2', isStarred: true },
+      { questionId: 'question-1', isStarred: false },
+    ]);
   });
 
   it('adds the open lesson of the newest topic when there is room', async () => {

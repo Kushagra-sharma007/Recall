@@ -25,6 +25,8 @@ export interface QuestionRecord {
   /** The last grade and its date are missing until the first review. */
   lastGrade?: Grade;
   lastReviewDate?: CalendarDate;
+  /** Missing until the learner stars the question for the first time. */
+  isStarred?: boolean;
   createdAt: Date;
 }
 
@@ -54,6 +56,7 @@ const questionSchema = new Schema<QuestionRecord>(
     nextReviewDate: { type: String, match: CALENDAR_DATE_PATTERN, required: true },
     lastGrade: { type: String, enum: Object.values(GRADE) },
     lastReviewDate: { type: String, match: CALENDAR_DATE_PATTERN },
+    isStarred: { type: Boolean },
   },
   { timestamps: true },
 );

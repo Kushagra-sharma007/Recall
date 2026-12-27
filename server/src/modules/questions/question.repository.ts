@@ -24,6 +24,7 @@ export interface IQuestionRepository {
   /** The questions of a learner whose next review is after the date. */
   getScheduledAfter(userId: string, date: CalendarDate): Promise<SavedQuestion[]>;
   saveReviewState(id: string, reviewState: ReviewState): Promise<void>;
+  saveIsStarred(id: string, isStarred: boolean): Promise<void>;
   deleteForTopic(topicId: string): Promise<void>;
 }
 
@@ -71,6 +72,10 @@ export class QuestionRepository
 
   async saveReviewState(id: string, reviewState: ReviewState): Promise<void> {
     await this.updateById(id, reviewState);
+  }
+
+  async saveIsStarred(id: string, isStarred: boolean): Promise<void> {
+    await this.updateById(id, { isStarred });
   }
 
   async deleteForTopic(topicId: string): Promise<void> {

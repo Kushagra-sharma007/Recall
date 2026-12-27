@@ -115,3 +115,24 @@ describe('QuestionService.changeReviewDate', () => {
     ).rejects.toThrow(NotFoundError);
   });
 });
+
+describe('QuestionService stars', () => {
+  it('stars a question and takes the star away again', async () => {
+    const { questionService, questionRepository } = await setUpQuestions();
+
+    await questionService.starQuestion(LEARNER_ID, NOT_ANSWERED_ID);
+    expect(questionRepository.questions[1]?.isStarred).toBe(true);
+
+    await questionService.unstarQuestion(LEARNER_ID, NOT_ANSWERED_ID);
+    expect(questionRepository.questions[1]?.isStarred).toBe(false);
+  });
+
+  it('does not star the question of another learner', async () => {
+    const { questionService, questionRepository } = await setUpQuestions();
+
+    await expect(questionService.starQuestion(OTHER_LEARNER_ID, ANSWERED_ID)).rejects.toThrow(
+      NotFoundError,
+    );
+    expect(questionRepository.questions[0]?.isStarred).toBeUndefined();
+  });
+});

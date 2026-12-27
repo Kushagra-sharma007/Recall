@@ -115,6 +115,14 @@ class UnusedQuestionService implements IQuestionService {
   changeReviewDate(): Promise<ChangedReviewDate> {
     return Promise.reject(new Error('changeReviewDate is not used in this test'));
   }
+
+  starQuestion(): Promise<void> {
+    return Promise.reject(new Error('starQuestion is not used in this test'));
+  }
+
+  unstarQuestion(): Promise<void> {
+    return Promise.reject(new Error('unstarQuestion is not used in this test'));
+  }
 }
 
 function logInTestUser(request: Request, _response: Response, next: NextFunction): void {

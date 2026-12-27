@@ -79,7 +79,7 @@ export class SessionService implements ISessionService {
       nextReviewDate: question.nextReviewDate,
       lastGrade: question.lastGrade,
       lastReviewDate: question.lastReviewDate,
-      isStarred: false,
+      isStarred: question.isStarred ?? false,
       topicMemoryPercent,
       review: toSessionReview(question, { topicTitle: topic.title, topicMemoryPercent }),
     }));
@@ -87,8 +87,8 @@ export class SessionService implements ISessionService {
 }
 
 function toSessionReview(
-  { id: questionId, type, text, options, topicId }: SavedQuestion,
+  { id: questionId, type, text, options, topicId, isStarred = false }: SavedQuestion,
   topic: Pick<SessionReview, 'topicTitle' | 'topicMemoryPercent'>,
 ): SessionReview {
-  return { questionId, type, text, options, topicId, ...topic };
+  return { questionId, type, text, options, topicId, isStarred, ...topic };
 }
