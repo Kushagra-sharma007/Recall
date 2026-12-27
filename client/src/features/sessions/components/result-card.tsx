@@ -1,12 +1,12 @@
 import type { ReactElement } from 'react';
 
 import { QUESTION_TYPE } from '@/constants/questions';
-import { formatUpcomingDay } from '@/lib/calendar-date';
 import { cn } from '@/lib/utils';
 
 import { type CheckedQuestion, getGivenAnswer, getRightAnswer } from '../checked-questions';
 import { GRADE_LOOK } from '../grade-look';
 import type { Grade } from '../types';
+import { ReviewDatePicker } from './review-date-picker';
 import { TopicDot } from './topic-dot';
 
 export function ResultCard({ question }: { question: CheckedQuestion }): ReactElement {
@@ -33,10 +33,7 @@ export function ResultCard({ question }: { question: CheckedQuestion }): ReactEl
           This result is approximate. The AI was not available, so only your words were compared.
         </p>
       )}
-      <p className="border-t pt-5 text-sm">
-        <span className="font-semibold">Review again</span>{' '}
-        <span className="text-muted-foreground">{formatUpcomingDay(result.recommendedDate)}</span>
-      </p>
+      <ReviewDatePicker result={result} />
     </article>
   );
 }

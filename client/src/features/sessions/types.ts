@@ -1,8 +1,9 @@
-import type { GRADE, QUESTION_TYPE } from '@/constants/questions';
+import type { GRADE, QUESTION_TYPE, REVISIT_OPTION } from '@/constants/questions';
 import type { TopicMode } from '@/features/topics/types';
 
 export type QuestionType = (typeof QUESTION_TYPE)[keyof typeof QUESTION_TYPE];
 export type Grade = (typeof GRADE)[keyof typeof GRADE];
+export type RevisitOption = (typeof REVISIT_OPTION)[keyof typeof REVISIT_OPTION];
 
 export interface QuestionOption {
   optionId: string;
@@ -72,6 +73,18 @@ export interface ReviewResult {
 
 export interface SubmitAnswersResult {
   results: ReviewResult[];
+}
+
+export interface ChangeReviewDateRequest {
+  questionId: string;
+  option: RevisitOption;
+  /** Only for a custom date. */
+  date?: string;
+}
+
+export interface ChangedReviewDate {
+  questionId: string;
+  nextReviewDate: string;
 }
 
 /** What the learner answered to one question of the session. */

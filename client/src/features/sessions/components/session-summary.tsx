@@ -22,7 +22,7 @@ export function SessionSummary({
           {countGrade(questions, GRADE.CORRECT)} of {questions.length} correct
         </h1>
         <p className="text-muted-foreground">
-          Every question you answered has its next review date.
+          Each question has a recommended review date. Keep it or pick another.
         </p>
       </div>
       <dl className="grid shrink-0 grid-cols-3 divide-x md:border-l">

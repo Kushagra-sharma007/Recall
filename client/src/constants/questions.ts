@@ -2,6 +2,14 @@ export const QUESTION_TYPE = { MCQ: 'MCQ', SHORT_ANSWER: 'SHORT_ANSWER' } as con
 
 export const GRADE = { CORRECT: 'CORRECT', PARTIAL: 'PARTIAL', WRONG: 'WRONG' } as const;
 
+export const REVISIT_OPTION = {
+  RECOMMENDED: 'RECOMMENDED',
+  TOMORROW: 'TOMORROW',
+  THREE_DAYS: 'THREE_DAYS',
+  ONE_WEEK: 'ONE_WEEK',
+  CUSTOM_DATE: 'CUSTOM_DATE',
+} as const;
+
 /** The same limit as on the server. */
 export const ANSWER_MAX_LENGTH = 1000;
 

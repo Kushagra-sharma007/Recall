@@ -2,6 +2,8 @@ import { apiClient } from '@/lib/api-client';
 
 import type {
   AnswerMcqRequest,
+  ChangedReviewDate,
+  ChangeReviewDateRequest,
   ReviewResult,
   SubmitAnswersRequest,
   SubmitAnswersResult,
@@ -20,5 +22,16 @@ export async function answerMcq(request: AnswerMcqRequest): Promise<ReviewResult
 
 export async function submitAnswers(request: SubmitAnswersRequest): Promise<SubmitAnswersResult> {
   const response = await apiClient.post<SubmitAnswersResult>('/reviews/submit', request);
+  return response.data;
+}
+
+export async function changeReviewDate({
+  questionId,
+  ...choice
+}: ChangeReviewDateRequest): Promise<ChangedReviewDate> {
+  const response = await apiClient.patch<ChangedReviewDate>(
+    `/questions/${questionId}/schedule`,
+    choice,
+  );
   return response.data;
 }
