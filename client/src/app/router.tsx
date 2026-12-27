@@ -1,7 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 
 import { GuestRoute, ProtectedRoute } from '@/app/route-guards';
-import { ComingSoonPage } from '@/components/common/coming-soon-page';
 import { NotFoundPage } from '@/components/common/not-found-page';
 import { AppShell } from '@/components/layout/app-shell';
 import { ROUTES } from '@/constants/routes';
@@ -10,6 +9,7 @@ import { SignUpPage } from '@/features/auth/pages/sign-up-page';
 import { TodayPage } from '@/features/dashboard/pages/today-page';
 import { AddTopicPage } from '@/features/lessons/pages/add-topic-page';
 import { LessonPage } from '@/features/lessons/pages/lesson-page';
+import { StarredPage } from '@/features/questions/pages/starred-page';
 import { SessionPage } from '@/features/sessions/pages/session-page';
 import { SettingsPage } from '@/features/settings/pages/settings-page';
 import { SetupPage } from '@/features/settings/pages/setup-page';
@@ -37,7 +37,7 @@ export const router = createBrowserRouter([
           { path: ROUTES.TOPICS, element: <TopicsPage /> },
           { path: ROUTES.ADD_TOPIC, element: <AddTopicPage /> },
           { path: ROUTES.TOPIC, element: <TopicPage /> },
-          { path: ROUTES.STARRED, element: <ComingSoonPage title="Starred" /> },
+          { path: ROUTES.STARRED, element: <StarredPage /> },
           { path: ROUTES.SETTINGS, element: <SettingsPage /> },
         ],
       },

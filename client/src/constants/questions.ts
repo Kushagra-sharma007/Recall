@@ -1,5 +1,10 @@
 export const QUESTION_TYPE = { MCQ: 'MCQ', SHORT_ANSWER: 'SHORT_ANSWER' } as const;
 
+export const QUESTION_TYPE_TEXT = {
+  [QUESTION_TYPE.MCQ]: 'MCQ',
+  [QUESTION_TYPE.SHORT_ANSWER]: 'Short answer',
+} as const;
+
 export const GRADE = { CORRECT: 'CORRECT', PARTIAL: 'PARTIAL', WRONG: 'WRONG' } as const;
 
 export const REVISIT_OPTION = {
