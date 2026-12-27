@@ -10,7 +10,7 @@ const dontKnowSchema = z.boolean().default(false);
 export const answerMcqRequestSchema = z
   .object({
     questionId: questionIdSchema,
-    optionId: z.enum([...OPTION_LETTERS]).optional(),
+    optionId: z.enum(Array.from(OPTION_LETTERS)).optional(),
     dontKnow: dontKnowSchema,
   })
   .refine(({ optionId, dontKnow }) => dontKnow || optionId !== undefined, {

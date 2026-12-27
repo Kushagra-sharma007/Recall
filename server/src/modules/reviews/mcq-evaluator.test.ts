@@ -10,12 +10,12 @@ const question = new McqQuestion(SAVED_MCQ as SavedQuestion & McqContent);
 
 describe('McqEvaluator', () => {
   it.each([
-    ['the correct option', 'B', GRADE.CORRECT, 100],
-    ['another option', 'A', GRADE.WRONG, 0],
-    ['"I don\'t know"', undefined, GRADE.WRONG, 0],
-  ])('grades %s', async (_case, answer, grade, matchPercent) => {
+    ['the correct option', 'B', { grade: GRADE.CORRECT, matchPercent: 100 }],
+    ['another option', 'A', { grade: GRADE.WRONG, matchPercent: 0 }],
+    ['"I don\'t know"', undefined, { grade: GRADE.WRONG, matchPercent: 0 }],
+  ])('grades %s', async (_case, answer, result) => {
     const [evaluatedAnswer] = await new McqEvaluator().evaluate([{ question, answer }]);
 
-    expect(evaluatedAnswer).toMatchObject({ answer, grade, matchPercent, missingPoints: [] });
+    expect(evaluatedAnswer).toMatchObject({ answer, ...result, missingPoints: [] });
   });
 });

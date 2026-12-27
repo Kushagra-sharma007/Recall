@@ -17,7 +17,7 @@ const OTHER_LEARNER_ID = '2';
 async function setUpSavedTopics() {
   const { topicService, topicRepository, ...repositories } = createTopicServiceWithFakes();
   const { userRepository, planDayRepository, lessonRepository, ...others } = repositories;
-  const { brainDumpRepository, questionRepository } = others;
+  const { brainDumpRepository, questionRepository, attemptRepository } = others;
   await userRepository.create({});
   await userRepository.create({});
   const { COMPLETED, AVAILABLE } = PLAN_DAY_STATUS;
@@ -47,6 +47,7 @@ async function setUpSavedTopics() {
     lessonRepository,
     brainDumpRepository,
     questionRepository,
+    attemptRepository,
   };
 }
 
