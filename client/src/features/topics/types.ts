@@ -81,5 +81,7 @@ export interface TopicDay extends SizedDay {
 }
 
 export interface TopicDetail extends TopicSummary {
+  /** Present only when the rest of the plan would end after the target date. */
+  minutesPerDayNeeded?: number;
   days: TopicDay[];
 }
