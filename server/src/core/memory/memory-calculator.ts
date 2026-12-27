@@ -27,7 +27,8 @@ export class MemoryCalculator {
   }
 
   private calculateStrength(question: StudiedQuestion, today: CalendarDate): number {
-    const daysSinceStudy = getDaysBetween(question.lastStudyDate, today);
+    // After a time zone change the last study date can be tomorrow.
+    const daysSinceStudy = Math.max(0, getDaysBetween(question.lastStudyDate, today));
     const intervalDays = this.strategy.getIntervalDays(question.reviewStep);
     return getStartingStrength(question) * Math.exp(-daysSinceStudy / intervalDays);
   }

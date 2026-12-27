@@ -13,8 +13,8 @@ describe('addDays', () => {
     expect(addDays('2027-01-01', -1)).toBe('2026-12-31');
   });
 
-  it('throws for text that is not a date', () => {
-    expect(() => addDays('not-a-date', 1)).toThrow(RangeError);
+  it.each(['not-a-date', '2026-1-5', '2026-13-01'])('throws for "%s"', (date) => {
+    expect(() => addDays(date, 1)).toThrow(RangeError);
   });
 });
 
@@ -29,5 +29,9 @@ describe('getDaysBetween', () => {
 
   it('is negative when the second date is earlier', () => {
     expect(getDaysBetween('2026-12-24', '2026-12-20')).toBe(-4);
+  });
+
+  it('throws when one of the dates has another form', () => {
+    expect(() => getDaysBetween('2026-12-24', '2027-1-5')).toThrow(RangeError);
   });
 });

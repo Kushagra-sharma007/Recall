@@ -26,8 +26,12 @@ describe('calculateMatchPercent', () => {
     expect(calculateMatchPercent(matchedPoints, totalPoints)).toBe(expectedPercent);
   });
 
-  it('throws when there are no points to match', () => {
-    expect(() => calculateMatchPercent(0, 0)).toThrow(RangeError);
+  it.each([
+    [0, 0],
+    [4, 3],
+    [-1, 3],
+  ])('throws for %i of %i points', (matchedPoints, totalPoints) => {
+    expect(() => calculateMatchPercent(matchedPoints, totalPoints)).toThrow(RangeError);
   });
 });
 
@@ -55,7 +59,17 @@ describe('isExactAnswer', () => {
     expect(isExactAnswer('Training uses the model', modelAnswer)).toBe(false);
   });
 
-  it('keeps symbols that change the meaning', () => {
-    expect(isExactAnswer('C', 'C#')).toBe(false);
+  it.each([
+    ['C', 'C#'],
+    ['5', '-5'],
+    ['35', '3.5'],
+    ['1030', '10:30'],
+    ['a = b', 'a != b'],
+  ])('does not accept "%s" for "%s"', (answer, otherModelAnswer) => {
+    expect(isExactAnswer(answer, otherModelAnswer)).toBe(false);
+  });
+
+  it('ignores the full stop after a decimal number', () => {
+    expect(isExactAnswer('3.5', '3.5.')).toBe(true);
   });
 });
