@@ -11,8 +11,8 @@ export const REMINDER_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
  */
 export const DEFAULT_SETTINGS = {
   dailyMinutes: 20,
-  reminderEnabled: true,
+  reminderEnabled: false,
   reminderTime: '09:00',
-  weeklyReportEnabled: true,
+  weeklyReportEnabled: false,
   timeZone: 'Asia/Kolkata',
 } as const;

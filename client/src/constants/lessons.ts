@@ -6,3 +6,6 @@ export const SUGGESTED_TOPICS = [
   'How HTTPS works',
   'React useEffect',
 ] as const;
+
+/** The server's error code for a topic that is not for learning. */
+export const NOT_LEARNING_TOPIC_CODE = 'NOT_LEARNING_TOPIC';

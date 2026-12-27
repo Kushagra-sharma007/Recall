@@ -1,4 +1,5 @@
 import { LESSON_TIME_LIMIT_MS } from '../../common/constants/ai';
+import { ERROR_CODE } from '../../common/constants/error-codes';
 import { ExternalServiceError } from '../../common/errors/http-errors';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
 import type { ISearchProvider, SearchResult } from '../../infrastructure/search/search-provider';
@@ -35,9 +36,11 @@ class FakeSearchProvider implements ISearchProvider {
 class FakeLlmProvider implements ILLMProvider {
   lastPrompt = '';
 
+  constructor(private readonly answer: unknown = GENERATED_LESSON) {}
+
   generateJson(prompt: string): Promise<unknown> {
     this.lastPrompt = prompt;
-    return Promise.resolve(GENERATED_LESSON);
+    return Promise.resolve(this.answer);
   }
 }
 
@@ -97,5 +100,36 @@ describe('LessonService.previewLesson', () => {
     await jest.advanceTimersByTimeAsync(LESSON_TIME_LIMIT_MS);
 
     await check;
+  });
+});
+
+describe('LessonService.previewLesson learning topics', () => {
+  it('refuses a topic that the AI says is not for learning', async () => {
+    const llm = new FakeLlmProvider({ isLearningTopic: false });
+    const service = new LessonService(new FakeSearchProvider([SOURCE]), llm);
+
+    await expect(service.previewLesson('give me a funny joke')).rejects.toMatchObject({
+      code: ERROR_CODE.NOT_LEARNING_TOPIC,
+    });
+  });
+
+  it('accepts a lesson that also says it is a learning topic', async () => {
+    const llm = new FakeLlmProvider({ isLearningTopic: true, ...GENERATED_LESSON });
+    const service = new LessonService(new FakeSearchProvider([SOURCE]), llm);
+
+    await expect(service.previewLesson('Generative AI')).resolves.toEqual({
+      title: 'Generative AI',
+      ...GENERATED_LESSON,
+      sources: [{ title: SOURCE.title, url: SOURCE.url }],
+    });
+  });
+
+  it('tells the AI how to refuse a topic', async () => {
+    const llm = new FakeLlmProvider();
+    const service = new LessonService(new FakeSearchProvider([SOURCE]), llm);
+
+    await service.previewLesson('Generative AI');
+
+    expect(llm.lastPrompt).toContain('{ "isLearningTopic": false }');
   });
 });

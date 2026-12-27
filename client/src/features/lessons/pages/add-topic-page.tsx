@@ -1,8 +1,11 @@
 import type { ReactElement } from 'react';
 
+import { NOT_LEARNING_TOPIC_CODE } from '@/constants/lessons';
 import { FormAlert } from '@/features/auth/components/form-alert';
+import type { ApiError } from '@/lib/api-error';
 
 import { LessonView } from '../components/lesson-view';
+import { RecallReply } from '../components/recall-reply';
 import { TopicSearchBox } from '../components/topic-search-box';
 import { useLessonPreview } from '../hooks/use-lesson-preview';
 
@@ -28,8 +31,15 @@ export function AddTopicPage(): ReactElement {
           Finding sources and writing key points…
         </p>
       )}
-      {preview.isError && <FormAlert message={preview.error.message} />}
+      {preview.isError && <PreviewError error={preview.error} />}
       {preview.isSuccess && <LessonView key={preview.data.title} lesson={preview.data} />}
     </div>
   );
+}
+
+function PreviewError({ error }: { error: ApiError }): ReactElement {
+  if (error.code === NOT_LEARNING_TOPIC_CODE) {
+    return <RecallReply message={error.message} />;
+  }
+  return <FormAlert message={error.message} />;
 }

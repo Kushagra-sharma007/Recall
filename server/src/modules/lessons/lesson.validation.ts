@@ -15,7 +15,7 @@ export const lessonPreviewRequestSchema = z.object({
 export const sourceUrlSchema = z.url({ protocol: /^https?$/ });
 
 /** The part of the lesson the AI writes; title and sources are added by code. */
-export const generatedLessonSchema = z.object({
+const generatedLessonSchema = z.object({
   overview: z.string().min(1),
   keyPoints: z.array(z.string().min(1)).min(LESSON_KEY_POINTS.MIN).max(LESSON_KEY_POINTS.MAX),
   example: z.string().min(1),
@@ -24,3 +24,10 @@ export const generatedLessonSchema = z.object({
     .min(LESSON_COMMON_MISTAKES.MIN)
     .max(LESSON_COMMON_MISTAKES.MAX),
 });
+
+export type GeneratedLesson = z.infer<typeof generatedLessonSchema>;
+
+const refusedTopicSchema = z.object({ isLearningTopic: z.literal(false) });
+
+/** The AI answers with a refusal or with a lesson. */
+export const lessonAnswerSchema = z.union([refusedTopicSchema, generatedLessonSchema]);

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { AI_REQUEST_TIMEOUT_MS } from '../../common/constants/ai';
+import { AI_MAX_OUTPUT_TOKENS, AI_REQUEST_TIMEOUT_MS } from '../../common/constants/ai';
 import { requestJson } from '../request-json';
 import type { ILLMProvider } from './llm-provider';
 import { parseJsonText } from './parse-json-text';
@@ -34,6 +34,7 @@ export class GroqProvider implements ILLMProvider {
           model: this.options.model,
           messages: [{ role: 'user', content: prompt }],
           response_format: { type: 'json_object' },
+          max_completion_tokens: AI_MAX_OUTPUT_TOKENS.GROQ,
         }),
         signal: AbortSignal.timeout(AI_REQUEST_TIMEOUT_MS),
       },

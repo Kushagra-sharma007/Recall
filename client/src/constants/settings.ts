@@ -4,7 +4,7 @@ export const REMINDER_TIME_OPTIONS = ['07:00', '09:00', '13:00', '18:00', '21:00
 
 export const DEFAULT_SETTINGS = {
   dailyMinutes: 20,
-  reminderEnabled: true,
+  reminderEnabled: false,
   reminderTime: '09:00',
-  weeklyReportEnabled: true,
+  weeklyReportEnabled: false,
 } as const;

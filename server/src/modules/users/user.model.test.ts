@@ -26,9 +26,9 @@ describe('UserModel', () => {
 
     expect(user.settings).toMatchObject({
       dailyMinutes: 20,
-      reminderEnabled: true,
+      reminderEnabled: false,
       reminderTime: '09:00',
-      weeklyReportEnabled: true,
+      weeklyReportEnabled: false,
       timeZone: 'Asia/Kolkata',
     });
   });
