@@ -7,6 +7,7 @@ import type { IAttemptRepository } from '../reviews/attempt.repository';
 import type { ITopicRepository } from '../topics/topic.repository';
 import type { IUserRepository } from '../users/user.repository';
 import type { IQuestionRepository } from './question.repository';
+import type { QuestionContent } from './question.types';
 import type { ChangedReviewDate, ChangeReviewDateRequest } from './review-date.types';
 import { toQuestion } from './to-question';
 
@@ -19,6 +20,10 @@ export interface IQuestionService {
   ): Promise<ChangedReviewDate>;
   starQuestion(userId: string, questionId: string): Promise<void>;
   unstarQuestion(userId: string, questionId: string): Promise<void>;
+  /** Changes what the question says. Its type and its review dates stay the same. */
+  editQuestion(userId: string, questionId: string, content: QuestionContent): Promise<void>;
+  /** The reviews that were already done stay in the history of the learner. */
+  deleteQuestion(userId: string, questionId: string): Promise<void>;
 }
 
 export interface QuestionServiceDependencies {
@@ -57,6 +62,20 @@ export class QuestionService implements IQuestionService {
 
   unstarQuestion(userId: string, questionId: string): Promise<void> {
     return this.saveIsStarred(userId, questionId, false);
+  }
+
+  async editQuestion(userId: string, questionId: string, content: QuestionContent): Promise<void> {
+    const { questionRepository } = this.dependencies;
+    const question = await questionRepository.getForUser(questionId, userId);
+    if (question.type !== content.type) {
+      const message = 'The type of a question cannot be changed';
+      throw new ValidationError(message, [{ field: 'type', message }]);
+    }
+    await questionRepository.saveContent(questionId, content);
+  }
+
+  deleteQuestion(userId: string, questionId: string): Promise<void> {
+    return this.dependencies.questionRepository.deleteForUser(questionId, userId);
   }
 
   private async saveIsStarred(

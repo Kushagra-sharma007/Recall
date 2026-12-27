@@ -17,6 +17,8 @@ function createFakeQuestionService() {
     changeReviewDate: jest.fn(() => Promise.resolve(CHANGED_DATE)),
     starQuestion: jest.fn(() => Promise.resolve()),
     unstarQuestion: jest.fn(() => Promise.resolve()),
+    editQuestion: jest.fn(() => Promise.resolve()),
+    deleteQuestion: jest.fn(() => Promise.resolve()),
   };
 }
 

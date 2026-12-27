@@ -11,6 +11,8 @@ import type { IAuthService } from '../modules/auth/auth.service';
 import type { AuthResponse } from '../modules/auth/auth.types';
 import { QuestionController } from '../modules/questions/question.controller';
 import type { IQuestionService } from '../modules/questions/question.service';
+import type { IQuestionListService } from '../modules/questions/question-list.service';
+import type { QuestionDetail } from '../modules/questions/question-list.types';
 import type { ChangedReviewDate } from '../modules/questions/review-date.types';
 import { ReviewController } from '../modules/reviews/review.controller';
 import type { IReviewService } from '../modules/reviews/review.service';
@@ -123,6 +125,20 @@ class UnusedQuestionService implements IQuestionService {
   unstarQuestion(): Promise<void> {
     return Promise.reject(new Error('unstarQuestion is not used in this test'));
   }
+
+  editQuestion(): Promise<void> {
+    return Promise.reject(new Error('editQuestion is not used in this test'));
+  }
+
+  deleteQuestion(): Promise<void> {
+    return Promise.reject(new Error('deleteQuestion is not used in this test'));
+  }
+}
+
+class UnusedQuestionListService implements IQuestionListService {
+  getStarredQuestions(): Promise<QuestionDetail[]> {
+    return Promise.reject(new Error('getStarredQuestions is not used in this test'));
+  }
 }
 
 function logInTestUser(request: Request, _response: Response, next: NextFunction): void {
@@ -140,6 +156,7 @@ interface TestAppOverrides {
   sessionService?: ISessionService;
   reviewService?: IReviewService;
   questionService?: IQuestionService;
+  questionListService?: IQuestionListService;
   authenticate?: RequestHandler;
 }
 
@@ -159,7 +176,10 @@ export function createTestApp(overrides: TestAppOverrides = {}): Express {
       ),
       sessions: new SessionController(overrides.sessionService ?? new UnusedSessionService()),
       reviews: new ReviewController(overrides.reviewService ?? new UnusedReviewService()),
-      questions: new QuestionController(overrides.questionService ?? new UnusedQuestionService()),
+      questions: new QuestionController(
+        overrides.questionService ?? new UnusedQuestionService(),
+        overrides.questionListService ?? new UnusedQuestionListService(),
+      ),
     },
   };
   return createApp({ clientUrl: TEST_CLIENT_URL, ...dependencies });

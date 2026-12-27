@@ -4,13 +4,7 @@ import { DEFAULT_SETTINGS } from '../../common/constants/settings';
 import { NotFoundError, ValidationError } from '../../common/errors/http-errors';
 import { addDays, getCalendarDate } from '../../common/utils/calendar-date';
 import { buildMcq } from '../../testing/build-question';
-import { createReviewScheduler } from '../../testing/create-review-scheduler';
-import { FakeAttemptRepository } from '../../testing/fake-attempt-repository';
-import { FakeQuestionRepository } from '../../testing/fake-question-repository';
-import { FakeTopicRepository } from '../../testing/fake-topic-repository';
-import { FakeTransactionRunner } from '../../testing/fake-transaction-runner';
-import { FakeUserRepository } from '../../testing/fake-user-repository';
-import { QuestionService } from './question.service';
+import { createQuestionServiceWithFakes } from '../../testing/create-question-service';
 
 /** The first user FakeUserRepository creates. */
 const LEARNER_ID = '1';
@@ -22,19 +16,16 @@ const RECOMMENDED_DATE = addDays(TODAY, 15);
 
 /** A learner with a question that was answered today and one that was never answered. */
 async function setUpQuestions({ targetDate }: { targetDate?: string } = {}) {
-  const repositories = {
-    userRepository: new FakeUserRepository(),
-    topicRepository: new FakeTopicRepository(),
-    questionRepository: new FakeQuestionRepository(),
-    attemptRepository: new FakeAttemptRepository(),
-  };
-  await repositories.userRepository.create({});
-  await repositories.topicRepository.create({ userId: LEARNER_ID, targetDate });
-  await repositories.questionRepository.createMany([
+  const questionServiceWithFakes = createQuestionServiceWithFakes();
+  const { userRepository, topicRepository, questionRepository, attemptRepository } =
+    questionServiceWithFakes;
+  await userRepository.create({});
+  await topicRepository.create({ userId: LEARNER_ID, targetDate });
+  await questionRepository.createMany([
     buildMcq({ reviewStep: 3, nextReviewDate: RECOMMENDED_DATE }),
     buildMcq({ nextReviewDate: TODAY }),
   ]);
-  await repositories.attemptRepository.create({
+  await attemptRepository.create({
     userId: LEARNER_ID,
     topicId: 'topic-1',
     questionId: ANSWERED_ID,
@@ -42,12 +33,7 @@ async function setUpQuestions({ targetDate }: { targetDate?: string } = {}) {
     matchPercent: 100,
     nextReviewDate: RECOMMENDED_DATE,
   });
-  const questionService = new QuestionService({
-    ...repositories,
-    reviewScheduler: createReviewScheduler(),
-    transactionRunner: new FakeTransactionRunner(),
-  });
-  return { ...repositories, questionService };
+  return questionServiceWithFakes;
 }
 
 describe('QuestionService.changeReviewDate', () => {
@@ -113,26 +99,5 @@ describe('QuestionService.changeReviewDate', () => {
     await expect(
       questionService.changeReviewDate(userId, questionId, { option: REVISIT_OPTION.TOMORROW }),
     ).rejects.toThrow(NotFoundError);
-  });
-});
-
-describe('QuestionService stars', () => {
-  it('stars a question and takes the star away again', async () => {
-    const { questionService, questionRepository } = await setUpQuestions();
-
-    await questionService.starQuestion(LEARNER_ID, NOT_ANSWERED_ID);
-    expect(questionRepository.questions[1]?.isStarred).toBe(true);
-
-    await questionService.unstarQuestion(LEARNER_ID, NOT_ANSWERED_ID);
-    expect(questionRepository.questions[1]?.isStarred).toBe(false);
-  });
-
-  it('does not star the question of another learner', async () => {
-    const { questionService, questionRepository } = await setUpQuestions();
-
-    await expect(questionService.starQuestion(OTHER_LEARNER_ID, ANSWERED_ID)).rejects.toThrow(
-      NotFoundError,
-    );
-    expect(questionRepository.questions[0]?.isStarred).toBeUndefined();
   });
 });

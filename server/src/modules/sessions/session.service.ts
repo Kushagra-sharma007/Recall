@@ -1,8 +1,8 @@
-import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-date';
+import { getCalendarDate } from '../../common/utils/calendar-date';
 import type { MemoryCalculator } from '../../core/memory/memory-calculator';
 import type { SessionPlanner, SessionQuestion } from '../../core/session/session-planner';
 import type { IQuestionRepository, SavedQuestion } from '../questions/question.repository';
-import { toStudiedQuestion } from '../questions/to-studied-question';
+import { getTopicMemoryPercent, type LearnerDay } from '../questions/topic-memory';
 import type { IPlanDayRepository } from '../topics/plan-day.repository';
 import type { ITopicRepository, Topic } from '../topics/topic.repository';
 import type { IUserRepository } from '../users/user.repository';
@@ -25,11 +25,6 @@ export interface SessionServiceDependencies {
 
 interface TopicQuestion extends SessionQuestion {
   readonly review: SessionReview;
-}
-
-interface LearnerDay {
-  readonly today: CalendarDate;
-  readonly timeZone: string;
 }
 
 export class SessionService implements ISessionService {
@@ -66,13 +61,11 @@ export class SessionService implements ISessionService {
   private getTopicQuestions(
     topic: Topic,
     allQuestions: readonly SavedQuestion[],
-    { today, timeZone }: LearnerDay,
+    day: LearnerDay,
   ): TopicQuestion[] {
     const questions = allQuestions.filter((question) => question.topicId === topic.id);
-    const topicMemoryPercent = this.dependencies.memoryCalculator.calculateTopicPercent(
-      questions.map((question) => toStudiedQuestion(question, timeZone)),
-      today,
-    );
+    const { memoryCalculator } = this.dependencies;
+    const topicMemoryPercent = getTopicMemoryPercent(memoryCalculator, questions, day);
     return questions.map((question) => ({
       id: question.id,
       type: question.type,

@@ -4,6 +4,7 @@ import type { Entity, StoredRecord } from '../../common/repositories/base.reposi
 import { UserOwnedRepository } from '../../common/repositories/user-owned.repository';
 import type { CalendarDate } from '../../common/utils/calendar-date';
 import { QuestionModel, type QuestionRecord } from './question.model';
+import type { QuestionContent } from './question.types';
 
 export type SavedQuestion = Entity<QuestionRecord>;
 export type NewQuestion = Omit<QuestionRecord, 'createdAt'>;
@@ -25,6 +26,8 @@ export interface IQuestionRepository {
   getScheduledAfter(userId: string, date: CalendarDate): Promise<SavedQuestion[]>;
   saveReviewState(id: string, reviewState: ReviewState): Promise<void>;
   saveIsStarred(id: string, isStarred: boolean): Promise<void>;
+  saveContent(id: string, content: QuestionContent): Promise<void>;
+  deleteForUser(id: string, userId: string): Promise<void>;
   deleteForTopic(topicId: string): Promise<void>;
 }
 
@@ -76,6 +79,10 @@ export class QuestionRepository
 
   async saveIsStarred(id: string, isStarred: boolean): Promise<void> {
     await this.updateById(id, { isStarred });
+  }
+
+  async saveContent(id: string, content: QuestionContent): Promise<void> {
+    await this.updateById(id, content);
   }
 
   async deleteForTopic(topicId: string): Promise<void> {

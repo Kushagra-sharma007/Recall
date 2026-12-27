@@ -6,6 +6,7 @@ import type {
   ReviewState,
   SavedQuestion,
 } from '../modules/questions/question.repository';
+import type { QuestionContent } from '../modules/questions/question.types';
 
 export class FakeQuestionRepository implements IQuestionRepository {
   questions: SavedQuestion[] = [];
@@ -60,6 +61,18 @@ export class FakeQuestionRepository implements IQuestionRepository {
       question.id === id ? { ...question, isStarred } : question,
     );
     return Promise.resolve();
+  }
+
+  saveContent(id: string, content: QuestionContent): Promise<void> {
+    this.questions = this.questions.map((question) =>
+      question.id === id ? { ...question, ...content } : question,
+    );
+    return Promise.resolve();
+  }
+
+  async deleteForUser(id: string, userId: string): Promise<void> {
+    const deletedQuestion = await this.getForUser(id, userId);
+    this.questions = this.questions.filter((question) => question.id !== deletedQuestion.id);
   }
 
   deleteForTopic(topicId: string): Promise<void> {

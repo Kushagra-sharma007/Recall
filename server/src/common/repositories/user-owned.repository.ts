@@ -1,3 +1,4 @@
+import { NotFoundError } from '../errors/http-errors';
 import { BaseRepository, type Entity, type StoredRecord } from './base.repository';
 
 /** A repository for records that belong to one learner, who is the only one allowed to see them. */
@@ -12,5 +13,13 @@ export abstract class UserOwnedRepository<
       .where({ _id: id, userId })
       .lean<StoredRecord<TRecord>>();
     return this.toFoundEntity(record, id);
+  }
+
+  async deleteForUser(id: string, userId: string): Promise<void> {
+    this.ensureValidId(id);
+    const { deletedCount } = await this.model.deleteOne().where({ _id: id, userId });
+    if (deletedCount === 0) {
+      throw new NotFoundError(this.entityName, id);
+    }
   }
 }

@@ -5,6 +5,7 @@ import {
   QUESTION_TYPE,
   WRONG_OPTION_COUNT,
 } from '../../common/constants/questions';
+import { areAllDifferent } from './are-all-different';
 
 const textSchema = z.string().trim().min(1);
 
@@ -16,7 +17,9 @@ const mcqAnswerSchema = z
     wrongOptions: z.array(textSchema).length(WRONG_OPTION_COUNT),
     explanation: textSchema,
   })
-  .refine(hasDifferentOptions, { error: 'Two options are the same' });
+  .refine(({ correctOption, wrongOptions }) => areAllDifferent([correctOption, ...wrongOptions]), {
+    error: 'Two options are the same',
+  });
 
 const shortAnswerSchema = z.object({
   type: z.literal(QUESTION_TYPE.SHORT_ANSWER),
@@ -38,9 +41,4 @@ export function buildQuestionsAnswerSchema(
       .array(z.discriminatedUnion('type', [mcqAnswerSchema, shortAnswerSchema]))
       .length(keyPointCount),
   });
-}
-
-function hasDifferentOptions(mcq: { correctOption: string; wrongOptions: string[] }): boolean {
-  const options = [mcq.correctOption, ...mcq.wrongOptions].map((option) => option.toLowerCase());
-  return new Set(options).size === options.length;
 }

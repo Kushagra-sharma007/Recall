@@ -1,4 +1,3 @@
-import { NotFoundError } from '../../common/errors/http-errors';
 import type { Entity, StoredRecord } from '../../common/repositories/base.repository';
 import { UserOwnedRepository } from '../../common/repositories/user-owned.repository';
 import { TopicModel, type TopicRecord } from './topic.model';
@@ -26,13 +25,5 @@ export class TopicRepository extends UserOwnedRepository<TopicRecord> implements
       .sort({ createdAt: -1 })
       .lean<StoredRecord<TopicRecord>[]>();
     return records.map((record) => this.toEntity(record));
-  }
-
-  async deleteForUser(id: string, userId: string): Promise<void> {
-    this.ensureValidId(id);
-    const { deletedCount } = await this.model.deleteOne({ _id: id, userId });
-    if (deletedCount === 0) {
-      throw new NotFoundError(this.entityName, id);
-    }
   }
 }

@@ -31,6 +31,7 @@ import {
   QuestionRepository,
 } from './modules/questions/question.repository';
 import { QuestionService } from './modules/questions/question.service';
+import { QuestionListService } from './modules/questions/question-list.service';
 import { AttemptRepository, type IAttemptRepository } from './modules/reviews/attempt.repository';
 import { McqEvaluator } from './modules/reviews/mcq-evaluator';
 import { ReviewController } from './modules/reviews/review.controller';
@@ -68,7 +69,10 @@ export function createDependencies(): AppDependencies {
       topics: createTopicController(shared),
       sessions: createSessionController(shared),
       reviews: createReviewController(shared),
-      questions: new QuestionController(new QuestionService(shared)),
+      questions: new QuestionController(
+        new QuestionService(shared),
+        new QuestionListService(shared),
+      ),
     },
   };
 }
@@ -84,12 +88,14 @@ interface SharedDependencies {
   readonly questionRepository: IQuestionRepository;
   readonly attemptRepository: IAttemptRepository;
   readonly reviewScheduler: ReviewScheduler;
+  readonly memoryCalculator: MemoryCalculator;
   readonly transactionRunner: ITransactionRunner;
 }
 
 function createSharedDependencies(userRepository: IUserRepository): SharedDependencies {
   const providerFactory = new ProviderFactory(env, new SourceCacheRepository());
   const targetDateLimiter = new TargetDateLimiter();
+  const revisionStrategy = new FixedIntervalStrategy();
   return {
     userRepository,
     searchProvider: providerFactory.createSearchProvider(),
@@ -101,10 +107,11 @@ function createSharedDependencies(userRepository: IUserRepository): SharedDepend
     questionRepository: new QuestionRepository(),
     attemptRepository: new AttemptRepository(),
     reviewScheduler: new ReviewScheduler(
-      new FixedIntervalStrategy(),
+      revisionStrategy,
       targetDateLimiter,
       new LoadBalancer(targetDateLimiter),
     ),
+    memoryCalculator: new MemoryCalculator(revisionStrategy),
     transactionRunner: new MongooseTransactionRunner(),
   };
 }
@@ -124,7 +131,6 @@ function createTopicController(shared: SharedDependencies): TopicController {
 function createSessionController(shared: SharedDependencies): SessionController {
   const sessionService = new SessionService({
     ...shared,
-    memoryCalculator: new MemoryCalculator(new FixedIntervalStrategy()),
     sessionPlanner: new SessionPlanner(),
   });
   return new SessionController(sessionService);

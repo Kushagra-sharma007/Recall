@@ -1,6 +1,7 @@
 import { type RequestHandler, Router } from 'express';
 
 import { validateBody } from '../../common/middleware/validate-body';
+import { editQuestionRequestSchema } from './edit-question.validation';
 import type { QuestionController } from './question.controller';
 import { changeReviewDateRequestSchema } from './review-date.validation';
 
@@ -11,6 +12,11 @@ export function createQuestionRouter(
   const router = Router();
 
   router.use(authenticate);
+  router.get('/starred', (request, response) => controller.getStarred(request, response));
+  router.patch('/:questionId', validateBody(editQuestionRequestSchema), (request, response) =>
+    controller.edit(request, response),
+  );
+  router.delete('/:questionId', (request, response) => controller.delete(request, response));
   router.patch(
     '/:questionId/schedule',
     validateBody(changeReviewDateRequestSchema),
