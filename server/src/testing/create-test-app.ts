@@ -2,9 +2,11 @@ import type { Express, NextFunction, Request, RequestHandler, Response } from 'e
 
 import { type AppDependencies, createApp } from '../app';
 import { AuthController } from '../modules/auth/auth.controller';
+import type { IBrainDumpService } from '../modules/brain-dumps/brain-dump.service';
+import type { BrainDumpResult } from '../modules/brain-dumps/brain-dump.types';
 import { LessonController } from '../modules/lessons/lesson.controller';
 import type { ILessonService } from '../modules/lessons/lesson.service';
-import type { LessonPreview } from '../modules/lessons/lesson.types';
+import type { LessonDetail } from '../modules/lessons/lesson.types';
 import type { IAuthService } from '../modules/auth/auth.service';
 import type { AuthResponse } from '../modules/auth/auth.types';
 import { SettingsController } from '../modules/settings/settings.controller';
@@ -45,8 +47,14 @@ class UnusedSettingsService implements ISettingsService {
 }
 
 class UnusedLessonService implements ILessonService {
-  previewLesson(): Promise<LessonPreview> {
-    return Promise.reject(new Error('previewLesson is not used in this test'));
+  openLesson(): Promise<LessonDetail> {
+    return Promise.reject(new Error('openLesson is not used in this test'));
+  }
+}
+
+class UnusedBrainDumpService implements IBrainDumpService {
+  submitBrainDump(): Promise<BrainDumpResult> {
+    return Promise.reject(new Error('submitBrainDump is not used in this test'));
   }
 }
 
@@ -87,6 +95,7 @@ interface TestAppOverrides {
   authService?: IAuthService;
   settingsService?: ISettingsService;
   lessonService?: ILessonService;
+  brainDumpService?: IBrainDumpService;
   topicService?: ITopicService;
   topicAnalysisService?: ITopicAnalysisService;
   authenticate?: RequestHandler;
@@ -98,7 +107,10 @@ export function createTestApp(overrides: TestAppOverrides = {}): Express {
     controllers: {
       auth: new AuthController(overrides.authService ?? new UnusedAuthService()),
       settings: new SettingsController(overrides.settingsService ?? new UnusedSettingsService()),
-      lessons: new LessonController(overrides.lessonService ?? new UnusedLessonService()),
+      lessons: new LessonController(
+        overrides.lessonService ?? new UnusedLessonService(),
+        overrides.brainDumpService ?? new UnusedBrainDumpService(),
+      ),
       topics: new TopicController(
         overrides.topicService ?? new UnusedTopicService(),
         overrides.topicAnalysisService ?? new UnusedTopicAnalysisService(),

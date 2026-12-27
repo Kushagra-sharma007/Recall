@@ -1,6 +1,7 @@
 import { model, Schema } from 'mongoose';
 
 import { PLAN_DAY_STATUS, type PlanDayStatus } from '../../common/constants/topics';
+import { CALENDAR_DATE_PATTERN, type CalendarDate } from '../../common/utils/calendar-date';
 import type { Subtopic } from '../../core/planning/plan-sizer';
 
 export interface PlanDayRecord {
@@ -9,6 +10,12 @@ export interface PlanDayRecord {
   subtopics: Subtopic[];
   estimatedMinutes: number;
   status: PlanDayStatus;
+  /** Missing until the lesson of the day is opened for the first time. */
+  lessonId?: string;
+  /** When a locked day opens. Missing until the day before it is completed. */
+  unlockDate?: CalendarDate;
+  /** The day after a low score, kept free to revise this day again. */
+  revisionDate?: CalendarDate;
 }
 
 export const subtopicSchema = new Schema<Subtopic>(
@@ -29,8 +36,12 @@ const planDaySchema = new Schema<PlanDayRecord>({
     enum: Object.values(PLAN_DAY_STATUS),
     default: PLAN_DAY_STATUS.LOCKED,
   },
+  lessonId: { type: String },
+  unlockDate: { type: String, match: CALENDAR_DATE_PATTERN },
+  revisionDate: { type: String, match: CALENDAR_DATE_PATTERN },
 });
 
 planDaySchema.index({ topicId: 1, dayNumber: 1 });
+planDaySchema.index({ lessonId: 1 });
 
 export const PlanDayModel = model<PlanDayRecord>('PlanDay', planDaySchema, 'planDays');

@@ -1,8 +1,11 @@
+import { PLAN_DAY_STATUS } from '../../common/constants/topics';
+import { NotFoundError } from '../../common/errors/http-errors';
 import {
   BaseRepository,
   type Entity,
   type StoredRecord,
 } from '../../common/repositories/base.repository';
+import type { CalendarDate } from '../../common/utils/calendar-date';
 import { PlanDayModel, type PlanDayRecord } from './plan-day.model';
 
 export type PlanDay = Entity<PlanDayRecord>;
@@ -11,6 +14,13 @@ export interface IPlanDayRepository {
   createMany(days: PlanDayRecord[]): Promise<void>;
   /** The days of all these topics, in the order of their day numbers. */
   getForTopics(topicIds: string[]): Promise<PlanDay[]>;
+  getDay(topicId: string, dayNumber: number): Promise<PlanDay>;
+  /** The day that was studied with this lesson. */
+  getForLesson(lessonId: string): Promise<PlanDay>;
+  setLesson(id: string, lessonId: string): Promise<void>;
+  complete(id: string, revisionDate?: CalendarDate): Promise<void>;
+  /** Changes nothing when the plan has no such day, because the last day has no next one. */
+  setUnlockDate(topicId: string, dayNumber: number, unlockDate: CalendarDate): Promise<void>;
   deleteForTopic(topicId: string): Promise<void>;
 }
 
@@ -31,6 +41,36 @@ export class PlanDayRepository extends BaseRepository<PlanDayRecord> implements 
       .sort({ dayNumber: 1 })
       .lean<StoredRecord<PlanDayRecord>[]>();
     return records.map((record) => this.toEntity(record));
+  }
+
+  async getDay(topicId: string, dayNumber: number): Promise<PlanDay> {
+    const record = await this.model
+      .findOne({ topicId, dayNumber })
+      .lean<StoredRecord<PlanDayRecord>>();
+    if (record === null) {
+      throw new NotFoundError(this.entityName, String(dayNumber), 'day number');
+    }
+    return this.toEntity(record);
+  }
+
+  async getForLesson(lessonId: string): Promise<PlanDay> {
+    const record = await this.model.findOne({ lessonId }).lean<StoredRecord<PlanDayRecord>>();
+    if (record === null) {
+      throw new NotFoundError(this.entityName, lessonId, 'lesson');
+    }
+    return this.toEntity(record);
+  }
+
+  async setLesson(id: string, lessonId: string): Promise<void> {
+    await this.updateById(id, { lessonId });
+  }
+
+  async complete(id: string, revisionDate?: CalendarDate): Promise<void> {
+    await this.updateById(id, { status: PLAN_DAY_STATUS.COMPLETED, revisionDate });
+  }
+
+  async setUnlockDate(topicId: string, dayNumber: number, unlockDate: CalendarDate): Promise<void> {
+    await this.model.updateOne({ topicId, dayNumber }, { unlockDate });
   }
 
   async deleteForTopic(topicId: string): Promise<void> {

@@ -1,10 +1,22 @@
 import { LESSON_TIME_LIMIT_MS } from '../../common/constants/ai';
 import { ERROR_CODE } from '../../common/constants/error-codes';
-import { ExternalServiceError } from '../../common/errors/http-errors';
-import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
-import type { ISearchProvider, SearchResult } from '../../infrastructure/search/search-provider';
+import { PLAN_DAY_STATUS } from '../../common/constants/topics';
+import { ExternalServiceError, NotFoundError } from '../../common/errors/http-errors';
+import type { SearchResult } from '../../infrastructure/search/search-provider';
+import { FakeBrainDumpRepository } from '../../testing/fake-brain-dump-repository';
+import { FakeLessonRepository } from '../../testing/fake-lesson-repository';
+import { FakePlanDayRepository } from '../../testing/fake-plan-day-repository';
+import { FakeQuestionRepository } from '../../testing/fake-question-repository';
+import { FakeTopicRepository } from '../../testing/fake-topic-repository';
+import { FakeTransactionRunner } from '../../testing/fake-transaction-runner';
+import { FakeUserRepository } from '../../testing/fake-user-repository';
 import { LessonService } from './lesson.service';
 import { NoSourcesFoundError } from './no-sources-found-error';
+
+/** The first user FakeUserRepository creates. */
+const LEARNER_ID = '1';
+const DAY_1 = { topicId: 'topic-1', dayNumber: 1 };
+const DAY_2 = { topicId: 'topic-1', dayNumber: 2 };
 
 const SOURCE: SearchResult = {
   title: 'Generative AI',
@@ -23,113 +35,173 @@ const GENERATED_LESSON = {
   commonMistakes: ['AI understands like humans'],
 };
 
-class FakeSearchProvider implements ISearchProvider {
-  readonly name = 'Fake search';
+const LESSON = {
+  lessonId: 'lesson-1',
+  title: 'What is Generative AI',
+  ...GENERATED_LESSON,
+  sources: [{ title: SOURCE.title, url: SOURCE.url }],
+};
 
-  constructor(private readonly results: SearchResult[]) {}
-
-  search(): Promise<SearchResult[]> {
-    return Promise.resolve(this.results);
-  }
+/** A learner with the plan "Generative AI": day 1 is open and day 2 is locked. */
+async function setUpPlan() {
+  const repositories = {
+    userRepository: new FakeUserRepository(),
+    topicRepository: new FakeTopicRepository(),
+    planDayRepository: new FakePlanDayRepository(),
+    lessonRepository: new FakeLessonRepository(),
+    brainDumpRepository: new FakeBrainDumpRepository(),
+    questionRepository: new FakeQuestionRepository(),
+  };
+  await repositories.userRepository.create({});
+  await repositories.topicRepository.create({ userId: LEARNER_ID, title: 'Generative AI' });
+  await repositories.planDayRepository.createMany([
+    {
+      ...DAY_1,
+      subtopics: [{ title: 'What is Generative AI', minutes: 15 }],
+      estimatedMinutes: 15,
+      status: PLAN_DAY_STATUS.AVAILABLE,
+    },
+    {
+      ...DAY_2,
+      subtopics: [{ title: 'How LLMs work', minutes: 20 }],
+      estimatedMinutes: 20,
+      status: PLAN_DAY_STATUS.LOCKED,
+    },
+  ]);
+  const search = jest.fn(() => Promise.resolve([SOURCE]));
+  const generateJson = jest.fn((): Promise<unknown> => Promise.resolve(GENERATED_LESSON));
+  const lessonService = new LessonService({
+    ...repositories,
+    searchProvider: { name: 'Fake search', search },
+    llmProvider: { generateJson },
+    transactionRunner: new FakeTransactionRunner(),
+  });
+  return { ...repositories, lessonService, search, generateJson };
 }
 
-class FakeLlmProvider implements ILLMProvider {
-  lastPrompt = '';
+describe('LessonService.openLesson', () => {
+  it('writes and saves the lesson when the day is opened for the first time', async () => {
+    const { lessonService, lessonRepository, planDayRepository } = await setUpPlan();
 
-  constructor(private readonly answer: unknown = GENERATED_LESSON) {}
+    await expect(lessonService.openLesson(LEARNER_ID, DAY_1)).resolves.toEqual(LESSON);
 
-  generateJson(prompt: string): Promise<unknown> {
-    this.lastPrompt = prompt;
-    return Promise.resolve(this.answer);
-  }
-}
+    expect(lessonRepository.lessons).toMatchObject([{ userId: LEARNER_ID, topicId: 'topic-1' }]);
+    expect(planDayRepository.days[0]?.lessonId).toBe('lesson-1');
+  });
 
-class HangingLlmProvider implements ILLMProvider {
-  generateJson(): Promise<unknown> {
-    return new Promise(() => undefined);
-  }
-}
+  it('returns the saved lesson the next time, without asking the AI again', async () => {
+    const { lessonService, generateJson } = await setUpPlan();
+    await lessonService.openLesson(LEARNER_ID, DAY_1);
 
-describe('LessonService.previewLesson', () => {
+    await expect(lessonService.openLesson(LEARNER_ID, DAY_1)).resolves.toEqual(LESSON);
+
+    expect(generateJson).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns what the learner remembered together with the saved lesson', async () => {
+    const { lessonService, lessonRepository, brainDumpRepository } = await setUpPlan();
+    await lessonService.openLesson(LEARNER_ID, DAY_1);
+    const { id } = await brainDumpRepository.create({
+      userId: LEARNER_ID,
+      topicId: 'topic-1',
+      lessonId: 'lesson-1',
+      text: 'it creates content',
+      checklist: [{ keyPoint: 'GenAI creates new content', covered: true }],
+      scorePercent: 100,
+      isApproximate: false,
+    });
+    await lessonRepository.setBrainDump('lesson-1', id);
+
+    const lesson = await lessonService.openLesson(LEARNER_ID, DAY_1);
+
+    expect(lesson.brainDump).toMatchObject({ text: 'it creates content', covered: 1, total: 1 });
+  });
+
+  it('keeps one lesson when the same day is opened twice at once', async () => {
+    const { lessonService, lessonRepository } = await setUpPlan();
+
+    const lessons = await Promise.all([
+      lessonService.openLesson(LEARNER_ID, DAY_1),
+      lessonService.openLesson(LEARNER_ID, DAY_1),
+    ]);
+
+    expect(lessons).toEqual([LESSON, LESSON]);
+    expect(lessonRepository.lessons).toHaveLength(1);
+  });
+
+  it('does not open a locked day', async () => {
+    const { lessonService, generateJson } = await setUpPlan();
+
+    await expect(lessonService.openLesson(LEARNER_ID, DAY_2)).rejects.toMatchObject({
+      code: ERROR_CODE.DAY_LOCKED,
+    });
+
+    expect(generateJson).not.toHaveBeenCalled();
+  });
+
+  it('opens a locked day on its unlock date', async () => {
+    const { lessonService, planDayRepository } = await setUpPlan();
+    await planDayRepository.setUnlockDate(DAY_2.topicId, DAY_2.dayNumber, '2026-12-01');
+
+    await expect(lessonService.openLesson(LEARNER_ID, DAY_2)).resolves.toMatchObject({
+      title: 'How LLMs work',
+    });
+  });
+
+  it.each([
+    ['a day that does not exist', LEARNER_ID, { ...DAY_1, dayNumber: 9 }],
+    ['the topic of another learner', 'learner-2', DAY_1],
+  ])('does not open %s', async (_case, userId, request) => {
+    const { lessonService } = await setUpPlan();
+
+    await expect(lessonService.openLesson(userId, request)).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+describe('LessonService.openLesson when the lesson cannot be written', () => {
   afterEach(() => {
     jest.useRealTimers();
   });
 
-  it('returns the generated lesson with the topic as title and the source links', async () => {
-    const service = new LessonService(new FakeSearchProvider([SOURCE]), new FakeLlmProvider());
+  it('leaves out the sources the learner cannot open', async () => {
+    const { lessonService, search } = await setUpPlan();
+    search.mockResolvedValue([{ ...SOURCE, url: 'javascript:alert(1)' }, SOURCE]);
 
-    await expect(service.previewLesson('Generative AI')).resolves.toEqual({
-      title: 'Generative AI',
-      ...GENERATED_LESSON,
-      sources: [{ title: SOURCE.title, url: SOURCE.url }],
-    });
+    const lesson = await lessonService.openLesson(LEARNER_ID, DAY_1);
+
+    expect(lesson.sources).toEqual(LESSON.sources);
   });
 
-  it('puts the source content into the prompt', async () => {
-    const llm = new FakeLlmProvider();
-    const service = new LessonService(new FakeSearchProvider([SOURCE]), llm);
+  it('saves nothing when no sources are found', async () => {
+    const { lessonService, lessonRepository, search } = await setUpPlan();
+    search.mockResolvedValue([]);
 
-    await service.previewLesson('Generative AI');
+    await expect(lessonService.openLesson(LEARNER_ID, DAY_1)).rejects.toBeInstanceOf(
+      NoSourcesFoundError,
+    );
 
-    expect(llm.lastPrompt).toContain(SOURCE.content);
+    expect(lessonRepository.lessons).toEqual([]);
   });
 
-  it('throws a NoSourcesFoundError when no sources are found', async () => {
-    const service = new LessonService(new FakeSearchProvider([]), new FakeLlmProvider());
+  it('passes on that the AI refused the topic', async () => {
+    const { lessonService, generateJson } = await setUpPlan();
+    generateJson.mockResolvedValue({ isLearningTopic: false });
 
-    await expect(service.previewLesson('xyz')).rejects.toBeInstanceOf(NoSourcesFoundError);
-  });
-
-  it.each(['', '/wiki/genai', 'javascript:alert(1)'])(
-    'leaves out a source whose link is "%s"',
-    async (url) => {
-      const search = new FakeSearchProvider([{ ...SOURCE, url }, SOURCE]);
-      const service = new LessonService(search, new FakeLlmProvider());
-
-      const lesson = await service.previewLesson('Generative AI');
-
-      expect(lesson.sources).toEqual([{ title: SOURCE.title, url: SOURCE.url }]);
-    },
-  );
-
-  it('stops waiting when the lesson takes longer than the time limit', async () => {
-    jest.useFakeTimers();
-    const service = new LessonService(new FakeSearchProvider([SOURCE]), new HangingLlmProvider());
-    const check = expect(service.previewLesson('GenAI')).rejects.toThrow(ExternalServiceError);
-
-    await jest.advanceTimersByTimeAsync(LESSON_TIME_LIMIT_MS);
-
-    await check;
-  });
-});
-
-describe('LessonService.previewLesson learning topics', () => {
-  it('refuses a topic that the AI says is not for learning', async () => {
-    const llm = new FakeLlmProvider({ isLearningTopic: false });
-    const service = new LessonService(new FakeSearchProvider([SOURCE]), llm);
-
-    await expect(service.previewLesson('give me a funny joke')).rejects.toMatchObject({
+    await expect(lessonService.openLesson(LEARNER_ID, DAY_1)).rejects.toMatchObject({
       code: ERROR_CODE.NOT_LEARNING_TOPIC,
     });
   });
 
-  it('accepts a lesson that also says it is a learning topic', async () => {
-    const llm = new FakeLlmProvider({ isLearningTopic: true, ...GENERATED_LESSON });
-    const service = new LessonService(new FakeSearchProvider([SOURCE]), llm);
+  it('stops waiting when the lesson takes longer than the time limit', async () => {
+    jest.useFakeTimers();
+    const { lessonService, generateJson } = await setUpPlan();
+    generateJson.mockReturnValue(new Promise(() => undefined));
+    const check = expect(lessonService.openLesson(LEARNER_ID, DAY_1)).rejects.toThrow(
+      ExternalServiceError,
+    );
 
-    await expect(service.previewLesson('Generative AI')).resolves.toEqual({
-      title: 'Generative AI',
-      ...GENERATED_LESSON,
-      sources: [{ title: SOURCE.title, url: SOURCE.url }],
-    });
-  });
+    await jest.advanceTimersByTimeAsync(LESSON_TIME_LIMIT_MS);
 
-  it('tells the AI how to refuse a topic', async () => {
-    const llm = new FakeLlmProvider();
-    const service = new LessonService(new FakeSearchProvider([SOURCE]), llm);
-
-    await service.previewLesson('Generative AI');
-
-    expect(llm.lastPrompt).toContain('{ "isLearningTopic": false }');
+    await check;
   });
 });

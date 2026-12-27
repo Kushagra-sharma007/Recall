@@ -54,8 +54,18 @@ export interface TopicSummary {
   totalDays: number;
 }
 
+/** How many key points of a day the learner remembered. */
+export interface DayRecall {
+  readonly covered: number;
+  readonly total: number;
+}
+
 export interface TopicDay extends SizedDay {
   readonly status: PlanDayStatus;
+  readonly unlockDate?: CalendarDate;
+  readonly revisionDate?: CalendarDate;
+  /** Missing until the learner has written what they remember. */
+  readonly recall?: DayRecall;
 }
 
 export interface TopicDetail extends TopicSummary {
