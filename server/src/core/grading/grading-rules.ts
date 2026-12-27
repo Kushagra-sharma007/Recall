@@ -1,15 +1,16 @@
 import { FULL_PERCENT, GRADE, GRADE_MIN_PERCENT, type Grade } from '../../common/constants/grading';
 
-// Only sentence punctuation: symbols such as "#" and "-" can change the meaning ("C#", "-5").
-const SENTENCE_PUNCTUATION = /[.,;:!?'"()]/g;
+// Inside a word a mark can change the meaning ("3.5", "10:30", "!="), so it is ignored only at the
+// end of one. Other symbols always count ("C#", "-5").
+const SENTENCE_PUNCTUATION = /['"()]|[.,;:!?]+(?=\s|$)/g;
 
 export function gradeMcq(selectedOptionId: string, correctOptionId: string): Grade {
   return selectedOptionId === correctOptionId ? GRADE.CORRECT : GRADE.WRONG;
 }
 
 export function calculateMatchPercent(matchedPoints: number, totalPoints: number): number {
-  if (totalPoints <= 0) {
-    throw new RangeError(`Cannot grade an answer with ${totalPoints} answer points`);
+  if (totalPoints <= 0 || matchedPoints < 0 || matchedPoints > totalPoints) {
+    throw new RangeError(`Cannot grade ${matchedPoints} of ${totalPoints} answer points`);
   }
   return Math.round((matchedPoints / totalPoints) * FULL_PERCENT);
 }
