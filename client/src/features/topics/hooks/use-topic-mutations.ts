@@ -56,7 +56,7 @@ export function useDeleteTopic(): UseMutationResult<void, ApiError, string> {
   const queryClient = useQueryClient();
   const logoutOnUnauthorized = useLogoutOnUnauthorized();
 
-  return useMutation<void, ApiError, string>({
+  return useMutation({
     mutationFn: deleteTopic,
     onSuccess: () => {
       // Without the saved list, the Topics page never shows the deleted topic for a moment.

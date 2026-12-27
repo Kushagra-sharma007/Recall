@@ -1,15 +1,12 @@
 import { z } from 'zod';
 
-import {
-  LESSON_COMMON_MISTAKES,
-  LESSON_KEY_POINTS,
-  TOPIC_MAX_LENGTH,
-} from '../../common/constants/ai';
-import type { LessonPreviewRequest } from './lesson.types';
+import { LESSON_COMMON_MISTAKES, LESSON_KEY_POINTS } from '../../common/constants/ai';
+import type { OpenLessonRequest } from './lesson.types';
 
-export const lessonPreviewRequestSchema = z.object({
-  topic: z.string().trim().min(1, 'Enter a topic').max(TOPIC_MAX_LENGTH),
-}) satisfies z.ZodType<LessonPreviewRequest>;
+export const openLessonRequestSchema = z.object({
+  topicId: z.string().min(1),
+  dayNumber: z.int().min(1),
+}) satisfies z.ZodType<OpenLessonRequest>;
 
 /** The client opens source links, so only http(s) addresses are allowed. */
 export const sourceUrlSchema = z.url({ protocol: /^https?$/ });

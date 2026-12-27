@@ -1,6 +1,8 @@
 export const AI_REQUEST_TIMEOUT_MS = 20_000;
 export const SEARCH_TIMEOUT_MS = 10_000;
 export const SEARCH_MAX_RESULTS = 5;
+/** Tavily refuses longer searches. */
+export const SEARCH_QUERY_MAX_LENGTH = 400;
 export const SOURCE_MAX_CHARACTERS = 1_000;
 /** Thinking counts as output too, and the Groq model thinks more before it answers. */
 export const AI_MAX_OUTPUT_TOKENS = { GEMINI: 2_048, GROQ: 4_096 } as const;

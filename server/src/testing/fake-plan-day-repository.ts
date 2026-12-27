@@ -1,3 +1,4 @@
+import { NotFoundError } from '../common/errors/http-errors';
 import type { PlanDayRecord } from '../modules/topics/plan-day.model';
 import type { IPlanDayRepository, PlanDay } from '../modules/topics/plan-day.repository';
 
@@ -13,6 +14,20 @@ export class FakePlanDayRepository implements IPlanDayRepository {
 
   getForTopics(topicIds: string[]): Promise<PlanDay[]> {
     return Promise.resolve(this.days.filter((day) => topicIds.includes(day.topicId)));
+  }
+
+  getDay(topicId: string, dayNumber: number): Promise<PlanDay> {
+    const foundDay = this.days.find(
+      (day) => day.topicId === topicId && day.dayNumber === dayNumber,
+    );
+    return foundDay
+      ? Promise.resolve(foundDay)
+      : Promise.reject(new NotFoundError('Plan day', String(dayNumber), 'day number'));
+  }
+
+  setLesson(id: string, lessonId: string): Promise<void> {
+    this.days = this.days.map((day) => (day.id === id ? { ...day, lessonId } : day));
+    return Promise.resolve();
   }
 
   deleteForTopic(topicId: string): Promise<void> {

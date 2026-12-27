@@ -1,7 +1,10 @@
 import { Check, Lock, type LucideIcon, Play } from 'lucide-react';
 import type { ReactElement } from 'react';
+import { generatePath, Link } from 'react-router';
 
-import { TOPIC_MODE } from '@/constants/topics';
+import { buttonVariants } from '@/components/ui/button';
+import { ROUTES } from '@/constants/routes';
+import { PLAN_DAY_STATUS, TOPIC_MODE } from '@/constants/topics';
 import { cn } from '@/lib/utils';
 
 import type { PlanDayStatus, TopicDay, TopicDetail } from '../types';
@@ -39,6 +42,7 @@ export function TopicDaysCard({ topic }: { topic: TopicDetail }): ReactElement {
         {topic.days.map((day) => (
           <DayRow
             key={day.dayNumber}
+            topicId={topic.topicId}
             day={day}
             label={isPlan ? `Day ${day.dayNumber}` : 'Lesson'}
           />
@@ -48,11 +52,17 @@ export function TopicDaysCard({ topic }: { topic: TopicDetail }): ReactElement {
   );
 }
 
-function DayRow({ day, label }: { day: TopicDay; label: string }): ReactElement {
+interface DayRowProps {
+  topicId: string;
+  day: TopicDay;
+  label: string;
+}
+
+function DayRow({ topicId, day, label }: DayRowProps): ReactElement {
   const { name, Icon, rowClass, accentClass } = STATUS_LOOK[day.status];
 
   return (
-    <li className={cn('flex gap-4 rounded-xl p-3', rowClass)}>
+    <li className={cn('flex flex-wrap gap-4 rounded-xl p-3 sm:flex-nowrap', rowClass)}>
       <span
         className={cn(
           'flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary',
@@ -70,7 +80,28 @@ function DayRow({ day, label }: { day: TopicDay; label: string }): ReactElement 
           ))}
         </span>
       </div>
-      <span className="shrink-0 py-1.5 text-sm/6 text-muted-foreground">{day.minutes} min</span>
+      {day.status === PLAN_DAY_STATUS.AVAILABLE ? (
+        <OpenLessonLink topicId={topicId} dayNumber={day.dayNumber} />
+      ) : (
+        <span className="shrink-0 py-1.5 text-sm/6 text-muted-foreground">{day.minutes} min</span>
+      )}
     </li>
+  );
+}
+
+function OpenLessonLink({
+  topicId,
+  dayNumber,
+}: Pick<DayRowProps, 'topicId'> & Pick<TopicDay, 'dayNumber'>): ReactElement {
+  return (
+    <Link
+      to={generatePath(ROUTES.LESSON, { topicId, dayNumber: String(dayNumber) })}
+      className={cn(
+        buttonVariants({ size: 'lg' }),
+        'basis-full rounded-full px-5 font-semibold sm:basis-auto',
+      )}
+    >
+      Open lesson
+    </Link>
   );
 }

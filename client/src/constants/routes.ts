@@ -6,6 +6,7 @@ export const ROUTES = {
   TOPICS: '/topics',
   ADD_TOPIC: '/topics/new',
   TOPIC: '/topics/:topicId',
+  LESSON: '/topics/:topicId/days/:dayNumber',
   STARRED: '/starred',
   SETTINGS: '/settings',
 } as const;

@@ -2,6 +2,7 @@ import { PLAN_DAY_STATUS, TOPIC_MODE } from '../../common/constants/topics';
 import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-date';
 import type { PlanSizer, SizedDay, Subtopic } from '../../core/planning/plan-sizer';
 import type { ITransactionRunner } from '../../database/transaction-runner';
+import type { ILessonRepository } from '../lessons/lesson.repository';
 import type { IUserRepository } from '../users/user.repository';
 import type { PlanDayRecord } from './plan-day.model';
 import type { IPlanDayRepository, PlanDay } from './plan-day.repository';
@@ -29,6 +30,7 @@ export interface TopicServiceDependencies {
   readonly analysisRepository: ITopicAnalysisRepository;
   readonly topicRepository: ITopicRepository;
   readonly planDayRepository: IPlanDayRepository;
+  readonly lessonRepository: ILessonRepository;
   readonly planSizer: PlanSizer;
   readonly transactionRunner: ITransactionRunner;
 }
@@ -71,10 +73,12 @@ export class TopicService implements ITopicService {
   }
 
   async deleteTopic(userId: string, topicId: string): Promise<void> {
-    const { topicRepository, planDayRepository, transactionRunner } = this.dependencies;
+    const { topicRepository, planDayRepository, lessonRepository, transactionRunner } =
+      this.dependencies;
     await transactionRunner.run(async () => {
       await topicRepository.deleteForUser(topicId, userId);
       await planDayRepository.deleteForTopic(topicId);
+      await lessonRepository.deleteForTopic(topicId);
     });
   }
 

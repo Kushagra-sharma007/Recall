@@ -1,55 +1,96 @@
 import { LESSON_TIME_LIMIT_MS } from '../../common/constants/ai';
-import { ExternalServiceError } from '../../common/errors/http-errors';
+import { ERROR_CODE } from '../../common/constants/error-codes';
+import { PLAN_DAY_STATUS } from '../../common/constants/topics';
+import { ConflictError, ExternalServiceError } from '../../common/errors/http-errors';
 import { withTimeLimit } from '../../common/utils/with-time-limit';
-import { generateStructured } from '../../infrastructure/llm/generate-structured';
+import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
-import type { ISearchProvider, SearchResult } from '../../infrastructure/search/search-provider';
+import type { ISearchProvider } from '../../infrastructure/search/search-provider';
+import type { IPlanDayRepository, PlanDay } from '../topics/plan-day.repository';
+import type { ITopicRepository, Topic } from '../topics/topic.repository';
 import { findSources } from './find-sources';
-import { buildLessonPrompt } from './lesson.prompt';
-import type { LessonPreview } from './lesson.types';
-import { type GeneratedLesson, lessonAnswerSchema } from './lesson.validation';
-import { NotLearningTopicError } from './not-learning-topic-error';
+import { generateLesson } from './generate-lesson';
+import { getLessonContent, type LessonContent } from './lesson-content';
+import type { LessonRecord } from './lesson.model';
+import type { ILessonRepository, Lesson } from './lesson.repository';
+import type { LessonDetail, OpenLessonRequest } from './lesson.types';
 
 export interface ILessonService {
-  previewLesson(topic: string): Promise<LessonPreview>;
+  /** The lesson of a plan day. It is written and saved the first time it is opened. */
+  openLesson(userId: string, request: OpenLessonRequest): Promise<LessonDetail>;
 }
 
-export class LessonService implements ILessonService {
-  constructor(
-    private readonly searchProvider: ISearchProvider,
-    private readonly llmProvider: ILLMProvider,
-  ) {}
+export interface LessonServiceDependencies {
+  readonly topicRepository: ITopicRepository;
+  readonly planDayRepository: IPlanDayRepository;
+  readonly lessonRepository: ILessonRepository;
+  readonly searchProvider: ISearchProvider;
+  readonly llmProvider: ILLMProvider;
+  readonly transactionRunner: ITransactionRunner;
+}
 
-  previewLesson(topic: string): Promise<LessonPreview> {
+type WrittenLesson = Omit<LessonRecord, 'userId' | 'topicId'>;
+
+export class LessonService implements ILessonService {
+  constructor(private readonly dependencies: LessonServiceDependencies) {}
+
+  async openLesson(
+    userId: string,
+    { topicId, dayNumber }: OpenLessonRequest,
+  ): Promise<LessonDetail> {
+    const { topicRepository, planDayRepository, lessonRepository } = this.dependencies;
+    const topic = await topicRepository.getForUser(topicId, userId);
+    const day = await planDayRepository.getDay(topicId, dayNumber);
+    if (day.lessonId !== undefined) {
+      return toLessonDetail(await lessonRepository.getForUser(day.lessonId, userId));
+    }
+    ensureDayIsUnlocked(day);
+    const writtenLesson = await this.writeLesson(getLessonContent(topic, day));
+    return toLessonDetail(await this.saveLesson(topic, dayNumber, writtenLesson));
+  }
+
+  private writeLesson(content: LessonContent): Promise<WrittenLesson> {
     return withTimeLimit(
-      this.createPreview(topic),
+      this.writeLessonFromSources(content),
       LESSON_TIME_LIMIT_MS,
       new ExternalServiceError('Lesson', 'this is taking too long, please try again'),
     );
   }
 
-  private async createPreview(topic: string): Promise<LessonPreview> {
-    const sources = await findSources(this.searchProvider, topic);
-    const lesson = await this.generateLesson(topic, sources);
+  private async writeLessonFromSources(content: LessonContent): Promise<WrittenLesson> {
+    const { searchProvider, llmProvider } = this.dependencies;
+    const sources = await findSources(searchProvider, content.searchQuery);
+    const lesson = await generateLesson(llmProvider, content, sources);
     return {
-      title: topic,
+      title: content.title,
       ...lesson,
       sources: sources.map(({ title, url }) => ({ title, url })),
     };
   }
 
-  private async generateLesson(
-    topic: string,
-    sources: readonly SearchResult[],
-  ): Promise<GeneratedLesson> {
-    const answer = await generateStructured(
-      this.llmProvider,
-      buildLessonPrompt(topic, sources),
-      lessonAnswerSchema,
-    );
-    if ('isLearningTopic' in answer) {
-      throw new NotLearningTopicError();
-    }
-    return answer;
+  private saveLesson(topic: Topic, dayNumber: number, lesson: WrittenLesson): Promise<Lesson> {
+    const { planDayRepository, lessonRepository, transactionRunner } = this.dependencies;
+    const { id: topicId, userId } = topic;
+    return transactionRunner.run(async () => {
+      // The day can be open in two tabs at once, and only the lesson that is saved first is kept.
+      const day = await planDayRepository.getDay(topicId, dayNumber);
+      if (day.lessonId !== undefined) {
+        return lessonRepository.getForUser(day.lessonId, userId);
+      }
+      const savedLesson = await lessonRepository.create({ userId, topicId, ...lesson });
+      await planDayRepository.setLesson(day.id, savedLesson.id);
+      return savedLesson;
+    });
   }
+}
+
+function ensureDayIsUnlocked({ status, dayNumber }: PlanDay): void {
+  if (status === PLAN_DAY_STATUS.LOCKED) {
+    throw new ConflictError(`Day ${dayNumber} is not open yet`, ERROR_CODE.DAY_LOCKED);
+  }
+}
+
+function toLessonDetail(lesson: Lesson): LessonDetail {
+  const { id, title, overview, keyPoints, example, commonMistakes, sources } = lesson;
+  return { lessonId: id, title, overview, keyPoints, example, commonMistakes, sources };
 }

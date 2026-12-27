@@ -4,7 +4,7 @@ import { type AppDependencies, createApp } from '../app';
 import { AuthController } from '../modules/auth/auth.controller';
 import { LessonController } from '../modules/lessons/lesson.controller';
 import type { ILessonService } from '../modules/lessons/lesson.service';
-import type { LessonPreview } from '../modules/lessons/lesson.types';
+import type { LessonDetail } from '../modules/lessons/lesson.types';
 import type { IAuthService } from '../modules/auth/auth.service';
 import type { AuthResponse } from '../modules/auth/auth.types';
 import { SettingsController } from '../modules/settings/settings.controller';
@@ -45,8 +45,8 @@ class UnusedSettingsService implements ISettingsService {
 }
 
 class UnusedLessonService implements ILessonService {
-  previewLesson(): Promise<LessonPreview> {
-    return Promise.reject(new Error('previewLesson is not used in this test'));
+  openLesson(): Promise<LessonDetail> {
+    return Promise.reject(new Error('openLesson is not used in this test'));
   }
 }
 

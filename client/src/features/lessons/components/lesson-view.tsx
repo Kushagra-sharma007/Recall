@@ -1,22 +1,23 @@
-import { EyeOff } from 'lucide-react';
-import { type ReactElement, useState } from 'react';
+import type { ReactElement } from 'react';
 
-import type { LessonPreview } from '../types';
+import { LESSON_MINUTES } from '@/constants/lessons';
+
+import type { LessonDetail } from '../types';
 import { DoneReadingCard } from './done-reading-card';
 import { LessonKeyPoints } from './lesson-key-points';
 import { LessonSources } from './lesson-sources';
 
-export function LessonView({ lesson }: { lesson: LessonPreview }): ReactElement {
-  const [hasRead, setHasRead] = useState(false);
+interface LessonViewProps {
+  lesson: LessonDetail;
+  onDone: () => void;
+}
 
-  if (hasRead) {
-    return <LessonHidden title={lesson.title} />;
-  }
-
+export function LessonView({ lesson, onDone }: LessonViewProps): ReactElement {
   return (
     <article className="grid grid-cols-1 gap-10">
       <header className="grid gap-4">
-        <h1 className="text-4xl font-semibold md:text-[43px]">{lesson.title}</h1>
+        <p className="text-sm text-muted-foreground">About {LESSON_MINUTES} minutes</p>
+        <h1 className="text-4xl font-semibold wrap-anywhere md:text-[43px]">{lesson.title}</h1>
         <p className="text-lg text-muted-foreground">{lesson.overview}</p>
       </header>
       <LessonKeyPoints keyPoints={lesson.keyPoints} />
@@ -33,23 +34,7 @@ export function LessonView({ lesson }: { lesson: LessonPreview }): ReactElement 
         </ul>
       </section>
       <LessonSources sources={lesson.sources} />
-      <DoneReadingCard
-        onDone={() => {
-          setHasRead(true);
-        }}
-      />
-    </article>
-  );
-}
-
-function LessonHidden({ title }: { title: string }): ReactElement {
-  return (
-    <article className="grid gap-6">
-      <h1 className="text-4xl font-semibold md:text-[43px]">{title}</h1>
-      <section className="flex items-center gap-3 rounded-2xl border border-dashed p-6 text-muted-foreground">
-        <EyeOff className="size-5 shrink-0" aria-hidden />
-        The lesson is hidden now. Writing what you remember comes next.
-      </section>
+      <DoneReadingCard onDone={onDone} />
     </article>
   );
 }

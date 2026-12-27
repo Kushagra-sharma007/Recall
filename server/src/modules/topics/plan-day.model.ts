@@ -9,6 +9,8 @@ export interface PlanDayRecord {
   subtopics: Subtopic[];
   estimatedMinutes: number;
   status: PlanDayStatus;
+  /** Missing until the lesson of the day is opened for the first time. */
+  lessonId?: string;
 }
 
 export const subtopicSchema = new Schema<Subtopic>(
@@ -29,6 +31,7 @@ const planDaySchema = new Schema<PlanDayRecord>({
     enum: Object.values(PLAN_DAY_STATUS),
     default: PLAN_DAY_STATUS.LOCKED,
   },
+  lessonId: { type: String },
 });
 
 planDaySchema.index({ topicId: 1, dayNumber: 1 });
