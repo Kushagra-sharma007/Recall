@@ -3,14 +3,25 @@ import { MILLISECONDS_PER_DAY } from '../constants/time';
 /** A day without a time, as "YYYY-MM-DD". Two of them can be compared with < and >. */
 export type CalendarDate = string;
 
+export const CALENDAR_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
 const CALENDAR_DATE_LENGTH = 'YYYY-MM-DD'.length;
 
 export function addDays(date: CalendarDate, days: number): CalendarDate {
-  const result = new Date(date);
+  const result = toUtcDate(date);
   result.setUTCDate(result.getUTCDate() + days);
   return result.toISOString().slice(0, CALENDAR_DATE_LENGTH);
 }
 
 export function getDaysBetween(from: CalendarDate, to: CalendarDate): number {
-  return (new Date(to).getTime() - new Date(from).getTime()) / MILLISECONDS_PER_DAY;
+  return (toUtcDate(to).getTime() - toUtcDate(from).getTime()) / MILLISECONDS_PER_DAY;
+}
+
+function toUtcDate(date: CalendarDate): Date {
+  const utcDate = new Date(date);
+  // JavaScript reads other forms such as "2026-1-5" in local time, which can move the date by a day.
+  if (!CALENDAR_DATE_PATTERN.test(date) || Number.isNaN(utcDate.getTime())) {
+    throw new RangeError(`"${date}" is not a date in the form YYYY-MM-DD`);
+  }
+  return utcDate;
 }

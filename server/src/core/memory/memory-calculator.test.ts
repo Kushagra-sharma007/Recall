@@ -70,6 +70,10 @@ describe('MemoryCalculator over time', () => {
 
     expect(getPercent(question)).toBe(18);
   });
+
+  it('never goes above 100 percent when the last study date is after today', () => {
+    expect(getPercent(createQuestion({ lastStudyDate: '2026-12-25' }))).toBe(100);
+  });
 });
 
 describe('MemoryCalculator for a topic', () => {

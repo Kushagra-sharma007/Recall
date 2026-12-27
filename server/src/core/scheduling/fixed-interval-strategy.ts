@@ -1,5 +1,5 @@
 import { GRADE, type Grade } from '../../common/constants/grading';
-import { FIRST_REVIEW_STEP, REVIEW_INTERVAL_DAYS } from '../../common/constants/scheduling';
+import { RESET_STEP, REVIEW_INTERVAL_DAYS } from '../../common/constants/scheduling';
 import type { IRevisionStrategy } from './revision-strategy';
 
 const LAST_STEP = REVIEW_INTERVAL_DAYS.length - 1;
@@ -12,7 +12,7 @@ export class FixedIntervalStrategy implements IRevisionStrategy {
     if (grade === GRADE.PARTIAL) {
       return currentStep;
     }
-    return FIRST_REVIEW_STEP.MISSED;
+    return RESET_STEP;
   }
 
   getIntervalDays(step: number): number {
