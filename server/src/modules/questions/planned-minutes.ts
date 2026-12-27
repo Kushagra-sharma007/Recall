@@ -1,10 +1,12 @@
 import { QUESTION_MINUTES } from '../../common/constants/session';
 import type { CalendarDate } from '../../common/utils/calendar-date';
-import type { Question } from './question.repository';
+import type { SavedQuestion } from './question.repository';
+
+export type ScheduledQuestion = Pick<SavedQuestion, 'type' | 'nextReviewDate'>;
 
 /** How many minutes of questions are planned on each date. */
 export function addUpPlannedMinutes(
-  questions: readonly Pick<Question, 'type' | 'nextReviewDate'>[],
+  questions: readonly ScheduledQuestion[],
 ): Map<CalendarDate, number> {
   const plannedMinutes = new Map<CalendarDate, number>();
   for (const { type, nextReviewDate } of questions) {

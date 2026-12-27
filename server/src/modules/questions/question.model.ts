@@ -1,5 +1,6 @@
 import { model, Schema } from 'mongoose';
 
+import { GRADE, type Grade } from '../../common/constants/grading';
 import { QUESTION_TYPE, type QuestionType } from '../../common/constants/questions';
 import { CALENDAR_DATE_PATTERN, type CalendarDate } from '../../common/utils/calendar-date';
 import type { QuestionOption } from './question.types';
@@ -21,6 +22,10 @@ export interface QuestionRecord {
   answerPoints?: string[];
   reviewStep: number;
   nextReviewDate: CalendarDate;
+  /** The last grade and its date are missing until the first review. */
+  lastGrade?: Grade;
+  lastReviewDate?: CalendarDate;
+  createdAt: Date;
 }
 
 const optionSchema = new Schema<QuestionOption>(
@@ -47,6 +52,8 @@ const questionSchema = new Schema<QuestionRecord>(
     answerPoints: { type: [String], default: undefined },
     reviewStep: { type: Number, required: true },
     nextReviewDate: { type: String, match: CALENDAR_DATE_PATTERN, required: true },
+    lastGrade: { type: String, enum: Object.values(GRADE) },
+    lastReviewDate: { type: String, match: CALENDAR_DATE_PATTERN },
   },
   { timestamps: true },
 );

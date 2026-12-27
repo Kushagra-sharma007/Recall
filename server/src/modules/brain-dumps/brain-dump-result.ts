@@ -1,11 +1,11 @@
-import type { Question } from '../questions/question.repository';
+import type { SavedQuestion } from '../questions/question.repository';
 import type { BrainDumpRecord } from './brain-dump.model';
 import type { BrainDumpResult, CheckedKeyPoint, ChecklistItem } from './brain-dump.types';
 
 /** The brain dump of a lesson, with the review dates of the questions about its key points. */
 export function toBrainDumpResult(
   brainDump: BrainDumpRecord,
-  questions: readonly Question[],
+  questions: readonly SavedQuestion[],
 ): BrainDumpResult {
   const { text, checklist, scorePercent, isApproximate } = brainDump;
   return {
@@ -22,7 +22,7 @@ export function toBrainDumpResult(
 function addReviewDate(
   item: ChecklistItem,
   keyPointIndex: number,
-  questions: readonly Question[],
+  questions: readonly SavedQuestion[],
 ): CheckedKeyPoint {
   const question = questions.find((candidate) => candidate.keyPointIndex === keyPointIndex);
   return { ...item, reviewDate: question?.nextReviewDate };

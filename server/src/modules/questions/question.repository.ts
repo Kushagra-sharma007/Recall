@@ -1,16 +1,28 @@
+import { isObjectIdOrHexString } from 'mongoose';
+
 import type { Entity, StoredRecord } from '../../common/repositories/base.repository';
 import { UserOwnedRepository } from '../../common/repositories/user-owned.repository';
 import type { CalendarDate } from '../../common/utils/calendar-date';
 import { QuestionModel, type QuestionRecord } from './question.model';
 
-export type Question = Entity<QuestionRecord>;
+export type SavedQuestion = Entity<QuestionRecord>;
+export type NewQuestion = Omit<QuestionRecord, 'createdAt'>;
+/** The part of a question that changes with every review. */
+export type ReviewState = Pick<
+  QuestionRecord,
+  'reviewStep' | 'nextReviewDate' | 'lastGrade' | 'lastReviewDate'
+>;
 
 export interface IQuestionRepository {
-  createMany(questions: QuestionRecord[]): Promise<void>;
+  createMany(questions: NewQuestion[]): Promise<void>;
+  getAllForUser(userId: string): Promise<SavedQuestion[]>;
+  /** Leaves out the ids of questions that do not exist or belong to another learner. */
+  getManyForUser(ids: string[], userId: string): Promise<SavedQuestion[]>;
   /** The questions of a lesson, in the order of its key points. */
-  getForLesson(lessonId: string): Promise<Question[]>;
+  getForLesson(lessonId: string): Promise<SavedQuestion[]>;
   /** The questions of a learner whose next review is after the date. */
-  getScheduledAfter(userId: string, date: CalendarDate): Promise<Question[]>;
+  getScheduledAfter(userId: string, date: CalendarDate): Promise<SavedQuestion[]>;
+  saveReviewState(id: string, reviewState: ReviewState): Promise<void>;
   deleteForTopic(topicId: string): Promise<void>;
 }
 
@@ -24,11 +36,24 @@ export class QuestionRepository
     super(QuestionModel, QUESTION_ENTITY_NAME);
   }
 
-  async createMany(questions: QuestionRecord[]): Promise<void> {
+  async createMany(questions: NewQuestion[]): Promise<void> {
     await this.model.insertMany(questions);
   }
 
-  async getForLesson(lessonId: string): Promise<Question[]> {
+  async getAllForUser(userId: string): Promise<SavedQuestion[]> {
+    const records = await this.model.find({ userId }).lean<StoredRecord<QuestionRecord>[]>();
+    return records.map((record) => this.toEntity(record));
+  }
+
+  async getManyForUser(ids: string[], userId: string): Promise<SavedQuestion[]> {
+    const validIds = ids.filter((id) => isObjectIdOrHexString(id));
+    const records = await this.model
+      .find({ _id: { $in: validIds }, userId })
+      .lean<StoredRecord<QuestionRecord>[]>();
+    return records.map((record) => this.toEntity(record));
+  }
+
+  async getForLesson(lessonId: string): Promise<SavedQuestion[]> {
     const records = await this.model
       .find({ lessonId })
       .sort({ keyPointIndex: 1 })
@@ -36,11 +61,15 @@ export class QuestionRepository
     return records.map((record) => this.toEntity(record));
   }
 
-  async getScheduledAfter(userId: string, date: CalendarDate): Promise<Question[]> {
+  async getScheduledAfter(userId: string, date: CalendarDate): Promise<SavedQuestion[]> {
     const records = await this.model
       .find({ userId, nextReviewDate: { $gt: date } })
       .lean<StoredRecord<QuestionRecord>[]>();
     return records.map((record) => this.toEntity(record));
+  }
+
+  async saveReviewState(id: string, reviewState: ReviewState): Promise<void> {
+    await this.updateById(id, reviewState);
   }
 
   async deleteForTopic(topicId: string): Promise<void> {

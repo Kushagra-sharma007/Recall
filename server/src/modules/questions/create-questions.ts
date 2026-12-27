@@ -4,8 +4,7 @@ import type { ReviewScheduler, SchedulingContext } from '../../core/scheduling/r
 import type { ChecklistItem } from '../brain-dumps/brain-dump.types';
 import type { Lesson } from '../lessons/lesson.repository';
 import { addUpPlannedMinutes } from './planned-minutes';
-import type { QuestionRecord } from './question.model';
-import type { IQuestionRepository } from './question.repository';
+import type { IQuestionRepository, NewQuestion } from './question.repository';
 import type { QuestionContent } from './question.types';
 
 export interface CreateQuestionsDependencies {
@@ -31,7 +30,7 @@ export async function createQuestions(
 ): Promise<void> {
   const { id: lessonId, userId, topicId } = lesson;
   const laterQuestions = await questionRepository.getScheduledAfter(userId, limits.today);
-  const newQuestions: QuestionRecord[] = [];
+  const newQuestions: NewQuestion[] = [];
   for (const [keyPointIndex, content] of questions.entries()) {
     const reviewStep = getFirstReviewStep(checklist[keyPointIndex]);
     const nextReviewDate = reviewScheduler.recommendDate(reviewStep, {

@@ -1,27 +1,49 @@
 import type { CalendarDate } from '../common/utils/calendar-date';
-import type { QuestionRecord } from '../modules/questions/question.model';
-import type { IQuestionRepository, Question } from '../modules/questions/question.repository';
+import type {
+  IQuestionRepository,
+  NewQuestion,
+  ReviewState,
+  SavedQuestion,
+} from '../modules/questions/question.repository';
 
 export class FakeQuestionRepository implements IQuestionRepository {
-  questions: Question[] = [];
+  questions: SavedQuestion[] = [];
 
-  createMany(questions: QuestionRecord[]): Promise<void> {
+  createMany(questions: NewQuestion[]): Promise<void> {
     for (const question of questions) {
-      this.questions.push({ ...question, id: `question-${String(this.questions.length + 1)}` });
+      const id = `question-${String(this.questions.length + 1)}`;
+      this.questions.push({ ...question, id, createdAt: new Date() });
     }
     return Promise.resolve();
   }
 
-  getForLesson(lessonId: string): Promise<Question[]> {
+  getAllForUser(userId: string): Promise<SavedQuestion[]> {
+    return Promise.resolve(this.questions.filter((question) => question.userId === userId));
+  }
+
+  getManyForUser(ids: string[], userId: string): Promise<SavedQuestion[]> {
+    return Promise.resolve(
+      this.questions.filter((question) => ids.includes(question.id) && question.userId === userId),
+    );
+  }
+
+  getForLesson(lessonId: string): Promise<SavedQuestion[]> {
     return Promise.resolve(this.questions.filter((question) => question.lessonId === lessonId));
   }
 
-  getScheduledAfter(userId: string, date: CalendarDate): Promise<Question[]> {
+  getScheduledAfter(userId: string, date: CalendarDate): Promise<SavedQuestion[]> {
     return Promise.resolve(
       this.questions.filter(
         (question) => question.userId === userId && question.nextReviewDate > date,
       ),
     );
+  }
+
+  saveReviewState(id: string, reviewState: ReviewState): Promise<void> {
+    this.questions = this.questions.map((question) =>
+      question.id === id ? { ...question, ...reviewState } : question,
+    );
+    return Promise.resolve();
   }
 
   deleteForTopic(topicId: string): Promise<void> {
