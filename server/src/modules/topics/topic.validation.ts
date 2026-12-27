@@ -7,6 +7,7 @@ import {
   SUBTOPIC_MINUTES,
   TOPIC_MODE,
 } from '../../common/constants/topics';
+import { calendarDateSchema } from '../../common/utils/calendar-date-schema';
 import type { Subtopic } from '../../core/planning/plan-sizer';
 import { refusedTopicSchema } from '../lessons/lesson.validation';
 import type {
@@ -20,17 +21,16 @@ export const analyzeTopicRequestSchema = z.object({
 }) satisfies z.ZodType<AnalyzeTopicRequest>;
 
 const analysisIdSchema = z.string().min(1);
-const targetDateSchema = z.iso.date('Must be a real date, for example 2026-12-31');
 
 export const checkTargetDateRequestSchema = z.object({
   analysisId: analysisIdSchema,
-  targetDate: targetDateSchema,
+  targetDate: calendarDateSchema,
 }) satisfies z.ZodType<CheckTargetDateRequest>;
 
 export const createTopicRequestSchema = z.object({
   analysisId: analysisIdSchema,
   mode: z.enum(TOPIC_MODE),
-  targetDate: targetDateSchema.optional(),
+  targetDate: calendarDateSchema.optional(),
   minutesPerDay: z.int().min(PLAN_MINUTES_PER_DAY.MIN).max(PLAN_MINUTES_PER_DAY.MAX).optional(),
 }) satisfies z.ZodType<CreateTopicRequest>;
 

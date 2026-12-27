@@ -9,6 +9,9 @@ import type { ILessonService } from '../modules/lessons/lesson.service';
 import type { LessonDetail } from '../modules/lessons/lesson.types';
 import type { IAuthService } from '../modules/auth/auth.service';
 import type { AuthResponse } from '../modules/auth/auth.types';
+import { QuestionController } from '../modules/questions/question.controller';
+import type { IQuestionService } from '../modules/questions/question.service';
+import type { ChangedReviewDate } from '../modules/questions/review-date.types';
 import { ReviewController } from '../modules/reviews/review.controller';
 import type { IReviewService } from '../modules/reviews/review.service';
 import type { ReviewResult, SubmitAnswersResult } from '../modules/reviews/review.types';
@@ -108,6 +111,12 @@ class UnusedReviewService implements IReviewService {
   }
 }
 
+class UnusedQuestionService implements IQuestionService {
+  changeReviewDate(): Promise<ChangedReviewDate> {
+    return Promise.reject(new Error('changeReviewDate is not used in this test'));
+  }
+}
+
 function logInTestUser(request: Request, _response: Response, next: NextFunction): void {
   request.userId = TEST_USER_ID;
   next();
@@ -122,6 +131,7 @@ interface TestAppOverrides {
   topicAnalysisService?: ITopicAnalysisService;
   sessionService?: ISessionService;
   reviewService?: IReviewService;
+  questionService?: IQuestionService;
   authenticate?: RequestHandler;
 }
 
@@ -141,6 +151,7 @@ export function createTestApp(overrides: TestAppOverrides = {}): Express {
       ),
       sessions: new SessionController(overrides.sessionService ?? new UnusedSessionService()),
       reviews: new ReviewController(overrides.reviewService ?? new UnusedReviewService()),
+      questions: new QuestionController(overrides.questionService ?? new UnusedQuestionService()),
     },
   };
   return createApp({ clientUrl: TEST_CLIENT_URL, ...dependencies });

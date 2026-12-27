@@ -1,3 +1,4 @@
+import { NotFoundError } from '../common/errors/http-errors';
 import type { CalendarDate } from '../common/utils/calendar-date';
 import type {
   IQuestionRepository,
@@ -15,6 +16,14 @@ export class FakeQuestionRepository implements IQuestionRepository {
       this.questions.push({ ...question, id, createdAt: new Date() });
     }
     return Promise.resolve();
+  }
+
+  getForUser(id: string, userId: string): Promise<SavedQuestion> {
+    const question = this.questions.find((candidate) => candidate.id === id);
+    if (question?.userId !== userId) {
+      return Promise.reject(new NotFoundError('Question', id));
+    }
+    return Promise.resolve(question);
   }
 
   getAllForUser(userId: string): Promise<SavedQuestion[]> {

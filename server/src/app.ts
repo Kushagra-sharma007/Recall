@@ -7,6 +7,8 @@ import type { AuthController } from './modules/auth/auth.controller';
 import { createAuthRouter } from './modules/auth/auth.routes';
 import type { LessonController } from './modules/lessons/lesson.controller';
 import { createLessonRouter } from './modules/lessons/lesson.routes';
+import type { QuestionController } from './modules/questions/question.controller';
+import { createQuestionRouter } from './modules/questions/question.routes';
 import type { ReviewController } from './modules/reviews/review.controller';
 import { createReviewRouter } from './modules/reviews/review.routes';
 import type { SessionController } from './modules/sessions/session.controller';
@@ -23,6 +25,7 @@ export interface AppControllers {
   topics: TopicController;
   sessions: SessionController;
   reviews: ReviewController;
+  questions: QuestionController;
 }
 
 export interface AppDependencies {
@@ -53,6 +56,10 @@ export function createApp(options: AppOptions): Express {
   app.use('/api/topics', createTopicRouter(options.controllers.topics, options.authenticate));
   app.use('/api/sessions', createSessionRouter(options.controllers.sessions, options.authenticate));
   app.use('/api/reviews', createReviewRouter(options.controllers.reviews, options.authenticate));
+  app.use(
+    '/api/questions',
+    createQuestionRouter(options.controllers.questions, options.authenticate),
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);

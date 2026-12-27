@@ -19,6 +19,7 @@ describe('AttemptModel', () => {
   it.each([
     ['grade', 'GOOD'],
     ['nextReviewDate', 'tomorrow'],
+    ['chosenOption', 'NEVER'],
     ['questionId', undefined],
   ])('rejects %s when it is %s', async (field, value) => {
     const attempt = new AttemptModel({ ...validAttempt, [field]: value });

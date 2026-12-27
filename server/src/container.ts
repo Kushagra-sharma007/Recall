@@ -25,10 +25,12 @@ import { BrainDumpService } from './modules/brain-dumps/brain-dump.service';
 import { LessonController } from './modules/lessons/lesson.controller';
 import { type ILessonRepository, LessonRepository } from './modules/lessons/lesson.repository';
 import { LessonService } from './modules/lessons/lesson.service';
+import { QuestionController } from './modules/questions/question.controller';
 import {
   type IQuestionRepository,
   QuestionRepository,
 } from './modules/questions/question.repository';
+import { QuestionService } from './modules/questions/question.service';
 import { AttemptRepository, type IAttemptRepository } from './modules/reviews/attempt.repository';
 import { McqEvaluator } from './modules/reviews/mcq-evaluator';
 import { ReviewController } from './modules/reviews/review.controller';
@@ -66,6 +68,7 @@ export function createDependencies(): AppDependencies {
       topics: createTopicController(shared),
       sessions: createSessionController(shared),
       reviews: createReviewController(shared),
+      questions: new QuestionController(new QuestionService(shared)),
     },
   };
 }

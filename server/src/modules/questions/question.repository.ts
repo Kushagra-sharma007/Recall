@@ -15,6 +15,7 @@ export type ReviewState = Pick<
 
 export interface IQuestionRepository {
   createMany(questions: NewQuestion[]): Promise<void>;
+  getForUser(id: string, userId: string): Promise<SavedQuestion>;
   getAllForUser(userId: string): Promise<SavedQuestion[]>;
   /** Leaves out the ids of questions that do not exist or belong to another learner. */
   getManyForUser(ids: string[], userId: string): Promise<SavedQuestion[]>;

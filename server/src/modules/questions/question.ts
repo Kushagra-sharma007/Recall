@@ -13,7 +13,7 @@ export interface Solution {
   readonly modelAnswer?: string;
 }
 
-/** A question in a review. Its step and dates change only through applyGrade. */
+/** A question in a review. Its step and dates change only through applyGrade and reschedule. */
 export abstract class Question {
   readonly id: string;
   readonly topicId: string;
@@ -46,6 +46,11 @@ export abstract class Question {
       questionMinutes: QUESTION_MINUTES[this.type],
     });
     this.reviewState = { ...schedule, lastGrade: grade, lastReviewDate: context.today };
+  }
+
+  /** Only the date follows the choice of the learner; the step on the ladder stays. */
+  reschedule(nextReviewDate: CalendarDate): void {
+    this.reviewState = { ...this.reviewState, nextReviewDate };
   }
 
   getReviewState(): ReviewState {

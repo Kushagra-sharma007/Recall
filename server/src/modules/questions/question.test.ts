@@ -29,6 +29,20 @@ describe('Question', () => {
     });
   });
 
+  it('keeps its step and its grade when the learner chooses another date', () => {
+    const question = createQuestion(buildMcq({ reviewStep: 1 }));
+    question.applyGrade(GRADE.CORRECT, createReviewScheduler(), CONTEXT);
+
+    question.reschedule('2026-12-29');
+
+    expect(question.getReviewState()).toEqual({
+      reviewStep: 2,
+      nextReviewDate: '2026-12-29',
+      lastGrade: GRADE.CORRECT,
+      lastReviewDate: TODAY,
+    });
+  });
+
   it.each([
     ['2026-12-26', true],
     [TODAY, true],
