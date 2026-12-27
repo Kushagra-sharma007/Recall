@@ -5,6 +5,8 @@ import { errorHandler } from './common/middleware/error-handler';
 import { notFoundHandler } from './common/middleware/not-found-handler';
 import type { AuthController } from './modules/auth/auth.controller';
 import { createAuthRouter } from './modules/auth/auth.routes';
+import type { DashboardController } from './modules/dashboard/dashboard.controller';
+import { createDashboardRouter } from './modules/dashboard/dashboard.routes';
 import type { LessonController } from './modules/lessons/lesson.controller';
 import { createLessonRouter } from './modules/lessons/lesson.routes';
 import type { QuestionController } from './modules/questions/question.controller';
@@ -26,6 +28,7 @@ export interface AppControllers {
   sessions: SessionController;
   reviews: ReviewController;
   questions: QuestionController;
+  dashboard: DashboardController;
 }
 
 export interface AppDependencies {
@@ -59,6 +62,10 @@ export function createApp(options: AppOptions): Express {
   app.use(
     '/api/questions',
     createQuestionRouter(options.controllers.questions, options.authenticate),
+  );
+  app.use(
+    '/api/dashboard',
+    createDashboardRouter(options.controllers.dashboard, options.authenticate),
   );
 
   app.use(notFoundHandler);

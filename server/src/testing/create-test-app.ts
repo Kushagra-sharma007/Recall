@@ -4,6 +4,9 @@ import { type AppDependencies, createApp } from '../app';
 import { AuthController } from '../modules/auth/auth.controller';
 import type { IBrainDumpService } from '../modules/brain-dumps/brain-dump.service';
 import type { BrainDumpResult } from '../modules/brain-dumps/brain-dump.types';
+import { DashboardController } from '../modules/dashboard/dashboard.controller';
+import type { IDashboardService } from '../modules/dashboard/dashboard.service';
+import type { Dashboard } from '../modules/dashboard/dashboard.types';
 import { LessonController } from '../modules/lessons/lesson.controller';
 import type { ILessonService } from '../modules/lessons/lesson.service';
 import type { LessonDetail } from '../modules/lessons/lesson.types';
@@ -139,6 +142,16 @@ class UnusedQuestionListService implements IQuestionListService {
   getStarredQuestions(): Promise<QuestionDetail[]> {
     return Promise.reject(new Error('getStarredQuestions is not used in this test'));
   }
+
+  getTopicQuestions(): Promise<QuestionDetail[]> {
+    return Promise.reject(new Error('getTopicQuestions is not used in this test'));
+  }
+}
+
+class UnusedDashboardService implements IDashboardService {
+  getDashboard(): Promise<Dashboard> {
+    return Promise.reject(new Error('getDashboard is not used in this test'));
+  }
 }
 
 function logInTestUser(request: Request, _response: Response, next: NextFunction): void {
@@ -157,6 +170,7 @@ interface TestAppOverrides {
   reviewService?: IReviewService;
   questionService?: IQuestionService;
   questionListService?: IQuestionListService;
+  dashboardService?: IDashboardService;
   authenticate?: RequestHandler;
 }
 
@@ -179,6 +193,9 @@ export function createTestApp(overrides: TestAppOverrides = {}): Express {
       questions: new QuestionController(
         overrides.questionService ?? new UnusedQuestionService(),
         overrides.questionListService ?? new UnusedQuestionListService(),
+      ),
+      dashboard: new DashboardController(
+        overrides.dashboardService ?? new UnusedDashboardService(),
       ),
     },
   };

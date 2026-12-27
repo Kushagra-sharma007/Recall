@@ -4,6 +4,7 @@ import {
   type Entity,
   type StoredRecord,
 } from '../../common/repositories/base.repository';
+import type { Streak } from '../../core/streak/streak-rules';
 import { EmailTakenError } from './email-taken-error';
 import { UserModel, type UserRecord } from './user.model';
 
@@ -16,6 +17,7 @@ export interface IUserRepository {
   getByEmail(email: string): Promise<User>;
   getById(id: string): Promise<User>;
   saveSettingsAndCompleteSetup(id: string, settings: UserSettings): Promise<User>;
+  saveStreak(id: string, streak: Streak): Promise<void>;
 }
 
 const USER_ENTITY_NAME = 'User';
@@ -56,6 +58,10 @@ export class UserRepository extends BaseRepository<UserRecord> implements IUserR
 
   async saveSettingsAndCompleteSetup(id: string, settings: UserSettings): Promise<User> {
     return this.updateById(id, { settings, isSetupComplete: true });
+  }
+
+  async saveStreak(id: string, { days, lastActiveDate }: Streak): Promise<void> {
+    await this.updateById(id, { streak: days, lastActiveDate });
   }
 }
 

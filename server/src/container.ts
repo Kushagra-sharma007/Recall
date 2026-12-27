@@ -15,6 +15,10 @@ import type { ISearchProvider } from './infrastructure/search/search-provider';
 import { SourceCacheRepository } from './infrastructure/search/source-cache.repository';
 import { BcryptPasswordHasher } from './infrastructure/security/bcrypt-password-hasher';
 import { JwtTokenService } from './infrastructure/security/jwt-token-service';
+import {
+  ActivityLogRepository,
+  type IActivityLogRepository,
+} from './modules/activity/activity-log.repository';
 import { AuthController } from './modules/auth/auth.controller';
 import { AuthService } from './modules/auth/auth.service';
 import {
@@ -22,6 +26,8 @@ import {
   type IBrainDumpRepository,
 } from './modules/brain-dumps/brain-dump.repository';
 import { BrainDumpService } from './modules/brain-dumps/brain-dump.service';
+import { DashboardController } from './modules/dashboard/dashboard.controller';
+import { DashboardService } from './modules/dashboard/dashboard.service';
 import { LessonController } from './modules/lessons/lesson.controller';
 import { type ILessonRepository, LessonRepository } from './modules/lessons/lesson.repository';
 import { LessonService } from './modules/lessons/lesson.service';
@@ -73,6 +79,7 @@ export function createDependencies(): AppDependencies {
         new QuestionService(shared),
         new QuestionListService(shared),
       ),
+      dashboard: new DashboardController(new DashboardService(shared)),
     },
   };
 }
@@ -87,8 +94,10 @@ interface SharedDependencies {
   readonly brainDumpRepository: IBrainDumpRepository;
   readonly questionRepository: IQuestionRepository;
   readonly attemptRepository: IAttemptRepository;
+  readonly activityLogRepository: IActivityLogRepository;
   readonly reviewScheduler: ReviewScheduler;
   readonly memoryCalculator: MemoryCalculator;
+  readonly planSizer: PlanSizer;
   readonly transactionRunner: ITransactionRunner;
 }
 
@@ -106,22 +115,20 @@ function createSharedDependencies(userRepository: IUserRepository): SharedDepend
     brainDumpRepository: new BrainDumpRepository(),
     questionRepository: new QuestionRepository(),
     attemptRepository: new AttemptRepository(),
+    activityLogRepository: new ActivityLogRepository(),
     reviewScheduler: new ReviewScheduler(
       revisionStrategy,
       targetDateLimiter,
       new LoadBalancer(targetDateLimiter),
     ),
     memoryCalculator: new MemoryCalculator(revisionStrategy),
+    planSizer: new PlanSizer(),
     transactionRunner: new MongooseTransactionRunner(),
   };
 }
 
 function createTopicController(shared: SharedDependencies): TopicController {
-  const dependencies = {
-    ...shared,
-    analysisRepository: new TopicAnalysisRepository(),
-    planSizer: new PlanSizer(),
-  };
+  const dependencies = { ...shared, analysisRepository: new TopicAnalysisRepository() };
   return new TopicController(
     new TopicService(dependencies),
     new TopicAnalysisService(dependencies),

@@ -4,6 +4,7 @@ import { NotFoundError } from '../../common/errors/http-errors';
 import { addDays, getCalendarDate } from '../../common/utils/calendar-date';
 import { buildMcq, buildShortAnswer } from '../../testing/build-question';
 import { createReviewScheduler } from '../../testing/create-review-scheduler';
+import { FakeActivityLogRepository } from '../../testing/fake-activity-log-repository';
 import { FakeAttemptRepository } from '../../testing/fake-attempt-repository';
 import { FakeQuestionRepository } from '../../testing/fake-question-repository';
 import { FakeTopicRepository } from '../../testing/fake-topic-repository';
@@ -27,6 +28,7 @@ async function setUpReviews({ targetDate }: { targetDate?: string } = {}) {
     topicRepository: new FakeTopicRepository(),
     questionRepository: new FakeQuestionRepository(),
     attemptRepository: new FakeAttemptRepository(),
+    activityLogRepository: new FakeActivityLogRepository(),
   };
   await repositories.userRepository.create({});
   await repositories.topicRepository.create({ userId: LEARNER_ID, targetDate });
@@ -88,6 +90,19 @@ describe('ReviewService.answerMcq', () => {
 
     expect(second.recommendedDate).toBe(TOMORROW);
     expect(attemptRepository.attempts).toHaveLength(1);
+  });
+
+  it('counts every review of the day and starts the streak', async () => {
+    const { reviewService, activityLogRepository, userRepository } = await setUpReviews();
+
+    await reviewService.answerMcq(LEARNER_ID, RIGHT_OPTION);
+    await reviewService.answerMcq(LEARNER_ID, RIGHT_OPTION);
+    await reviewService.submitAnswers(LEARNER_ID, { answers: [SHORT_ANSWER] });
+
+    expect(activityLogRepository.logs).toMatchObject([
+      { userId: LEARNER_ID, date: TODAY, reviewsDone: 2, lessonsDone: 0 },
+    ]);
+    expect(userRepository.users[0]).toMatchObject({ streak: 1, lastActiveDate: TODAY });
   });
 
   it('plans no review after the target date of the topic', async () => {

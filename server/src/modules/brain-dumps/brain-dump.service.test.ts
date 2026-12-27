@@ -2,6 +2,7 @@ import { QUESTION_TYPE } from '../../common/constants/questions';
 import { PLAN_DAY_STATUS } from '../../common/constants/topics';
 import { NotFoundError } from '../../common/errors/http-errors';
 import { createReviewScheduler } from '../../testing/create-review-scheduler';
+import { FakeActivityLogRepository } from '../../testing/fake-activity-log-repository';
 import { FakeBrainDumpRepository } from '../../testing/fake-brain-dump-repository';
 import { FakeLessonRepository } from '../../testing/fake-lesson-repository';
 import { FakePlanDayRepository } from '../../testing/fake-plan-day-repository';
@@ -45,6 +46,7 @@ async function setUpLesson() {
     lessonRepository: new FakeLessonRepository(),
     brainDumpRepository: new FakeBrainDumpRepository(),
     questionRepository: new FakeQuestionRepository(),
+    activityLogRepository: new FakeActivityLogRepository(),
   };
   await repositories.userRepository.create({});
   await repositories.topicRepository.create({ userId: LEARNER_ID });
@@ -123,6 +125,18 @@ describe('BrainDumpService.submitBrainDump', () => {
       { dayNumber: 1, status: PLAN_DAY_STATUS.COMPLETED },
       { dayNumber: 2, unlockDate: '2026-12-28' },
     ]);
+  });
+
+  it('counts the lesson once for the activity and the streak', async () => {
+    const { brainDumpService, activityLogRepository, userRepository } = await setUpLesson();
+
+    await brainDumpService.submitBrainDump(LEARNER_ID, LESSON_ID, BRAIN_DUMP);
+    await brainDumpService.submitBrainDump(LEARNER_ID, LESSON_ID, BRAIN_DUMP);
+
+    expect(activityLogRepository.logs).toMatchObject([
+      { userId: LEARNER_ID, date: '2026-12-27', reviewsDone: 0, lessonsDone: 1 },
+    ]);
+    expect(userRepository.users[0]).toMatchObject({ streak: 1, lastActiveDate: '2026-12-27' });
   });
 
   it('misses every key point without checking the text when nothing is remembered', async () => {

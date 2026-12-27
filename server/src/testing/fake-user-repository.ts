@@ -2,6 +2,7 @@ import { now } from 'mongoose';
 
 import { DEFAULT_SETTINGS } from '../common/constants/settings';
 import { NotFoundError } from '../common/errors/http-errors';
+import type { Streak } from '../core/streak/streak-rules';
 import type { UserRecord } from '../modules/users/user.model';
 import type { IUserRepository, User, UserSettings } from '../modules/users/user.repository';
 
@@ -33,6 +34,12 @@ export class FakeUserRepository implements IUserRepository {
     user.settings = settings;
     user.isSetupComplete = true;
     return user;
+  }
+
+  async saveStreak(id: string, { days, lastActiveDate }: Streak): Promise<void> {
+    const user = await this.getById(id);
+    user.streak = days;
+    user.lastActiveDate = lastActiveDate;
   }
 }
 

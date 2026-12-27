@@ -1,17 +1,16 @@
 import { getCalendarDate } from '../../common/utils/calendar-date';
 import type { ReviewScheduler } from '../../core/scheduling/review-scheduler';
+import { recordActivity, type RecordActivityDependencies } from '../activity/record-activity';
 import { addUpPlannedMinutes, type ScheduledQuestion } from '../questions/planned-minutes';
 import type { Question } from '../questions/question';
 import type { IQuestionRepository } from '../questions/question.repository';
 import { toQuestion } from '../questions/to-question';
 import type { ITopicRepository } from '../topics/topic.repository';
-import type { IUserRepository } from '../users/user.repository';
 import type { EvaluatedAnswer } from './answer-evaluator';
 import type { IAttemptRepository } from './attempt.repository';
 import type { ReviewResult } from './review.types';
 
-export interface SaveReviewsDependencies {
-  readonly userRepository: IUserRepository;
+export interface SaveReviewsDependencies extends RecordActivityDependencies {
   readonly topicRepository: ITopicRepository;
   readonly questionRepository: IQuestionRepository;
   readonly attemptRepository: IAttemptRepository;
@@ -33,6 +32,7 @@ export async function saveReviews(
     today,
   );
   const results: ReviewResult[] = [];
+  let reviewsDone = 0;
   for (const { answer, question } of await findCurrentQuestions(
     questionRepository,
     userId,
@@ -49,8 +49,12 @@ export async function saveReviews(
       });
       laterQuestions.push(question);
       await saveReview(dependencies, userId, { answer, question });
+      reviewsDone += 1;
     }
     results.push(toReviewResult(answer, question));
+  }
+  if (reviewsDone > 0) {
+    await recordActivity(dependencies, { userId, date: today, reviewsDone, lessonsDone: 0 });
   }
   return results;
 }
