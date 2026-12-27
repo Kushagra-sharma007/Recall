@@ -12,13 +12,18 @@ import type { ReviewAnswers, SessionReview } from '../types';
 interface SessionHeaderProps {
   reviews: readonly SessionReview[];
   answers: ReviewAnswers;
-  currentIndex: number;
+  /** Missing on the results, where no question is open. */
+  currentIndex?: number;
+  closeText: string;
+  progressText: string;
 }
 
 export function SessionHeader({
   reviews,
   answers,
   currentIndex,
+  closeText,
+  progressText,
 }: SessionHeaderProps): ReactElement {
   function getSegmentColor({ questionId }: SessionReview, index: number): string {
     if (index === currentIndex) {
@@ -34,7 +39,7 @@ export function SessionHeader({
         className="flex w-fit items-center gap-2 font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <X className="size-4" aria-hidden />
-        End session
+        {closeText}
       </Link>
       <div
         aria-hidden
@@ -50,9 +55,7 @@ export function SessionHeader({
           />
         ))}
       </div>
-      <p className="text-right font-semibold">
-        {currentIndex + 1} of {reviews.length}
-      </p>
+      <p className="text-right font-semibold">{progressText}</p>
     </header>
   );
 }

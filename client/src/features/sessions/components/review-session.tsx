@@ -10,7 +10,7 @@ import { McqOptions } from './mcq-options';
 import { QuestionHeading } from './question-heading';
 import { ReviewActions } from './review-actions';
 import { SessionHeader } from './session-header';
-import { SessionSummary } from './session-summary';
+import { SessionResults } from './session-results';
 import { ShortAnswerBox } from './short-answer-box';
 
 interface ReviewSessionProps {
@@ -19,25 +19,57 @@ interface ReviewSessionProps {
 }
 
 export function ReviewSession({ session, onReviewMore }: ReviewSessionProps): ReactElement {
-  const { reviews } = session;
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const sessionAnswers = useSessionAnswers(reviews);
+  const sessionAnswers = useSessionAnswers(session.reviews);
+
+  if (isFinished) {
+    return (
+      <SessionResults
+        session={session}
+        answers={sessionAnswers.answers}
+        onReviewMore={onReviewMore}
+      />
+    );
+  }
+  return (
+    <CurrentQuestion
+      reviews={session.reviews}
+      sessionAnswers={sessionAnswers}
+      onFinished={() => {
+        setIsFinished(true);
+        window.scrollTo(0, 0);
+      }}
+    />
+  );
+}
+
+interface CurrentQuestionProps {
+  reviews: readonly SessionReview[];
+  sessionAnswers: SessionAnswers;
+  onFinished: () => void;
+}
+
+function CurrentQuestion({
+  reviews,
+  sessionAnswers,
+  onFinished,
+}: CurrentQuestionProps): ReactElement | null {
+  const [currentIndex, setCurrentIndex] = useState(0);
   const { answers, error, clearError } = sessionAnswers;
   const review = reviews[currentIndex];
 
-  function showQuestion(index: number): void {
-    clearError();
-    setCurrentIndex(index);
-    window.scrollTo(0, 0);
-  }
-
-  if (isFinished || review === undefined) {
-    return <SessionSummary session={session} answers={answers} onReviewMore={onReviewMore} />;
+  if (review === undefined) {
+    return null;
   }
   return (
     <>
-      <SessionHeader reviews={reviews} answers={answers} currentIndex={currentIndex} />
+      <SessionHeader
+        reviews={reviews}
+        answers={answers}
+        currentIndex={currentIndex}
+        closeText="End session"
+        progressText={`${currentIndex + 1} of ${reviews.length}`}
+      />
       <main className="mx-auto grid max-w-3xl grid-cols-1 gap-8 px-6 pt-8 pb-16">
         <QuestionHeading review={review} />
         <AnswerArea key={review.questionId} review={review} sessionAnswers={sessionAnswers} />
@@ -47,11 +79,12 @@ export function ReviewSession({ session, onReviewMore }: ReviewSessionProps): Re
           reviews={reviews}
           currentIndex={currentIndex}
           sessionAnswers={sessionAnswers}
-          onShowQuestion={showQuestion}
-          onFinished={() => {
-            setIsFinished(true);
+          onShowQuestion={(index) => {
+            clearError();
+            setCurrentIndex(index);
             window.scrollTo(0, 0);
           }}
+          onFinished={onFinished}
         />
       </main>
     </>
