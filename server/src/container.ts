@@ -1,11 +1,13 @@
 import type { AppDependencies } from './app';
 import { requireAuth } from './common/middleware/require-auth';
 import { env } from './config/env';
+import { MemoryCalculator } from './core/memory/memory-calculator';
 import { PlanSizer } from './core/planning/plan-sizer';
 import { FixedIntervalStrategy } from './core/scheduling/fixed-interval-strategy';
 import { LoadBalancer } from './core/scheduling/load-balancer';
 import { ReviewScheduler } from './core/scheduling/review-scheduler';
 import { TargetDateLimiter } from './core/scheduling/target-date-limiter';
+import { SessionPlanner } from './core/session/session-planner';
 import { type ITransactionRunner, MongooseTransactionRunner } from './database/transaction-runner';
 import type { ILLMProvider } from './infrastructure/llm/llm-provider';
 import { ProviderFactory } from './infrastructure/provider-factory';
@@ -27,6 +29,13 @@ import {
   type IQuestionRepository,
   QuestionRepository,
 } from './modules/questions/question.repository';
+import { AttemptRepository, type IAttemptRepository } from './modules/reviews/attempt.repository';
+import { McqEvaluator } from './modules/reviews/mcq-evaluator';
+import { ReviewController } from './modules/reviews/review.controller';
+import { ReviewService } from './modules/reviews/review.service';
+import { ShortAnswerEvaluator } from './modules/reviews/short-answer-evaluator';
+import { SessionController } from './modules/sessions/session.controller';
+import { SessionService } from './modules/sessions/session.service';
 import { SettingsController } from './modules/settings/settings.controller';
 import { SettingsService } from './modules/settings/settings.service';
 import { type IPlanDayRepository, PlanDayRepository } from './modules/topics/plan-day.repository';
@@ -55,6 +64,8 @@ export function createDependencies(): AppDependencies {
       settings: new SettingsController(settingsService),
       lessons: new LessonController(new LessonService(shared), new BrainDumpService(shared)),
       topics: createTopicController(shared),
+      sessions: createSessionController(shared),
+      reviews: createReviewController(shared),
     },
   };
 }
@@ -68,6 +79,7 @@ interface SharedDependencies {
   readonly lessonRepository: ILessonRepository;
   readonly brainDumpRepository: IBrainDumpRepository;
   readonly questionRepository: IQuestionRepository;
+  readonly attemptRepository: IAttemptRepository;
   readonly reviewScheduler: ReviewScheduler;
   readonly transactionRunner: ITransactionRunner;
 }
@@ -84,6 +96,7 @@ function createSharedDependencies(userRepository: IUserRepository): SharedDepend
     lessonRepository: new LessonRepository(),
     brainDumpRepository: new BrainDumpRepository(),
     questionRepository: new QuestionRepository(),
+    attemptRepository: new AttemptRepository(),
     reviewScheduler: new ReviewScheduler(
       new FixedIntervalStrategy(),
       targetDateLimiter,
@@ -103,4 +116,22 @@ function createTopicController(shared: SharedDependencies): TopicController {
     new TopicService(dependencies),
     new TopicAnalysisService(dependencies),
   );
+}
+
+function createSessionController(shared: SharedDependencies): SessionController {
+  const sessionService = new SessionService({
+    ...shared,
+    memoryCalculator: new MemoryCalculator(new FixedIntervalStrategy()),
+    sessionPlanner: new SessionPlanner(),
+  });
+  return new SessionController(sessionService);
+}
+
+function createReviewController(shared: SharedDependencies): ReviewController {
+  const reviewService = new ReviewService({
+    ...shared,
+    mcqEvaluator: new McqEvaluator(),
+    shortAnswerEvaluator: new ShortAnswerEvaluator(shared.llmProvider),
+  });
+  return new ReviewController(reviewService);
 }

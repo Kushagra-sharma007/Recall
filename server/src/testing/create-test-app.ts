@@ -9,6 +9,12 @@ import type { ILessonService } from '../modules/lessons/lesson.service';
 import type { LessonDetail } from '../modules/lessons/lesson.types';
 import type { IAuthService } from '../modules/auth/auth.service';
 import type { AuthResponse } from '../modules/auth/auth.types';
+import { ReviewController } from '../modules/reviews/review.controller';
+import type { IReviewService } from '../modules/reviews/review.service';
+import type { ReviewResult, SubmitAnswersResult } from '../modules/reviews/review.types';
+import { SessionController } from '../modules/sessions/session.controller';
+import type { ISessionService } from '../modules/sessions/session.service';
+import type { TodaySession } from '../modules/sessions/session.types';
 import { SettingsController } from '../modules/settings/settings.controller';
 import type { ISettingsService } from '../modules/settings/settings.service';
 import type { Settings } from '../modules/settings/settings.types';
@@ -86,6 +92,22 @@ class UnusedTopicAnalysisService implements ITopicAnalysisService {
   }
 }
 
+class UnusedSessionService implements ISessionService {
+  getTodaySession(): Promise<TodaySession> {
+    return Promise.reject(new Error('getTodaySession is not used in this test'));
+  }
+}
+
+class UnusedReviewService implements IReviewService {
+  answerMcq(): Promise<ReviewResult> {
+    return Promise.reject(new Error('answerMcq is not used in this test'));
+  }
+
+  submitAnswers(): Promise<SubmitAnswersResult> {
+    return Promise.reject(new Error('submitAnswers is not used in this test'));
+  }
+}
+
 function logInTestUser(request: Request, _response: Response, next: NextFunction): void {
   request.userId = TEST_USER_ID;
   next();
@@ -98,6 +120,8 @@ interface TestAppOverrides {
   brainDumpService?: IBrainDumpService;
   topicService?: ITopicService;
   topicAnalysisService?: ITopicAnalysisService;
+  sessionService?: ISessionService;
+  reviewService?: IReviewService;
   authenticate?: RequestHandler;
 }
 
@@ -115,6 +139,8 @@ export function createTestApp(overrides: TestAppOverrides = {}): Express {
         overrides.topicService ?? new UnusedTopicService(),
         overrides.topicAnalysisService ?? new UnusedTopicAnalysisService(),
       ),
+      sessions: new SessionController(overrides.sessionService ?? new UnusedSessionService()),
+      reviews: new ReviewController(overrides.reviewService ?? new UnusedReviewService()),
     },
   };
   return createApp({ clientUrl: TEST_CLIENT_URL, ...dependencies });

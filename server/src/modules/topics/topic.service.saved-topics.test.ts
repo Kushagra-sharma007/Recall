@@ -1,10 +1,11 @@
+import { GRADE } from '../../common/constants/grading';
 import { QUESTION_TYPE } from '../../common/constants/questions';
 import { PLAN_DAY_STATUS, TOPIC_MODE } from '../../common/constants/topics';
 import { NotFoundError } from '../../common/errors/http-errors';
 import { createTopicServiceWithFakes } from '../../testing/create-topic-service';
 import type { BrainDumpRecord } from '../brain-dumps/brain-dump.model';
 import type { LessonRecord } from '../lessons/lesson.model';
-import type { QuestionRecord } from '../questions/question.model';
+import type { NewQuestion } from '../questions/question.repository';
 import type { PlanDayRecord } from './plan-day.model';
 
 const WHAT_IS_IT = { title: 'What is Generative AI', minutes: 15 };
@@ -81,7 +82,7 @@ function buildBrainDump(topicId: string): BrainDumpRecord {
   };
 }
 
-function buildQuestion(topicId: string): QuestionRecord {
+function buildQuestion(topicId: string): NewQuestion {
   return {
     userId: LEARNER_ID,
     topicId,
@@ -156,6 +157,15 @@ describe('TopicService.getTopic', () => {
 describe('TopicService.deleteTopic', () => {
   it('deletes the topic with everything that belongs to it, and nothing else', async () => {
     const { topicService, ...repositories } = await setUpSavedTopics();
+    const attempt = {
+      userId: LEARNER_ID,
+      questionId: 'question-1',
+      grade: GRADE.CORRECT,
+      matchPercent: 100,
+      nextReviewDate: '2026-12-30',
+    };
+    await repositories.attemptRepository.create({ ...attempt, topicId: 'topic-1' });
+    await repositories.attemptRepository.create({ ...attempt, topicId: 'topic-2' });
 
     await topicService.deleteTopic(LEARNER_ID, 'topic-1');
 
@@ -166,6 +176,7 @@ describe('TopicService.deleteTopic', () => {
     expect(repositories.lessonRepository.lessons).toMatchObject([{ topicId: 'topic-2' }]);
     expect(repositories.brainDumpRepository.brainDumps).toMatchObject([{ topicId: 'topic-2' }]);
     expect(repositories.questionRepository.questions).toMatchObject([{ topicId: 'topic-2' }]);
+    expect(repositories.attemptRepository.attempts).toMatchObject([{ topicId: 'topic-2' }]);
   });
 
   it('does not delete the topic of another learner', async () => {

@@ -1,5 +1,6 @@
 import { PlanSizer } from '../core/planning/plan-sizer';
 import { TopicService } from '../modules/topics/topic.service';
+import { FakeAttemptRepository } from './fake-attempt-repository';
 import { FakeBrainDumpRepository } from './fake-brain-dump-repository';
 import { FakeLessonRepository } from './fake-lesson-repository';
 import { FakePlanDayRepository } from './fake-plan-day-repository';
@@ -18,6 +19,7 @@ interface TopicServiceWithFakes {
   readonly lessonRepository: FakeLessonRepository;
   readonly brainDumpRepository: FakeBrainDumpRepository;
   readonly questionRepository: FakeQuestionRepository;
+  readonly attemptRepository: FakeAttemptRepository;
 }
 
 export function createTopicServiceWithFakes(): TopicServiceWithFakes {
@@ -29,6 +31,7 @@ export function createTopicServiceWithFakes(): TopicServiceWithFakes {
     lessonRepository: new FakeLessonRepository(),
     brainDumpRepository: new FakeBrainDumpRepository(),
     questionRepository: new FakeQuestionRepository(),
+    attemptRepository: new FakeAttemptRepository(),
   };
   const topicService = new TopicService({
     ...fakes,

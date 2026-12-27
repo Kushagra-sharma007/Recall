@@ -5,6 +5,7 @@ import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { IBrainDumpRepository } from '../brain-dumps/brain-dump.repository';
 import type { ILessonRepository } from '../lessons/lesson.repository';
 import type { IQuestionRepository } from '../questions/question.repository';
+import type { IAttemptRepository } from '../reviews/attempt.repository';
 import type { IUserRepository } from '../users/user.repository';
 import type { PlanDayRecord } from './plan-day.model';
 import type { IPlanDayRepository, PlanDay } from './plan-day.repository';
@@ -30,6 +31,7 @@ export interface TopicServiceDependencies {
   readonly lessonRepository: ILessonRepository;
   readonly brainDumpRepository: IBrainDumpRepository;
   readonly questionRepository: IQuestionRepository;
+  readonly attemptRepository: IAttemptRepository;
   readonly planSizer: PlanSizer;
   readonly transactionRunner: ITransactionRunner;
 }
@@ -85,6 +87,7 @@ export class TopicService implements ITopicService {
       await dependencies.lessonRepository.deleteForTopic(topicId);
       await dependencies.brainDumpRepository.deleteForTopic(topicId);
       await dependencies.questionRepository.deleteForTopic(topicId);
+      await dependencies.attemptRepository.deleteForTopic(topicId);
     });
   }
 
