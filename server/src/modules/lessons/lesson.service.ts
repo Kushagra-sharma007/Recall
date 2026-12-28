@@ -6,7 +6,6 @@ import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-
 import { withTimeLimit } from '../../common/utils/with-time-limit';
 import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
-import type { ISearchProvider } from '../../infrastructure/search/search-provider';
 import { toBrainDumpResult } from '../brain-dumps/brain-dump-result';
 import type { IBrainDumpRepository } from '../brain-dumps/brain-dump.repository';
 import type { IQuestionRepository } from '../questions/question.repository';
@@ -14,7 +13,11 @@ import { getPlanDayStatus } from '../topics/plan-day-status';
 import type { IPlanDayRepository, PlanDay } from '../topics/plan-day.repository';
 import type { ITopicRepository, Topic } from '../topics/topic.repository';
 import type { IUserRepository } from '../users/user.repository';
-import { findSources } from './find-sources';
+import {
+  findLessonSources,
+  type FindLessonSourcesDependencies,
+  listSourceLinks,
+} from './find-lesson-sources';
 import { generateLesson } from './generate-lesson';
 import { getLessonContent, type LessonContent } from './lesson-content';
 import type { LessonRecord } from './lesson.model';
@@ -26,14 +29,13 @@ export interface ILessonService {
   openLesson(userId: string, request: OpenLessonRequest): Promise<LessonDetail>;
 }
 
-export interface LessonServiceDependencies {
+export interface LessonServiceDependencies extends FindLessonSourcesDependencies {
   readonly userRepository: IUserRepository;
   readonly topicRepository: ITopicRepository;
   readonly planDayRepository: IPlanDayRepository;
   readonly lessonRepository: ILessonRepository;
   readonly brainDumpRepository: IBrainDumpRepository;
   readonly questionRepository: IQuestionRepository;
-  readonly searchProvider: ISearchProvider;
   readonly llmProvider: ILLMProvider;
   readonly transactionRunner: ITransactionRunner;
 }
@@ -55,7 +57,7 @@ export class LessonService implements ILessonService {
     }
     const { settings } = await userRepository.getById(userId);
     ensureDayIsUnlocked(day, getCalendarDate(new Date(), settings.timeZone));
-    const writtenLesson = await this.writeLesson(getLessonContent(topic, day));
+    const writtenLesson = await this.writeLesson(topic, getLessonContent(topic, day));
     return toLessonDetail(await this.saveLesson(topic, day, writtenLesson));
   }
 
@@ -70,22 +72,24 @@ export class LessonService implements ILessonService {
     return { ...toLessonDetail(lesson), brainDump: toBrainDumpResult(brainDump, questions) };
   }
 
-  private writeLesson(content: LessonContent): Promise<WrittenLesson> {
+  private writeLesson(topic: Topic, content: LessonContent): Promise<WrittenLesson> {
     return withTimeLimit(
-      this.writeLessonFromSources(content),
+      this.writeLessonFromSources(topic, content),
       LESSON_TIME_LIMIT_MS,
       new ExternalServiceError('Lesson', 'this is taking too long, please try again'),
     );
   }
 
-  private async writeLessonFromSources(content: LessonContent): Promise<WrittenLesson> {
-    const { searchProvider, llmProvider } = this.dependencies;
-    const sources = await findSources(searchProvider, content.searchQuery);
-    const lesson = await generateLesson(llmProvider, content, sources);
+  private async writeLessonFromSources(
+    topic: Topic,
+    content: LessonContent,
+  ): Promise<WrittenLesson> {
+    const sources = await findLessonSources(this.dependencies, topic, content);
+    const lesson = await generateLesson(this.dependencies.llmProvider, content, sources);
     return {
       title: content.title,
       ...lesson,
-      sources: sources.map(({ title, url }) => ({ title, url })),
+      sources: listSourceLinks(sources),
     };
   }
 

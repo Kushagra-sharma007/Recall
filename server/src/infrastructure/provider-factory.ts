@@ -1,4 +1,8 @@
 import type { Env } from '../config/env';
+import type { LinkInputType } from '../common/constants/topics';
+import { ArticleExtractor } from './extractors/article-extractor';
+import type { IContentExtractor } from './extractors/content-extractor';
+import { YouTubeTranscriptExtractor } from './extractors/youtube-transcript-extractor';
 import { FallbackLLMProvider } from './llm/fallback-llm-provider';
 import { GeminiProvider } from './llm/gemini-provider';
 import { GroqProvider } from './llm/groq-provider';
@@ -38,6 +42,13 @@ export class ProviderFactory {
     return new FallbackSearchProvider(
       providers.map((provider) => new CachedSearchProvider(provider, this.sourceCache)),
     );
+  }
+
+  createContentExtractors(): Record<LinkInputType, IContentExtractor> {
+    return {
+      ARTICLE_LINK: new ArticleExtractor(),
+      YOUTUBE_LINK: new YouTubeTranscriptExtractor(),
+    };
   }
 
   createLLMProvider(): ILLMProvider {

@@ -16,7 +16,8 @@ const OTHER_LEARNER_ID = '2';
 /** Two topics of one learner: a plan with its first day completed, then a single lesson. */
 async function setUpSavedTopics() {
   const { topicService, topicRepository, ...repositories } = createTopicServiceWithFakes();
-  const { userRepository, planDayRepository, lessonRepository, ...others } = repositories;
+  const { userRepository, planDayRepository, lessonRepository, linkContentRepository, ...others } =
+    repositories;
   const { brainDumpRepository, questionRepository, attemptRepository } = others;
   await userRepository.create({});
   await userRepository.create({});
@@ -36,6 +37,8 @@ async function setUpSavedTopics() {
     buildDay({ topicId: 'topic-1', dayNumber: 2, status: AVAILABLE }),
     buildDay({ topicId: 'topic-2', dayNumber: 1, status: AVAILABLE }),
   ]);
+  await linkContentRepository.create({ topicId: 'topic-1', sections: [] });
+  await linkContentRepository.create({ topicId: 'topic-2', sections: [] });
   await lessonRepository.create(buildLesson('topic-1'));
   await lessonRepository.create(buildLesson('topic-2'));
   await brainDumpRepository.create(buildBrainDump('topic-1'));
@@ -44,6 +47,7 @@ async function setUpSavedTopics() {
   return {
     topicService,
     planDayRepository,
+    linkContentRepository,
     lessonRepository,
     brainDumpRepository,
     questionRepository,
@@ -174,6 +178,7 @@ describe('TopicService.deleteTopic', () => {
       { topicId: 'topic-2' },
     ]);
     expect(repositories.planDayRepository.days).toMatchObject([{ topicId: 'topic-2' }]);
+    expect(repositories.linkContentRepository.contents).toMatchObject([{ topicId: 'topic-2' }]);
     expect(repositories.lessonRepository.lessons).toMatchObject([{ topicId: 'topic-2' }]);
     expect(repositories.brainDumpRepository.brainDumps).toMatchObject([{ topicId: 'topic-2' }]);
     expect(repositories.questionRepository.questions).toMatchObject([{ topicId: 'topic-2' }]);

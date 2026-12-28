@@ -5,6 +5,7 @@ import { createReviewScheduler } from './create-review-scheduler';
 import { FakeAttemptRepository } from './fake-attempt-repository';
 import { FakeBrainDumpRepository } from './fake-brain-dump-repository';
 import { FakeLessonRepository } from './fake-lesson-repository';
+import { FakeLinkContentRepository } from './fake-link-content-repository';
 import { FakePlanDayRepository } from './fake-plan-day-repository';
 import { FakeQuestionRepository } from './fake-question-repository';
 import { FakeTopicAnalysisRepository } from './fake-topic-analysis-repository';
@@ -19,6 +20,7 @@ interface TopicServiceWithFakes {
   readonly analysisRepository: FakeTopicAnalysisRepository;
   readonly topicRepository: FakeTopicRepository;
   readonly planDayRepository: FakePlanDayRepository;
+  readonly linkContentRepository: FakeLinkContentRepository;
   readonly lessonRepository: FakeLessonRepository;
   readonly brainDumpRepository: FakeBrainDumpRepository;
   readonly questionRepository: FakeQuestionRepository;
@@ -31,6 +33,7 @@ export function createTopicServiceWithFakes(): TopicServiceWithFakes {
     analysisRepository: new FakeTopicAnalysisRepository(),
     topicRepository: new FakeTopicRepository(),
     planDayRepository: new FakePlanDayRepository(),
+    linkContentRepository: new FakeLinkContentRepository(),
     lessonRepository: new FakeLessonRepository(),
     brainDumpRepository: new FakeBrainDumpRepository(),
     questionRepository: new FakeQuestionRepository(),

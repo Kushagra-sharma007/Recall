@@ -25,6 +25,7 @@ const TOPICS_PATH = '/api/topics';
 const SUBTOPIC = { title: 'What is Generative AI', minutes: 15 };
 const ANALYSIS: TopicAnalysis = {
   analysisId: 'analysis-1',
+  title: 'Generative AI',
   inputType: INPUT_TYPE.TOPIC,
   suggestedMode: TOPIC_MODE.SINGLE_LESSON,
   totalMinutes: 15,
@@ -83,10 +84,14 @@ describe('POST /api/topics/analyze', () => {
     expect(topicAnalysisService.analyzeTopic).toHaveBeenCalledWith(TEST_USER_ID, 'Generative AI');
   });
 
-  it('returns 400 when the topic is empty', async () => {
+  it.each([
+    ['an empty topic', '   '],
+    ['a topic that is too long', 'a'.repeat(201)],
+    ['a link that is not valid', 'https://example.com/a and more'],
+  ])('returns 400 for %s', async (_description, input) => {
     const app = createTestApp({ topicAnalysisService: new FakeTopicAnalysisService() });
 
-    const response = await request(app).post(ANALYZE_PATH).send({ input: '   ' });
+    const response = await request(app).post(ANALYZE_PATH).send({ input });
 
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ error: { code: ERROR_CODE.VALIDATION_FAILED } });

@@ -1,13 +1,10 @@
-import { ANALYSIS_TIME_LIMIT_MS, INPUT_TYPE } from '../../common/constants/topics';
+import { ANALYSIS_TIME_LIMIT_MS } from '../../common/constants/topics';
 import { ExternalServiceError } from '../../common/errors/http-errors';
 import { getCalendarDate } from '../../common/utils/calendar-date';
 import { withTimeLimit } from '../../common/utils/with-time-limit';
 import type { PlanSizer, SizedPlan } from '../../core/planning/plan-sizer';
-import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
-import type { ISearchProvider } from '../../infrastructure/search/search-provider';
-import { findSources } from '../lessons/find-sources';
 import type { IUserRepository } from '../users/user.repository';
-import { generateSubtopics } from './generate-subtopics';
+import { analyzeInput, type AnalyzeInputDependencies } from './analyze-input';
 import { ensureTargetDateIsAfter } from './target-date';
 import type { ITopicAnalysisRepository } from './topic-analysis.repository';
 import type {
@@ -18,25 +15,24 @@ import type {
 } from './topic.types';
 
 export interface ITopicAnalysisService {
-  analyzeTopic(userId: string, topic: string): Promise<TopicAnalysis>;
+  /** The input is a topic, or a link to an article or a YouTube video. */
+  analyzeTopic(userId: string, input: string): Promise<TopicAnalysis>;
   /** Suggests a faster plan when the one for the daily study time ends after the target date. */
   checkTargetDate(userId: string, request: CheckTargetDateRequest): Promise<TargetDateCheck>;
 }
 
-export interface TopicAnalysisServiceDependencies {
+export interface TopicAnalysisServiceDependencies extends AnalyzeInputDependencies {
   readonly userRepository: IUserRepository;
   readonly analysisRepository: ITopicAnalysisRepository;
-  readonly searchProvider: ISearchProvider;
-  readonly llmProvider: ILLMProvider;
   readonly planSizer: PlanSizer;
 }
 
 export class TopicAnalysisService implements ITopicAnalysisService {
   constructor(private readonly dependencies: TopicAnalysisServiceDependencies) {}
 
-  analyzeTopic(userId: string, topic: string): Promise<TopicAnalysis> {
+  analyzeTopic(userId: string, input: string): Promise<TopicAnalysis> {
     return withTimeLimit(
-      this.createAnalysis(userId, topic),
+      this.createAnalysis(userId, input),
       ANALYSIS_TIME_LIMIT_MS,
       new ExternalServiceError('Topic', 'this is taking too long, please try again'),
     );
@@ -62,21 +58,20 @@ export class TopicAnalysisService implements ITopicAnalysisService {
     return { fasterPlan: toPlanPreview(fasterPlan, fasterMinutes) };
   }
 
-  private async createAnalysis(userId: string, topic: string): Promise<TopicAnalysis> {
-    const { userRepository, analysisRepository, searchProvider, llmProvider, planSizer } =
-      this.dependencies;
+  private async createAnalysis(userId: string, input: string): Promise<TopicAnalysis> {
+    const { userRepository, analysisRepository, planSizer } = this.dependencies;
     const { settings } = await userRepository.getById(userId);
-    const sources = await findSources(searchProvider, topic);
-    const subtopics = await generateSubtopics(llmProvider, topic, sources);
+    const analyzedInput = await analyzeInput(this.dependencies, input);
+    const { title, inputType, subtopics } = analyzedInput;
     const plan = planSizer.size({
       subtopics,
       minutesPerDay: settings.dailyMinutes,
       startDate: getCalendarDate(new Date(), settings.timeZone),
     });
-    const inputType = INPUT_TYPE.TOPIC;
-    const { id } = await analysisRepository.create({ userId, title: topic, inputType, subtopics });
+    const { id } = await analysisRepository.create({ userId, ...analyzedInput });
     return {
       analysisId: id,
+      title,
       inputType,
       suggestedMode: plan.mode,
       totalMinutes: plan.totalMinutes,

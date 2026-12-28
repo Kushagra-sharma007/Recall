@@ -1,4 +1,5 @@
-export const TOPIC_MAX_LENGTH = 200;
+/** Long enough for a link. The server allows at most 200 characters for a topic. */
+export const TOPIC_INPUT_MAX_LENGTH = 2000;
 
 export const BRAIN_DUMP_MAX_LENGTH = 5000;
 
@@ -21,5 +22,8 @@ export const LESSON_STEP = {
 /** The steps of a lesson in their order. */
 export const LESSON_STEPS = [LESSON_STEP.READ, LESSON_STEP.WRITE, LESSON_STEP.CHECK] as const;
 
-/** The server's error code for a topic that is not for learning. */
-export const NOT_LEARNING_TOPIC_CODE = 'NOT_LEARNING_TOPIC';
+/** Server errors that only ask for another topic, so they are not shown as a failure. */
+export const TRY_ANOTHER_TOPIC_CODES: readonly string[] = [
+  'NOT_LEARNING_TOPIC',
+  'LINK_NOT_READABLE',
+];

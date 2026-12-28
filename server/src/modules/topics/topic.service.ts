@@ -10,6 +10,7 @@ import type { IUserRepository } from '../users/user.repository';
 import { canBecomePlan } from './can-become-plan';
 import type { IPlanDayRepository } from './plan-day.repository';
 import { getMinutesPerDayNeeded } from './minutes-per-day-needed';
+import type { ILinkContentRepository } from './link-content.repository';
 import { ensureTargetDateIsAfter } from './target-date';
 import { toPlanDays } from './to-plan-days';
 import { toTopicDay } from './topic-day';
@@ -31,6 +32,7 @@ export interface TopicServiceDependencies {
   readonly analysisRepository: ITopicAnalysisRepository;
   readonly topicRepository: ITopicRepository;
   readonly planDayRepository: IPlanDayRepository;
+  readonly linkContentRepository: ILinkContentRepository;
   readonly lessonRepository: ILessonRepository;
   readonly brainDumpRepository: IBrainDumpRepository;
   readonly questionRepository: IQuestionRepository;
@@ -81,6 +83,7 @@ export class TopicService implements ITopicService {
       ...toTopicSummary(topic, days),
       minutesPerDayNeeded: getMinutesPerDayNeeded(planSizer, { topic, days, today }),
       canBecomePlan: canBecomePlan(topic, days),
+      sourceUrl: topic.sourceUrl ?? undefined,
       days: days.map((day) => toTopicDay(day, { brainDumps, today })),
     };
   }
@@ -90,6 +93,7 @@ export class TopicService implements ITopicService {
     await dependencies.transactionRunner.run(async () => {
       await dependencies.topicRepository.deleteForUser(topicId, userId);
       await dependencies.planDayRepository.deleteForTopic(topicId);
+      await dependencies.linkContentRepository.deleteForTopic(topicId);
       await dependencies.lessonRepository.deleteForTopic(topicId);
       await dependencies.brainDumpRepository.deleteForTopic(topicId);
       await dependencies.questionRepository.deleteForTopic(topicId);
@@ -98,20 +102,23 @@ export class TopicService implements ITopicService {
   }
 
   private async saveTopicWithDays(newTopic: NewTopic): Promise<CreatedTopic> {
-    const { analysisRepository, topicRepository, planDayRepository } = this.dependencies;
+    const { analysisRepository, topicRepository, planDayRepository, linkContentRepository } =
+      this.dependencies;
     const { analysisId, userId, mode, minutesPerDay, targetDate } = newTopic;
-    const { title, inputType, subtopics } = await analysisRepository.takeForUser(
-      analysisId,
-      userId,
-    );
+    const analysis = await analysisRepository.takeForUser(analysisId, userId);
+    const { title, inputType, sourceUrl, subtopics, sections } = analysis;
     const topic = await topicRepository.create({
       userId,
       title,
       inputType,
+      sourceUrl,
       mode,
       minutesPerDay,
       targetDate,
     });
+    if (sections) {
+      await linkContentRepository.create({ topicId: topic.id, sections });
+    }
     const days = this.splitIntoDays(subtopics, newTopic);
     await planDayRepository.createMany(toPlanDays(topic.id, days));
     return { topicId: topic.id };

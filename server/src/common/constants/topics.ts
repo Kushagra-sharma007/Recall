@@ -5,10 +5,14 @@ export const TOPIC_MODE = {
 
 export type TopicMode = (typeof TOPIC_MODE)[keyof typeof TOPIC_MODE];
 
-/** Article and YouTube links get their own input types when they are supported. */
-export const INPUT_TYPE = { TOPIC: 'TOPIC' } as const;
+export const INPUT_TYPE = {
+  TOPIC: 'TOPIC',
+  ARTICLE_LINK: 'ARTICLE_LINK',
+  YOUTUBE_LINK: 'YOUTUBE_LINK',
+} as const;
 
 export type InputType = (typeof INPUT_TYPE)[keyof typeof INPUT_TYPE];
+export type LinkInputType = Exclude<InputType, typeof INPUT_TYPE.TOPIC>;
 
 /** A locked day opens on the day after the previous one is completed. */
 export const PLAN_DAY_STATUS = {
@@ -29,5 +33,5 @@ export const ANALYSIS_RATE_LIMIT = { MAX_REQUESTS: 5, WINDOW_MS: 60_000 } as con
 export const SUBTOPIC_COUNT = { MIN: 1, MAX: 15 } as const;
 export const SUBTOPIC_MINUTES = { MIN: 5, MAX: 20 } as const;
 export const SUBTOPIC_TITLE_MAX_WORDS = 8;
-/** From the shortest subtopic up to the longest topic in one day (15 subtopics of 20). */
-export const PLAN_MINUTES_PER_DAY = { MIN: 5, MAX: 300 } as const;
+/** From the shortest subtopic up to the longest link in one day (30 sections of 20). */
+export const PLAN_MINUTES_PER_DAY = { MIN: 5, MAX: 600 } as const;

@@ -5,6 +5,7 @@ import { ExternalServiceError, NotFoundError } from '../../common/errors/http-er
 import type { SearchResult } from '../../infrastructure/search/search-provider';
 import { FakeBrainDumpRepository } from '../../testing/fake-brain-dump-repository';
 import { FakeLessonRepository } from '../../testing/fake-lesson-repository';
+import { FakeLinkContentRepository } from '../../testing/fake-link-content-repository';
 import { FakePlanDayRepository } from '../../testing/fake-plan-day-repository';
 import { FakeQuestionRepository } from '../../testing/fake-question-repository';
 import { FakeTopicRepository } from '../../testing/fake-topic-repository';
@@ -48,6 +49,7 @@ async function setUpPlan() {
     userRepository: new FakeUserRepository(),
     topicRepository: new FakeTopicRepository(),
     planDayRepository: new FakePlanDayRepository(),
+    linkContentRepository: new FakeLinkContentRepository(),
     lessonRepository: new FakeLessonRepository(),
     brainDumpRepository: new FakeBrainDumpRepository(),
     questionRepository: new FakeQuestionRepository(),

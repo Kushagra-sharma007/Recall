@@ -15,6 +15,7 @@ import { TopicBadges } from '../components/topic-badges';
 import { TopicDaysCard } from '../components/topic-days-card';
 import { TopicFacts } from '../components/topic-facts';
 import { TopicQuestions } from '../components/topic-questions';
+import { TopicSourceLink } from '../components/topic-source-link';
 import { useTopic } from '../hooks/use-topics';
 import type { TopicDetail } from '../types';
 
@@ -60,6 +61,7 @@ function LoadedTopic({ topic }: { topic: TopicDetail }): ReactElement {
           <h1 className="text-4xl font-semibold wrap-anywhere md:text-5xl">{topic.title}</h1>
           <ChangeTargetDateButton topicId={topic.topicId} targetDate={topic.targetDate} />
         </div>
+        {topic.sourceUrl && <TopicSourceLink url={topic.sourceUrl} />}
       </header>
       <TopicFacts topic={topic} questions={questionsQuery.data ?? []} />
       <BehindScheduleNote topic={topic} />

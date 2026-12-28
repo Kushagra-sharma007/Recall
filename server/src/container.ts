@@ -1,4 +1,5 @@
 import type { AppDependencies } from './app';
+import type { LinkInputType } from './common/constants/topics';
 import { requireAuth } from './common/middleware/require-auth';
 import { env } from './config/env';
 import { MemoryCalculator } from './core/memory/memory-calculator';
@@ -9,6 +10,7 @@ import { ReviewScheduler } from './core/scheduling/review-scheduler';
 import { TargetDateLimiter } from './core/scheduling/target-date-limiter';
 import { SessionPlanner } from './core/session/session-planner';
 import { type ITransactionRunner, MongooseTransactionRunner } from './database/transaction-runner';
+import type { IContentExtractor } from './infrastructure/extractors/content-extractor';
 import type { ILLMProvider } from './infrastructure/llm/llm-provider';
 import { ProviderFactory } from './infrastructure/provider-factory';
 import type { ISearchProvider } from './infrastructure/search/search-provider';
@@ -48,6 +50,10 @@ import { SessionService } from './modules/sessions/session.service';
 import { SettingsController } from './modules/settings/settings.controller';
 import { SettingsService } from './modules/settings/settings.service';
 import { type IPlanDayRepository, PlanDayRepository } from './modules/topics/plan-day.repository';
+import {
+  type ILinkContentRepository,
+  LinkContentRepository,
+} from './modules/topics/link-content.repository';
 import { TopicAnalysisRepository } from './modules/topics/topic-analysis.repository';
 import { TopicAnalysisService } from './modules/topics/topic-analysis.service';
 import { TopicPlanService } from './modules/topics/topic-plan.service';
@@ -88,9 +94,11 @@ export function createDependencies(): AppDependencies {
 interface SharedDependencies {
   readonly userRepository: IUserRepository;
   readonly searchProvider: ISearchProvider;
+  readonly contentExtractors: Record<LinkInputType, IContentExtractor>;
   readonly llmProvider: ILLMProvider;
   readonly topicRepository: ITopicRepository;
   readonly planDayRepository: IPlanDayRepository;
+  readonly linkContentRepository: ILinkContentRepository;
   readonly lessonRepository: ILessonRepository;
   readonly brainDumpRepository: IBrainDumpRepository;
   readonly questionRepository: IQuestionRepository;
@@ -109,9 +117,11 @@ function createSharedDependencies(userRepository: IUserRepository): SharedDepend
   return {
     userRepository,
     searchProvider: providerFactory.createSearchProvider(),
+    contentExtractors: providerFactory.createContentExtractors(),
     llmProvider: providerFactory.createLLMProvider(),
     topicRepository: new TopicRepository(),
     planDayRepository: new PlanDayRepository(),
+    linkContentRepository: new LinkContentRepository(),
     lessonRepository: new LessonRepository(),
     brainDumpRepository: new BrainDumpRepository(),
     questionRepository: new QuestionRepository(),

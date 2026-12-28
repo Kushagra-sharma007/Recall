@@ -2,7 +2,7 @@ import { ArrowRight, Search } from 'lucide-react';
 import { type ReactElement, type SubmitEvent, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { SUGGESTED_TOPICS, TOPIC_MAX_LENGTH } from '@/constants/lessons';
+import { SUGGESTED_TOPICS, TOPIC_INPUT_MAX_LENGTH } from '@/constants/lessons';
 
 interface TopicSearchBoxProps {
   isLoading: boolean;
@@ -81,9 +81,9 @@ interface TopicInputProps {
 function TopicInput({ value, onChange }: TopicInputProps): ReactElement {
   return (
     <input
-      aria-label="Topic"
+      aria-label="Topic or link"
       value={value}
-      maxLength={TOPIC_MAX_LENGTH}
+      maxLength={TOPIC_INPUT_MAX_LENGTH}
       onChange={(event) => {
         onChange(event.target.value);
       }}

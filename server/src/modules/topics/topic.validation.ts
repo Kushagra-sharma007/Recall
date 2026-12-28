@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { TOPIC_MAX_LENGTH } from '../../common/constants/ai';
+import { LINK_MAX_LENGTH } from '../../common/constants/links';
 import {
   PLAN_MINUTES_PER_DAY,
   SUBTOPIC_COUNT,
@@ -10,6 +11,7 @@ import {
 import { calendarDateSchema } from '../../common/utils/calendar-date-schema';
 import type { Subtopic } from '../../core/planning/plan-sizer';
 import { refusedTopicSchema } from '../lessons/lesson.validation';
+import { looksLikeLink, parseLink } from './link';
 import type {
   AnalyzeTopicRequest,
   CheckTargetDateRequest,
@@ -18,8 +20,21 @@ import type {
 } from './topic.types';
 
 export const analyzeTopicRequestSchema = z.object({
-  input: z.string().trim().min(1, 'Enter a topic').max(TOPIC_MAX_LENGTH),
+  input: z
+    .string()
+    .trim()
+    .min(1, 'Enter a topic or a link')
+    .refine((input) => looksLikeLink(input) || input.length <= TOPIC_MAX_LENGTH, {
+      error: `A topic can have at most ${String(TOPIC_MAX_LENGTH)} characters`,
+    })
+    .refine((input) => !looksLikeLink(input) || isValidLink(input), {
+      error: 'This link is not valid. Copy the full address of the page',
+    }),
 }) satisfies z.ZodType<AnalyzeTopicRequest>;
+
+function isValidLink(input: string): boolean {
+  return input.length <= LINK_MAX_LENGTH && parseLink(input) !== undefined;
+}
 
 const analysisIdSchema = z.string().min(1);
 
@@ -57,3 +72,11 @@ const subtopicsSchema = z.object({
 
 /** The AI answers with a refusal or with the subtopics. */
 export const subtopicsAnswerSchema = z.union([refusedTopicSchema, subtopicsSchema]);
+
+const namedSectionSchema = subtopicSchema.extend({ number: z.int().min(1) });
+
+/** The AI answers with a refusal or with a name for the sections of a link. */
+export const sectionsAnswerSchema = z.union([
+  refusedTopicSchema,
+  z.object({ sections: z.array(namedSectionSchema).min(1) }),
+]);

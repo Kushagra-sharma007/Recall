@@ -17,6 +17,8 @@ export interface PlanPreview {
 export interface TopicAnalysis extends PlanPreview {
   /** Sent back to create the topic, so the client never sends the plan itself. */
   analysisId: string;
+  /** The topic itself, or the title of the linked page or video. */
+  title: string;
   inputType: InputType;
   suggestedMode: TopicMode;
   totalMinutes: number;
@@ -80,5 +82,7 @@ export interface TopicDetail extends TopicSummary {
   /** Present only when the rest of the plan would end after the target date. */
   minutesPerDayNeeded?: number;
   canBecomePlan: boolean;
+  /** The page or video of a topic that started from a link. */
+  sourceUrl?: string;
   days: readonly TopicDay[];
 }

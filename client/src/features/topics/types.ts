@@ -1,6 +1,7 @@
 import type { PLAN_DAY_STATUS, TOPIC_MODE } from '@/constants/topics';
 
 export type TopicMode = (typeof TOPIC_MODE)[keyof typeof TOPIC_MODE];
+export type InputType = 'TOPIC' | 'ARTICLE_LINK' | 'YOUTUBE_LINK';
 export type PlanDayStatus = (typeof PLAN_DAY_STATUS)[keyof typeof PLAN_DAY_STATUS];
 
 export interface Subtopic {
@@ -28,7 +29,9 @@ export interface PlanPreview {
 
 export interface TopicAnalysis extends PlanPreview {
   analysisId: string;
-  inputType: 'TOPIC';
+  /** The topic itself, or the title of the linked page or video. */
+  title: string;
+  inputType: InputType;
   suggestedMode: TopicMode;
   totalMinutes: number;
   subtopics: Subtopic[];
@@ -93,5 +96,7 @@ export interface TopicDetail extends TopicSummary {
   minutesPerDayNeeded?: number;
   /** True for a single lesson with more than one part. */
   canBecomePlan: boolean;
+  /** The page or video of a topic that started from a link. */
+  sourceUrl?: string;
   days: TopicDay[];
 }
