@@ -10,7 +10,7 @@ import type { SearchResult } from '../../infrastructure/search/search-provider';
 import { createFakeExtractors } from '../../testing/fake-content-extractor';
 import { FakeTopicAnalysisRepository } from '../../testing/fake-topic-analysis-repository';
 import { FakeUserRepository } from '../../testing/fake-user-repository';
-import { NoSourcesFoundError } from '../lessons/no-sources-found-error';
+import { NoSourcesFoundError } from '../topic-ai/no-sources-found-error';
 import type { UserSettings } from '../users/user.repository';
 import { TopicAnalysisService } from './topic-analysis.service';
 import type { TargetDateCheck, TopicAnalysis } from './topic.types';

@@ -5,8 +5,8 @@ import {
 } from '../../common/constants/ai';
 import { wrapAsData } from '../../infrastructure/llm/prompt-data';
 import type { SearchResult } from '../../infrastructure/search/search-provider';
+import { formatTopicAndSources, TOPIC_RULES } from '../topic-ai/topic-prompt-parts';
 import type { LessonContent } from './lesson-content';
-import { formatTopicAndSources, TOPIC_RULES } from './topic-prompt-parts';
 
 type PromptContent = Pick<LessonContent, 'topic' | 'subtopics'>;
 

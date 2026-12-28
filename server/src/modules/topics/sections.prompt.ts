@@ -3,7 +3,7 @@ import {
   formatTopicAndSources,
   type PromptSource,
   TOPIC_RULES,
-} from '../lessons/topic-prompt-parts';
+} from '../topic-ai/topic-prompt-parts';
 
 export function buildSectionsPrompt(
   contentTitle: string,

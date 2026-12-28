@@ -100,14 +100,9 @@ async function getOpenPlans(
   topics: readonly Topic[],
 ): Promise<TopicSummary[]> {
   const plans = topics.filter(({ mode }) => mode === TOPIC_MODE.PLAN);
-  const days = await planDayRepository.getForTopics(plans.map(({ id }) => id));
+  const dayCounts = await planDayRepository.countByTopic(plans.map(({ id }) => id));
   return plans
-    .map((plan) =>
-      toTopicSummary(
-        plan,
-        days.filter(({ topicId }) => topicId === plan.id),
-      ),
-    )
+    .map((plan) => toTopicSummary(plan, dayCounts.get(plan.id)))
     .filter(({ completedDays, totalDays }) => completedDays < totalDays)
     .slice(0, WEEKLY_REPORT_MAX_PLANS);
 }

@@ -10,6 +10,7 @@ import type { ActivityLog, IActivityLogRepository } from '../activity/activity-l
 import { getSavedStreak } from '../activity/user-streak';
 import type { IQuestionRepository, SavedQuestion } from '../questions/question.repository';
 import { getTopicMemoryPercent, type LearnerDay } from '../questions/topic-memory';
+import { countDays } from '../topics/count-days';
 import { getMinutesPerDayNeeded } from '../topics/minutes-per-day-needed';
 import type { IPlanDayRepository, PlanDay } from '../topics/plan-day.repository';
 import { toTopicSummary } from '../topics/topic-summary';
@@ -78,7 +79,7 @@ export class DashboardService implements IDashboardService {
     const days = studyData.days.filter((day) => day.topicId === topic.id);
     const questions = studyData.questions.filter((question) => question.topicId === topic.id);
     return {
-      ...toTopicSummary(topic, days),
+      ...toTopicSummary(topic, countDays(days)),
       memoryPercent:
         questions.length === 0
           ? undefined

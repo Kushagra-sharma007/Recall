@@ -4,10 +4,11 @@ import type { CalendarDate } from '../../common/utils/calendar-date';
 import { TopicModel, type TopicRecord } from './topic.model';
 
 export type Topic = Entity<TopicRecord>;
+export type NewTopic = Omit<TopicRecord, 'createdAt' | 'updatedAt'>;
 export type TopicPlan = Pick<TopicRecord, 'mode' | 'minutesPerDay'>;
 
 export interface ITopicRepository {
-  create(data: Partial<TopicRecord>): Promise<Topic>;
+  create(topic: NewTopic): Promise<Topic>;
   getForUser(id: string, userId: string): Promise<Topic>;
   /** The newest topic comes first. */
   getAllForUser(userId: string): Promise<Topic[]>;

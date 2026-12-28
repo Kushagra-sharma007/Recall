@@ -1,8 +1,8 @@
 import { LINK_LESSON_CHARACTERS } from '../../common/constants/links';
 import type { ISearchProvider, SearchResult } from '../../infrastructure/search/search-provider';
+import { findSources } from '../topic-ai/find-sources';
 import type { ILinkContentRepository } from '../topics/link-content.repository';
 import type { Topic } from '../topics/topic.repository';
-import { findSources } from './find-sources';
 import type { LessonContent } from './lesson-content';
 import type { LessonSource } from './lesson.types';
 

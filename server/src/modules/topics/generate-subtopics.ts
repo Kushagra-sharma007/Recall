@@ -2,7 +2,7 @@ import type { Subtopic } from '../../core/planning/plan-sizer';
 import { generateStructured } from '../../infrastructure/llm/generate-structured';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
 import type { SearchResult } from '../../infrastructure/search/search-provider';
-import { NotLearningTopicError } from '../lessons/not-learning-topic-error';
+import { NotLearningTopicError } from '../topic-ai/not-learning-topic-error';
 import { buildSubtopicsPrompt } from './topic.prompt';
 import { subtopicsAnswerSchema } from './topic.validation';
 

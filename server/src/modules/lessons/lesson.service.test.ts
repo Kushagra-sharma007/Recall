@@ -11,8 +11,8 @@ import { FakeQuestionRepository } from '../../testing/fake-question-repository';
 import { FakeTopicRepository } from '../../testing/fake-topic-repository';
 import { FakeTransactionRunner } from '../../testing/fake-transaction-runner';
 import { FakeUserRepository } from '../../testing/fake-user-repository';
+import { NoSourcesFoundError } from '../topic-ai/no-sources-found-error';
 import { LessonService } from './lesson.service';
-import { NoSourcesFoundError } from './no-sources-found-error';
 
 /** The first user FakeUserRepository creates. */
 const LEARNER_ID = '1';

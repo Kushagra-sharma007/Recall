@@ -4,7 +4,7 @@ import type { Subtopic } from '../../core/planning/plan-sizer';
 import type { ContentSection } from '../../core/planning/split-into-sections';
 import { generateStructured } from '../../infrastructure/llm/generate-structured';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
-import { NotLearningTopicError } from '../lessons/not-learning-topic-error';
+import { NotLearningTopicError } from '../topic-ai/not-learning-topic-error';
 import { buildSectionsPrompt } from './sections.prompt';
 import { sectionsAnswerSchema } from './topic.validation';
 

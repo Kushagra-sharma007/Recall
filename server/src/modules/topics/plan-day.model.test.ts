@@ -18,6 +18,13 @@ describe('PlanDayModel', () => {
     expect(new PlanDayModel(validDay).status).toBe(PLAN_DAY_STATUS.LOCKED);
   });
 
+  it('allows a day number only once in a topic', () => {
+    expect(PlanDayModel.schema.indexes()).toContainEqual([
+      { topicId: 1, dayNumber: 1 },
+      expect.objectContaining({ unique: true }),
+    ]);
+  });
+
   it('rejects a status that does not exist', async () => {
     const day = new PlanDayModel({ ...validDay, status: 'SKIPPED' });
 

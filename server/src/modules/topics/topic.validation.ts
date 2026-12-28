@@ -10,7 +10,7 @@ import {
 } from '../../common/constants/topics';
 import { calendarDateSchema } from '../../common/utils/calendar-date-schema';
 import type { Subtopic } from '../../core/planning/plan-sizer';
-import { refusedTopicSchema } from '../lessons/lesson.validation';
+import { refusedTopicSchema } from '../topic-ai/topic-ai.validation';
 import { looksLikeLink, parseLink } from './link';
 import type {
   AnalyzeTopicRequest,

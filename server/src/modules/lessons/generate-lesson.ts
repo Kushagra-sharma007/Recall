@@ -1,10 +1,10 @@
 import { generateStructured } from '../../infrastructure/llm/generate-structured';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
 import type { SearchResult } from '../../infrastructure/search/search-provider';
+import { NotLearningTopicError } from '../topic-ai/not-learning-topic-error';
 import type { LessonContent } from './lesson-content';
 import { buildLessonPrompt } from './lesson.prompt';
 import { type GeneratedLesson, lessonAnswerSchema } from './lesson.validation';
-import { NotLearningTopicError } from './not-learning-topic-error';
 
 /** Asks the AI to write a lesson from the sources only. */
 export async function generateLesson(

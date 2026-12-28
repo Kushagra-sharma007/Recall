@@ -8,6 +8,7 @@ import type { IQuestionRepository } from '../questions/question.repository';
 import type { IAttemptRepository } from '../reviews/attempt.repository';
 import type { IUserRepository } from '../users/user.repository';
 import { canBecomePlan } from './can-become-plan';
+import { countDays } from './count-days';
 import { isSameTopic } from './is-same-topic';
 import type { IPlanDayRepository } from './plan-day.repository';
 import { getMinutesPerDayNeeded } from './minutes-per-day-needed';
@@ -50,7 +51,7 @@ export interface TopicServiceDependencies {
   readonly transactionRunner: ITransactionRunner;
 }
 
-interface NewTopic extends CreateTopicRequest {
+interface TopicToSave extends CreateTopicRequest {
   userId: string;
   minutesPerDay: number;
   startDate: CalendarDate;
@@ -72,18 +73,15 @@ export class TopicService implements ITopicService {
     ensureTargetDateIsAfter(today, request.targetDate);
 
     const minutesPerDay = request.minutesPerDay ?? settings.dailyMinutes;
-    const newTopic = { ...request, userId, minutesPerDay, startDate: today };
-    return transactionRunner.run(() => this.saveTopicWithDays(newTopic));
+    const topicToSave = { ...request, userId, minutesPerDay, startDate: today };
+    return transactionRunner.run(() => this.saveTopicWithDays(topicToSave));
   }
 
   async getTopics(userId: string): Promise<TopicSummary[]> {
     const { topicRepository, planDayRepository } = this.dependencies;
     const topics = await topicRepository.getAllForUser(userId);
-    const days = await planDayRepository.getForTopics(topics.map((topic) => topic.id));
-    return topics.map((topic) => {
-      const daysOfTopic = days.filter((day) => day.topicId === topic.id);
-      return toTopicSummary(topic, daysOfTopic);
-    });
+    const dayCounts = await planDayRepository.countByTopic(topics.map((topic) => topic.id));
+    return topics.map((topic) => toTopicSummary(topic, dayCounts.get(topic.id)));
   }
 
   async getTopic(userId: string, topicId: string): Promise<TopicDetail> {
@@ -95,7 +93,7 @@ export class TopicService implements ITopicService {
     const today = getCalendarDate(new Date(), settings.timeZone);
     const brainDumps = await brainDumpRepository.getForTopic(topicId);
     return {
-      ...toTopicSummary(topic, days),
+      ...toTopicSummary(topic, countDays(days)),
       minutesPerDayNeeded: getMinutesPerDayNeeded(planSizer, { topic, days, today }),
       canBecomePlan: canBecomePlan(topic, days),
       sourceUrl: topic.sourceUrl ?? undefined,
@@ -118,10 +116,10 @@ export class TopicService implements ITopicService {
     });
   }
 
-  private async saveTopicWithDays(newTopic: NewTopic): Promise<CreatedTopic> {
+  private async saveTopicWithDays(topicToSave: TopicToSave): Promise<CreatedTopic> {
     const { analysisRepository, topicRepository, planDayRepository, linkContentRepository } =
       this.dependencies;
-    const { analysisId, userId, mode, minutesPerDay, targetDate } = newTopic;
+    const { analysisId, userId, mode, minutesPerDay, targetDate } = topicToSave;
     const analysis = await analysisRepository.takeForUser(analysisId, userId);
     const { title, inputType, sourceUrl, subtopics, sections } = analysis;
     const topic = await topicRepository.create({
@@ -136,13 +134,15 @@ export class TopicService implements ITopicService {
     if (sections) {
       await linkContentRepository.create({ topicId: topic.id, sections });
     }
-    const days = this.splitIntoDays(subtopics, newTopic);
+    const days = this.splitIntoDays(subtopics, topicToSave);
     await planDayRepository.createMany(toPlanDays(topic.id, days));
     return { topicId: topic.id };
   }
 
-  private splitIntoDays(subtopics: readonly Subtopic[], newTopic: NewTopic): readonly SizedDay[] {
-    const { mode, minutesPerDay, startDate } = newTopic;
+  private splitIntoDays(
+    subtopics: readonly Subtopic[],
+    { mode, minutesPerDay, startDate }: TopicToSave,
+  ): readonly SizedDay[] {
     // A single lesson covers the whole topic, so all of it goes into one day.
     const dailyLimit = mode === TOPIC_MODE.SINGLE_LESSON ? Infinity : minutesPerDay;
     return this.dependencies.planSizer.size({ subtopics, minutesPerDay: dailyLimit, startDate })

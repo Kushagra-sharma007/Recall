@@ -1,6 +1,7 @@
 import { PLAN_DAY_STATUS } from '../common/constants/topics';
 import { NotFoundError } from '../common/errors/http-errors';
 import type { CalendarDate } from '../common/utils/calendar-date';
+import { countDays, type DayCounts } from '../modules/topics/count-days';
 import type { PlanDayRecord } from '../modules/topics/plan-day.model';
 import type { IPlanDayRepository, PlanDay } from '../modules/topics/plan-day.repository';
 
@@ -18,6 +19,14 @@ export class FakePlanDayRepository implements IPlanDayRepository {
 
   getForTopics(topicIds: string[]): Promise<PlanDay[]> {
     return Promise.resolve(this.days.filter((day) => topicIds.includes(day.topicId)));
+  }
+
+  countByTopic(topicIds: string[]): Promise<Map<string, DayCounts>> {
+    const counts = topicIds.map((topicId): [string, DayCounts] => [
+      topicId,
+      countDays(this.days.filter((day) => day.topicId === topicId)),
+    ]);
+    return Promise.resolve(new Map(counts));
   }
 
   getDay(topicId: string, dayNumber: number): Promise<PlanDay> {

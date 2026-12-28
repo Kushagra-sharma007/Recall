@@ -9,7 +9,7 @@ import type {
 } from '../../infrastructure/extractors/content-extractor';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
 import type { ISearchProvider } from '../../infrastructure/search/search-provider';
-import { findSources } from '../lessons/find-sources';
+import { findSources } from '../topic-ai/find-sources';
 import { generateSubtopics } from './generate-subtopics';
 import { getLinkType, parseLink } from './link';
 import { LinkNotReadableError } from './link-not-readable-error';
