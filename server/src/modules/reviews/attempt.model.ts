@@ -17,6 +17,7 @@ export interface AttemptRecord {
   nextReviewDate: CalendarDate;
   /** Missing until the learner chooses a review date. */
   chosenOption?: RevisitOption;
+  createdAt: Date;
 }
 
 const attemptSchema = new Schema<AttemptRecord>(

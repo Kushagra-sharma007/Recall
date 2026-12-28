@@ -36,6 +36,9 @@ const userSchema = new Schema(
     // Both are missing until the learner studies for the first time.
     streak: { type: Number },
     lastActiveDate: { type: String, match: CALENDAR_DATE_PATTERN },
+    // Both are missing until the first email of their kind.
+    lastReminderSentAt: { type: Date },
+    lastWeeklyReportAt: { type: Date },
   },
   { timestamps: true },
 );

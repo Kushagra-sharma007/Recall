@@ -5,9 +5,12 @@ import { UserOwnedRepository } from '../../common/repositories/user-owned.reposi
 import { AttemptModel, type AttemptRecord } from './attempt.model';
 
 export type Attempt = Entity<AttemptRecord>;
+export type NewAttempt = Omit<AttemptRecord, 'createdAt'>;
 
 export interface IAttemptRepository {
-  create(attempt: AttemptRecord): Promise<Attempt>;
+  create(attempt: NewAttempt): Promise<Attempt>;
+  /** The answers a learner gave from this moment on. */
+  getSince(userId: string, moment: Date): Promise<Attempt[]>;
   getLast(questionId: string, userId: string): Promise<Attempt>;
   saveChosenOption(id: string, chosenOption: RevisitOption): Promise<void>;
   deleteForTopic(topicId: string): Promise<void>;
@@ -32,6 +35,13 @@ export class AttemptRepository
       throw new NotFoundError(this.entityName, questionId, 'questionId');
     }
     return this.toEntity(record);
+  }
+
+  async getSince(userId: string, moment: Date): Promise<Attempt[]> {
+    const records = await this.model
+      .find({ userId, createdAt: { $gte: moment } })
+      .lean<StoredRecord<AttemptRecord>[]>();
+    return records.map((record) => this.toEntity(record));
   }
 
   async saveChosenOption(id: string, chosenOption: RevisitOption): Promise<void> {

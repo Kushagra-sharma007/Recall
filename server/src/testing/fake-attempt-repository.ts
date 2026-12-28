@@ -1,13 +1,19 @@
+import { now } from 'mongoose';
+
 import type { RevisitOption } from '../common/constants/scheduling';
 import { NotFoundError } from '../common/errors/http-errors';
-import type { AttemptRecord } from '../modules/reviews/attempt.model';
-import type { Attempt, IAttemptRepository } from '../modules/reviews/attempt.repository';
+import type {
+  Attempt,
+  IAttemptRepository,
+  NewAttempt,
+} from '../modules/reviews/attempt.repository';
 
 export class FakeAttemptRepository implements IAttemptRepository {
   attempts: Attempt[] = [];
 
-  create(data: AttemptRecord): Promise<Attempt> {
-    const attempt = { ...data, id: `attempt-${String(this.attempts.length + 1)}` };
+  create(data: NewAttempt): Promise<Attempt> {
+    const id = `attempt-${String(this.attempts.length + 1)}`;
+    const attempt = { ...data, id, createdAt: now() };
     this.attempts.push(attempt);
     return Promise.resolve(attempt);
   }
@@ -19,6 +25,12 @@ export class FakeAttemptRepository implements IAttemptRepository {
     return attempt === undefined
       ? Promise.reject(new NotFoundError('Attempt', questionId, 'questionId'))
       : Promise.resolve(attempt);
+  }
+
+  getSince(userId: string, moment: Date): Promise<Attempt[]> {
+    return Promise.resolve(
+      this.attempts.filter((attempt) => attempt.userId === userId && attempt.createdAt >= moment),
+    );
   }
 
   saveChosenOption(id: string, chosenOption: RevisitOption): Promise<void> {

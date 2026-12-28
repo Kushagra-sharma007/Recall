@@ -10,6 +10,8 @@ import type { ILLMProvider } from './llm/llm-provider';
 import { CachedSearchProvider } from './search/cached-search-provider';
 import { ExaSearchProvider } from './search/exa-search-provider';
 import { FallbackSearchProvider } from './search/fallback-search-provider';
+import { EmailNotifier } from './notifier/email-notifier';
+import type { INotifier } from './notifier/notifier';
 import type { ISearchProvider } from './search/search-provider';
 import type { ISourceCacheRepository } from './search/source-cache.repository';
 import { TavilySearchProvider } from './search/tavily-search-provider';
@@ -23,6 +25,11 @@ export type ProviderSettings = Pick<
   | 'GROQ_MODEL'
   | 'TAVILY_API_KEY'
   | 'EXA_API_KEY'
+  | 'SMTP_HOST'
+  | 'SMTP_USER'
+  | 'SMTP_PASSWORD'
+  | 'SMTP_PORT'
+  | 'EMAIL_FROM'
 >;
 
 /** Decides which providers are used and in which order; a backup without a key is left out. */
@@ -42,6 +49,22 @@ export class ProviderFactory {
     return new FallbackSearchProvider(
       providers.map((provider) => new CachedSearchProvider(provider, this.sourceCache)),
     );
+  }
+
+  /** Gives nothing without an email account, and then the app sends no emails. */
+  createNotifier(): INotifier | undefined {
+    const { SMTP_HOST, SMTP_USER, SMTP_PASSWORD, SMTP_PORT, EMAIL_FROM } = this.settings;
+    if (!SMTP_HOST || !SMTP_USER || !SMTP_PASSWORD) {
+      return undefined;
+    }
+    const defaultSender = `Recall <${SMTP_USER}>`;
+    return new EmailNotifier({
+      host: SMTP_HOST,
+      port: SMTP_PORT,
+      user: SMTP_USER,
+      password: SMTP_PASSWORD,
+      from: EMAIL_FROM === '' ? defaultSender : (EMAIL_FROM ?? defaultSender),
+    });
   }
 
   createContentExtractors(): Record<LinkInputType, IContentExtractor> {

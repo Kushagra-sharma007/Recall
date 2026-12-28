@@ -28,6 +28,10 @@ export function getDaysBetween(from: CalendarDate, to: CalendarDate): number {
   return (toUtcDate(to).getTime() - toUtcDate(from).getTime()) / MILLISECONDS_PER_DAY;
 }
 
+export function isSunday(date: CalendarDate): boolean {
+  return toUtcDate(date).getUTCDay() === 0;
+}
+
 function toUtcDate(date: CalendarDate): Date {
   const utcDate = new Date(date);
   // JavaScript reads other forms such as "2026-1-5" in local time, which can move the date by a day.
