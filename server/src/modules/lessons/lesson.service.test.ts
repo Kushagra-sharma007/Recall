@@ -185,12 +185,12 @@ describe('LessonService.openLesson when the lesson cannot be written', () => {
     expect(lessonRepository.lessons).toEqual([]);
   });
 
-  it('passes on that the AI refused the topic', async () => {
+  it('asks the AI again when it refuses a topic that was accepted before', async () => {
     const { lessonService, generateJson } = await setUpPlan();
-    generateJson.mockResolvedValue({ isLearningTopic: false });
+    generateJson.mockResolvedValueOnce({ isLearningTopic: false });
 
-    await expect(lessonService.openLesson(LEARNER_ID, DAY_1)).rejects.toMatchObject({
-      code: ERROR_CODE.NOT_LEARNING_TOPIC,
+    await expect(lessonService.openLesson(LEARNER_ID, DAY_1)).resolves.toMatchObject({
+      lessonId: 'lesson-1',
     });
   });
 

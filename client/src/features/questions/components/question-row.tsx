@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { QUESTION_TYPE_TEXT } from '@/constants/questions';
 import { TopicDot } from '@/features/sessions/components/topic-dot';
 import { GRADE_LOOK } from '@/features/sessions/grade-look';
+import { useToday } from '@/features/settings/hooks/use-today';
 import { formatUpcomingDay } from '@/lib/calendar-date';
 import { cn } from '@/lib/utils';
 
@@ -57,6 +58,7 @@ function NextReview({
 }: {
   question: QuestionDetail;
 }): ReactElement {
+  const today = useToday();
   return (
     <p className="order-last col-span-2 col-start-2 text-sm md:order-none md:col-span-1 md:col-start-auto md:text-base">
       <span className="text-muted-foreground md:sr-only">Next review </span>
@@ -64,7 +66,7 @@ function NextReview({
         <span className="font-semibold text-primary">Due today</span>
       ) : (
         <span className="inline-block md:first-letter:uppercase">
-          {formatUpcomingDay(nextReviewDate)}
+          {formatUpcomingDay(nextReviewDate, today)}
         </span>
       )}
     </p>

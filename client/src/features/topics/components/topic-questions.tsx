@@ -8,6 +8,7 @@ import { QUESTION_TYPE_TEXT, TOPIC_QUESTIONS_SHOWN } from '@/constants/questions
 import { ROUTES } from '@/constants/routes';
 import { StarToggle } from '@/features/questions/components/star-toggle';
 import type { QuestionDetail } from '@/features/questions/types';
+import { useToday } from '@/features/settings/hooks/use-today';
 import type { ApiError } from '@/lib/api-error';
 import { formatUpcomingDay } from '@/lib/calendar-date';
 
@@ -50,6 +51,7 @@ export function TopicQuestions({ topicId, questionsQuery }: TopicQuestionsProps)
 }
 
 function QuestionPreview({ question }: { question: QuestionDetail }): ReactElement {
+  const today = useToday();
   return (
     <li className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
       <StarToggle question={question} />
@@ -57,7 +59,7 @@ function QuestionPreview({ question }: { question: QuestionDetail }): ReactEleme
         <span className="wrap-anywhere">{question.text}</span>
         <span className="text-sm text-muted-foreground">
           {QUESTION_TYPE_TEXT[question.type]} · next review{' '}
-          {formatUpcomingDay(question.nextReviewDate)}
+          {formatUpcomingDay(question.nextReviewDate, today)}
         </span>
       </div>
     </li>

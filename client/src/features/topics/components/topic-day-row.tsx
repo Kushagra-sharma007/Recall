@@ -5,7 +5,8 @@ import { generatePath, Link } from 'react-router';
 import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { PLAN_DAY_STATUS } from '@/constants/topics';
-import { formatUpcomingDay, toCalendarDate } from '@/lib/calendar-date';
+import { useToday } from '@/features/settings/hooks/use-today';
+import { formatUpcomingDay } from '@/lib/calendar-date';
 import { cn } from '@/lib/utils';
 
 import type { PlanDayStatus, TopicDay } from '../types';
@@ -68,18 +69,19 @@ export function TopicDayRow({ topicId, day, label }: TopicDayRowProps): ReactEle
 
 /** The day after a low score is free for the questions that were missed. */
 function RevisionNote({ revisionDate }: { revisionDate: string }): ReactElement {
-  const isPast = revisionDate < toCalendarDate(new Date());
+  const today = useToday();
   return (
     <span className="flex items-center gap-2 text-sm text-plan">
       <RotateCcw className="size-3.5 shrink-0" aria-hidden />
-      {isPast
+      {revisionDate < today
         ? 'Low recall, so a revision day was added'
-        : `Low recall, so ${formatUpcomingDay(revisionDate)} is for revision`}
+        : `Low recall, so ${formatUpcomingDay(revisionDate, today)} is for revision`}
     </span>
   );
 }
 
 function DayAction({ topicId, day }: Omit<TopicDayRowProps, 'label'>): ReactElement | null {
+  const today = useToday();
   const lessonPath = generatePath(ROUTES.LESSON, { topicId, dayNumber: String(day.dayNumber) });
 
   if (day.status === PLAN_DAY_STATUS.AVAILABLE) {
@@ -109,7 +111,7 @@ function DayAction({ topicId, day }: Omit<TopicDayRowProps, 'label'>): ReactElem
   }
   return (
     <>
-      <RowNote>Unlocks {formatUpcomingDay(day.unlockDate)}</RowNote>
+      <RowNote>Unlocks {formatUpcomingDay(day.unlockDate, today)}</RowNote>
       {day.canOpenEarly && <StartEarlyButton topicId={topicId} day={day} />}
     </>
   );

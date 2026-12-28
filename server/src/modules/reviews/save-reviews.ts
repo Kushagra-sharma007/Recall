@@ -1,11 +1,11 @@
-import { getCalendarDate } from '../../common/utils/calendar-date';
 import type { ReviewScheduler } from '../../core/scheduling/review-scheduler';
 import { recordActivity, type RecordActivityDependencies } from '../activity/record-activity';
-import { addUpPlannedMinutes, type ScheduledQuestion } from '../questions/planned-minutes';
+import { addUpPlannedMinutes, toPlannedQuestions } from '../questions/planned-minutes';
 import type { Question } from '../questions/question';
 import type { IQuestionRepository } from '../questions/question.repository';
 import { toQuestion } from '../questions/to-question';
 import type { ITopicRepository } from '../topics/topic.repository';
+import { getLearnerToday } from '../users/learner-today';
 import type { EvaluatedAnswer } from './answer-evaluator';
 import type { IAttemptRepository } from './attempt.repository';
 import type { ReviewResult } from './review.types';
@@ -24,13 +24,9 @@ export async function saveReviews(
   answers: readonly EvaluatedAnswer[],
 ): Promise<ReviewResult[]> {
   const { userRepository, topicRepository, questionRepository, reviewScheduler } = dependencies;
-  const { settings } = await userRepository.getById(userId);
-  const today = getCalendarDate(new Date(), settings.timeZone);
+  const { settings, today } = await getLearnerToday(userRepository, userId);
   const topics = await topicRepository.getAllForUser(userId);
-  const laterQuestions: ScheduledQuestion[] = await questionRepository.getScheduledAfter(
-    userId,
-    today,
-  );
+  const plannedQuestions = await questionRepository.countScheduledAfter(userId, today);
   const results: ReviewResult[] = [];
   let reviewsDone = 0;
   for (const { answer, question } of await findCurrentQuestions(
@@ -45,9 +41,9 @@ export async function saveReviews(
         today,
         targetDate: topic?.targetDate ?? undefined,
         dailyMinutes: settings.dailyMinutes,
-        plannedMinutes: addUpPlannedMinutes(laterQuestions),
+        plannedMinutes: addUpPlannedMinutes(plannedQuestions),
       });
-      laterQuestions.push(question);
+      plannedQuestions.push(toPlannedQuestions(question));
       await saveReview(dependencies, userId, { answer, question });
       reviewsDone += 1;
     }

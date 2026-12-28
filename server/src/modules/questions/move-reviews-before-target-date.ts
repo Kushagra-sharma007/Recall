@@ -2,7 +2,7 @@ import { QUESTION_MINUTES } from '../../common/constants/session';
 import type { ReviewScheduler } from '../../core/scheduling/review-scheduler';
 import type { Topic } from '../topics/topic.repository';
 import type { ReviewLimits } from './create-questions';
-import { addUpPlannedMinutes, type ScheduledQuestion } from './planned-minutes';
+import { addUpPlannedMinutes, toPlannedQuestions } from './planned-minutes';
 import type { IQuestionRepository } from './question.repository';
 import { toQuestion } from './to-question';
 
@@ -21,9 +21,9 @@ export async function moveReviewsBeforeTargetDate(
   const lateQuestions = laterQuestions.filter(
     (question) => question.topicId === topicId && question.nextReviewDate > limits.targetDate,
   );
-  const plannedQuestions: ScheduledQuestion[] = laterQuestions.filter(
-    (question) => !lateQuestions.includes(question),
-  );
+  const plannedQuestions = laterQuestions
+    .filter((question) => !lateQuestions.includes(question))
+    .map(toPlannedQuestions);
   for (const question of lateQuestions.map(toQuestion)) {
     const newDate = reviewScheduler.moveBeforeTargetDate(question.nextReviewDate, {
       ...limits,
@@ -31,7 +31,7 @@ export async function moveReviewsBeforeTargetDate(
       plannedMinutes: addUpPlannedMinutes(plannedQuestions),
     });
     question.reschedule(newDate);
-    plannedQuestions.push(question);
+    plannedQuestions.push(toPlannedQuestions(question));
     await questionRepository.saveReviewState(question.id, question.getReviewState());
   }
 }

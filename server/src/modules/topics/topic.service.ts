@@ -1,11 +1,12 @@
 import { TOPIC_MODE } from '../../common/constants/topics';
-import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-date';
+import type { CalendarDate } from '../../common/utils/calendar-date';
 import type { PlanSizer, SizedDay, Subtopic } from '../../core/planning/plan-sizer';
 import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { IBrainDumpRepository } from '../brain-dumps/brain-dump.repository';
 import type { ILessonRepository } from '../lessons/lesson.repository';
 import type { IQuestionRepository } from '../questions/question.repository';
 import type { IAttemptRepository } from '../reviews/attempt.repository';
+import { getLearnerToday } from '../users/learner-today';
 import type { IUserRepository } from '../users/user.repository';
 import { canBecomePlan } from './can-become-plan';
 import { countDays } from './count-days';
@@ -68,8 +69,7 @@ export class TopicService implements ITopicService {
 
   async createTopic(userId: string, request: CreateTopicRequest): Promise<CreatedTopic> {
     const { userRepository, transactionRunner } = this.dependencies;
-    const { settings } = await userRepository.getById(userId);
-    const today = getCalendarDate(new Date(), settings.timeZone);
+    const { settings, today } = await getLearnerToday(userRepository, userId);
     ensureTargetDateIsAfter(today, request.targetDate);
 
     const minutesPerDay = request.minutesPerDay ?? settings.dailyMinutes;
@@ -88,9 +88,8 @@ export class TopicService implements ITopicService {
     const { userRepository, topicRepository, planDayRepository, brainDumpRepository, planSizer } =
       this.dependencies;
     const topic = await topicRepository.getForUser(topicId, userId);
-    const { settings } = await userRepository.getById(userId);
+    const { today } = await getLearnerToday(userRepository, userId);
     const days = await planDayRepository.getForTopics([topicId]);
-    const today = getCalendarDate(new Date(), settings.timeZone);
     const brainDumps = await brainDumpRepository.getForTopic(topicId);
     return {
       ...toTopicSummary(topic, countDays(days)),

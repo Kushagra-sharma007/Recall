@@ -6,6 +6,7 @@ import { PopoverTrigger } from '@/components/ui/popover';
 import { REVISIT_OPTION } from '@/constants/questions';
 import { FormAlert } from '@/features/auth/components/form-alert';
 import { ChoiceChip } from '@/features/settings/components/choice-chip';
+import { useToday } from '@/features/settings/hooks/use-today';
 import { formatUpcomingDay } from '@/lib/calendar-date';
 
 import { useReviewDate } from '../hooks/use-review-date';
@@ -19,16 +20,18 @@ const DAY_CHOICES = [
 
 export function ReviewDatePicker({ result }: { result: ReviewResult }): ReactElement {
   const { option: chosenOption, date, error, changeDate } = useReviewDate(result);
+  const today = useToday();
   const { RECOMMENDED, CUSTOM_DATE } = REVISIT_OPTION;
+  const recommendedDay = formatUpcomingDay(result.recommendedDate, today);
   const choices = [
-    { option: RECOMMENDED, text: `Recommended · ${formatUpcomingDay(result.recommendedDate)}` },
+    { option: RECOMMENDED, text: `Recommended · ${recommendedDay}` },
     ...DAY_CHOICES,
   ];
 
   return (
     <section className="grid grid-cols-1 gap-4 border-t pt-5">
       <h3 role="status" className="font-sans text-sm font-semibold">
-        Review again {formatUpcomingDay(date)}
+        Review again {formatUpcomingDay(date, today)}
         {chosenOption !== RECOMMENDED && ' · you changed this'}
       </h3>
       <div role="group" aria-label="Next review date" className="flex flex-wrap gap-2">

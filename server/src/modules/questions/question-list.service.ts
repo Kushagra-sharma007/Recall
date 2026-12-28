@@ -1,6 +1,7 @@
-import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-date';
+import type { CalendarDate } from '../../common/utils/calendar-date';
 import type { MemoryCalculator } from '../../core/memory/memory-calculator';
 import type { ITopicRepository, Topic } from '../topics/topic.repository';
+import { getLearnerToday } from '../users/learner-today';
 import type { IUserRepository } from '../users/user.repository';
 import type { IQuestionRepository, SavedQuestion } from './question.repository';
 import type { QuestionDetail } from './question-list.types';
@@ -39,9 +40,8 @@ export class QuestionListService implements IQuestionListService {
     topics: readonly Topic[],
   ): Promise<QuestionDetail[]> {
     const { userRepository, questionRepository } = this.dependencies;
-    const { settings } = await userRepository.getById(userId);
+    const { settings, today } = await getLearnerToday(userRepository, userId);
     const { timeZone } = settings;
-    const today = getCalendarDate(new Date(), timeZone);
     const questions = await questionRepository.getAllForUser(userId);
 
     return topics

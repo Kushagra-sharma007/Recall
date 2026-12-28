@@ -1,10 +1,10 @@
-import { getCalendarDate } from '../../common/utils/calendar-date';
 import type { MemoryCalculator } from '../../core/memory/memory-calculator';
 import type { SessionPlanner, SessionQuestion } from '../../core/session/session-planner';
 import type { IQuestionRepository, SavedQuestion } from '../questions/question.repository';
 import { getTopicMemoryPercent, type LearnerDay } from '../questions/topic-memory';
 import type { IPlanDayRepository } from '../topics/plan-day.repository';
 import type { ITopicRepository, Topic } from '../topics/topic.repository';
+import { getLearnerToday } from '../users/learner-today';
 import type { IUserRepository } from '../users/user.repository';
 import { findNewLesson } from './find-new-lesson';
 import type { SessionReview, TodaySession } from './session.types';
@@ -33,9 +33,8 @@ export class SessionService implements ISessionService {
   async getTodaySession(userId: string): Promise<TodaySession> {
     const { userRepository, topicRepository, planDayRepository, questionRepository } =
       this.dependencies;
-    const { settings } = await userRepository.getById(userId);
+    const { settings, today } = await getLearnerToday(userRepository, userId);
     const { dailyMinutes, timeZone } = settings;
-    const today = getCalendarDate(new Date(), timeZone);
     const topics = await topicRepository.getAllForUser(userId);
     const days = await planDayRepository.getForTopics(topics.map((topic) => topic.id));
     const questions = await questionRepository.getAllForUser(userId);

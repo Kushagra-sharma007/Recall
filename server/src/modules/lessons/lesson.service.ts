@@ -2,7 +2,7 @@ import { LESSON_TIME_LIMIT_MS } from '../../common/constants/ai';
 import { ERROR_CODE } from '../../common/constants/error-codes';
 import { PLAN_DAY_STATUS } from '../../common/constants/topics';
 import { ConflictError, ExternalServiceError } from '../../common/errors/http-errors';
-import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-date';
+import type { CalendarDate } from '../../common/utils/calendar-date';
 import { withTimeLimit } from '../../common/utils/with-time-limit';
 import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
@@ -12,6 +12,7 @@ import type { IQuestionRepository } from '../questions/question.repository';
 import { getPlanDayStatus } from '../topics/plan-day-status';
 import type { IPlanDayRepository, PlanDay } from '../topics/plan-day.repository';
 import type { ITopicRepository, Topic } from '../topics/topic.repository';
+import { getLearnerToday } from '../users/learner-today';
 import type { IUserRepository } from '../users/user.repository';
 import {
   findLessonSources,
@@ -55,8 +56,8 @@ export class LessonService implements ILessonService {
     if (day.lessonId !== undefined) {
       return this.getSavedLesson(day.lessonId, userId);
     }
-    const { settings } = await userRepository.getById(userId);
-    ensureDayIsUnlocked(day, getCalendarDate(new Date(), settings.timeZone));
+    const { today } = await getLearnerToday(userRepository, userId);
+    ensureDayIsUnlocked(day, today);
     const writtenLesson = await this.writeLesson(topic, getLessonContent(topic, day));
     return toLessonDetail(await this.saveLesson(topic, day, writtenLesson));
   }

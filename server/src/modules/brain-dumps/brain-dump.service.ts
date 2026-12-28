@@ -1,4 +1,3 @@
-import { getCalendarDate } from '../../common/utils/calendar-date';
 import { calculateMatchPercent } from '../../core/grading/grading-rules';
 import type { ReviewScheduler } from '../../core/scheduling/review-scheduler';
 import type { ITransactionRunner } from '../../database/transaction-runner';
@@ -12,6 +11,7 @@ import { writeQuestions } from '../questions/write-questions';
 import { completeDay } from '../topics/complete-day';
 import type { IPlanDayRepository } from '../topics/plan-day.repository';
 import type { ITopicRepository } from '../topics/topic.repository';
+import { getLearnerToday } from '../users/learner-today';
 import { countCovered, toBrainDumpResult } from './brain-dump-result';
 import type { BrainDump, IBrainDumpRepository } from './brain-dump.repository';
 import type { BrainDumpResult, SubmitBrainDumpRequest } from './brain-dump.types';
@@ -123,9 +123,8 @@ export class BrainDumpService implements IBrainDumpService {
   ): Promise<void> {
     const { userRepository, topicRepository, planDayRepository } = this.dependencies;
     const { userId } = lesson;
-    const { settings } = await userRepository.getById(userId);
+    const { settings, today } = await getLearnerToday(userRepository, userId);
     const topic = await topicRepository.getForUser(lesson.topicId, userId);
-    const today = getCalendarDate(new Date(), settings.timeZone);
     const limits = {
       today,
       targetDate: topic.targetDate ?? undefined,

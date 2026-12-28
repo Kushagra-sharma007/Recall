@@ -1,10 +1,11 @@
 import { REVISIT_OPTION, REVISIT_OPTION_DAYS } from '../../common/constants/scheduling';
 import { ValidationError } from '../../common/errors/http-errors';
-import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-date';
+import type { CalendarDate } from '../../common/utils/calendar-date';
 import type { ReviewScheduler, ReviewWindow } from '../../core/scheduling/review-scheduler';
 import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { IAttemptRepository } from '../reviews/attempt.repository';
 import type { ITopicRepository } from '../topics/topic.repository';
+import { getLearnerToday } from '../users/learner-today';
 import type { IUserRepository } from '../users/user.repository';
 import type { IQuestionRepository } from './question.repository';
 import type { QuestionContent } from './question.types';
@@ -90,12 +91,9 @@ export class QuestionService implements IQuestionService {
 
   private async getReviewWindow(userId: string, topicId: string): Promise<ReviewWindow> {
     const { userRepository, topicRepository } = this.dependencies;
-    const { settings } = await userRepository.getById(userId);
+    const { today } = await getLearnerToday(userRepository, userId);
     const { targetDate } = await topicRepository.getForUser(topicId, userId);
-    return {
-      today: getCalendarDate(new Date(), settings.timeZone),
-      targetDate: targetDate ?? undefined,
-    };
+    return { today, targetDate: targetDate ?? undefined };
   }
 
   private getChosenDate(

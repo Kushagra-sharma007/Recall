@@ -25,7 +25,7 @@ const brainDumpSchema = new Schema<BrainDumpRecord>(
   {
     userId: { type: String, required: true },
     topicId: { type: String, required: true, index: true },
-    lessonId: { type: String, required: true },
+    lessonId: { type: String, required: true, unique: true },
     text: { type: String, default: '' },
     checklist: { type: [checklistItemSchema], required: true },
     scorePercent: { type: Number, required: true },

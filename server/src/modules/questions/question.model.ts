@@ -42,7 +42,7 @@ const questionSchema = new Schema<QuestionRecord>(
   {
     userId: { type: String, required: true },
     topicId: { type: String, required: true, index: true },
-    lessonId: { type: String, required: true, index: true },
+    lessonId: { type: String, required: true },
     keyPointIndex: { type: Number, required: true },
     type: { type: String, enum: Object.values(QUESTION_TYPE), required: true },
     text: { type: String, required: true },
@@ -62,5 +62,6 @@ const questionSchema = new Schema<QuestionRecord>(
 );
 
 questionSchema.index({ userId: 1, nextReviewDate: 1 });
+questionSchema.index({ lessonId: 1, keyPointIndex: 1 }, { unique: true });
 
 export const QuestionModel = model<QuestionRecord>('Question', questionSchema);

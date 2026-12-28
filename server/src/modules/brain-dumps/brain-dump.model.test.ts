@@ -18,6 +18,13 @@ describe('BrainDumpModel', () => {
     expect(await getInvalidFields(brainDump)).toEqual([]);
   });
 
+  it('allows one brain dump for each lesson', () => {
+    expect(BrainDumpModel.schema.indexes()).toContainEqual([
+      { lessonId: 1 },
+      expect.objectContaining({ unique: true }),
+    ]);
+  });
+
   it.each(['userId', 'topicId', 'lessonId', 'scorePercent', 'isApproximate'])(
     'rejects a brain dump without %s',
     async (field) => {

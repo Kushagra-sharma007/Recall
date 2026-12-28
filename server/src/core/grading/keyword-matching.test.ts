@@ -18,6 +18,19 @@ describe('hasKeywordsOf', () => {
     },
   );
 
+  it.each([
+    ['data', 'database'],
+    ['form', 'format'],
+    ['form', 'formula'],
+  ])('does not take "%s" for "%s"', (word, otherWord) => {
+    expect(hasKeywordsOf(word, otherWord)).toBe(false);
+    expect(hasKeywordsOf(otherWord, word)).toBe(false);
+  });
+
+  it.each(['prompts', 'prompted', 'prompting'])('takes "%s" for "prompt"', (word) => {
+    expect(hasKeywordsOf('prompt', word)).toBe(true);
+  });
+
   it('never finds a point that has only short words', () => {
     expect(hasKeywordsOf('AI is new', 'AI is new')).toBe(false);
   });

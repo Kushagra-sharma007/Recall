@@ -3,6 +3,7 @@ import { isObjectIdOrHexString } from 'mongoose';
 import type { Entity, StoredRecord } from '../../common/repositories/base.repository';
 import { UserOwnedRepository } from '../../common/repositories/user-owned.repository';
 import type { CalendarDate } from '../../common/utils/calendar-date';
+import type { PlannedQuestions } from './planned-minutes';
 import { QuestionModel, type QuestionRecord } from './question.model';
 import type { QuestionContent } from './question.types';
 
@@ -24,6 +25,8 @@ export interface IQuestionRepository {
   getForLesson(lessonId: string): Promise<SavedQuestion[]>;
   /** The questions of a learner whose next review is after the date. */
   getScheduledAfter(userId: string, date: CalendarDate): Promise<SavedQuestion[]>;
+  /** How many of them there are on each date, for each question type. */
+  countScheduledAfter(userId: string, date: CalendarDate): Promise<PlannedQuestions[]>;
   saveReviewState(id: string, reviewState: ReviewState): Promise<void>;
   saveIsStarred(id: string, isStarred: boolean): Promise<void>;
   saveContent(id: string, content: QuestionContent): Promise<void>;
@@ -71,6 +74,28 @@ export class QuestionRepository
       .find({ userId, nextReviewDate: { $gt: date } })
       .lean<StoredRecord<QuestionRecord>[]>();
     return records.map((record) => this.toEntity(record));
+  }
+
+  countScheduledAfter(userId: string, date: CalendarDate): Promise<PlannedQuestions[]> {
+    return this.model
+      .aggregate<PlannedQuestions>([
+        { $match: { userId, nextReviewDate: { $gt: date } } },
+        {
+          $group: {
+            _id: { nextReviewDate: '$nextReviewDate', type: '$type' },
+            count: { $sum: 1 },
+          },
+        },
+        {
+          $project: {
+            _id: 0,
+            nextReviewDate: '$_id.nextReviewDate',
+            type: '$_id.type',
+            count: 1,
+          },
+        },
+      ])
+      .exec();
   }
 
   async saveReviewState(id: string, reviewState: ReviewState): Promise<void> {

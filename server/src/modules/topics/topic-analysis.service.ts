@@ -1,8 +1,8 @@
 import { ANALYSIS_TIME_LIMIT_MS } from '../../common/constants/topics';
 import { ExternalServiceError } from '../../common/errors/http-errors';
-import { getCalendarDate } from '../../common/utils/calendar-date';
 import { withTimeLimit } from '../../common/utils/with-time-limit';
 import type { PlanSizer, SizedPlan } from '../../core/planning/plan-sizer';
+import { getLearnerToday } from '../users/learner-today';
 import type { IUserRepository } from '../users/user.repository';
 import { analyzeInput, type AnalyzeInputDependencies } from './analyze-input';
 import { ensureTargetDateIsAfter } from './target-date';
@@ -43,30 +43,33 @@ export class TopicAnalysisService implements ITopicAnalysisService {
     { analysisId, targetDate }: CheckTargetDateRequest,
   ): Promise<TargetDateCheck> {
     const { userRepository, analysisRepository, planSizer } = this.dependencies;
-    const { settings } = await userRepository.getById(userId);
-    const startDate = getCalendarDate(new Date(), settings.timeZone);
-    ensureTargetDateIsAfter(startDate, targetDate);
+    const { settings, today } = await getLearnerToday(userRepository, userId);
+    ensureTargetDateIsAfter(today, targetDate);
 
     const { subtopics } = await analysisRepository.getForUser(analysisId, userId);
     const minutesPerDay = settings.dailyMinutes;
-    const plan = planSizer.size({ subtopics, minutesPerDay, startDate, targetDate });
+    const plan = planSizer.size({ subtopics, minutesPerDay, startDate: today, targetDate });
     if (plan.minutesPerDayNeeded === undefined) {
       return {};
     }
     const fasterMinutes = plan.minutesPerDayNeeded;
-    const fasterPlan = planSizer.size({ subtopics, minutesPerDay: fasterMinutes, startDate });
+    const fasterPlan = planSizer.size({
+      subtopics,
+      minutesPerDay: fasterMinutes,
+      startDate: today,
+    });
     return { fasterPlan: toPlanPreview(fasterPlan, fasterMinutes) };
   }
 
   private async createAnalysis(userId: string, input: string): Promise<TopicAnalysis> {
     const { userRepository, analysisRepository, planSizer } = this.dependencies;
-    const { settings } = await userRepository.getById(userId);
+    const { settings, today } = await getLearnerToday(userRepository, userId);
     const analyzedInput = await analyzeInput(this.dependencies, input);
     const { title, inputType, subtopics } = analyzedInput;
     const plan = planSizer.size({
       subtopics,
       minutesPerDay: settings.dailyMinutes,
-      startDate: getCalendarDate(new Date(), settings.timeZone),
+      startDate: today,
     });
     const { id } = await analysisRepository.create({ userId, ...analyzedInput });
     return {

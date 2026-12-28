@@ -5,18 +5,40 @@ const DRAFT_KEY_PREFIX = 'recall.draft.';
  * browser until it is sent.
  */
 export function getDraft(id: string): string {
-  return localStorage.getItem(DRAFT_KEY_PREFIX + id) ?? '';
+  return readDraft(id) ?? '';
 }
 
 /** An empty draft counts too: the learner started to write and stopped. */
 export function hasDraft(id: string): boolean {
-  return localStorage.getItem(DRAFT_KEY_PREFIX + id) !== null;
+  return readDraft(id) !== null;
 }
 
 export function saveDraft(id: string, text: string): void {
-  localStorage.setItem(DRAFT_KEY_PREFIX + id, text);
+  try {
+    localStorage.setItem(DRAFT_KEY_PREFIX + id, text);
+  } catch (error) {
+    logStorageProblem(error);
+  }
 }
 
 export function clearDraft(id: string): void {
-  localStorage.removeItem(DRAFT_KEY_PREFIX + id);
+  try {
+    localStorage.removeItem(DRAFT_KEY_PREFIX + id);
+  } catch (error) {
+    logStorageProblem(error);
+  }
+}
+
+function readDraft(id: string): string | null {
+  try {
+    return localStorage.getItem(DRAFT_KEY_PREFIX + id);
+  } catch (error) {
+    logStorageProblem(error);
+    return null;
+  }
+}
+
+/** The storage can be full or blocked. The learner can still write, only without a draft. */
+function logStorageProblem(error: unknown): void {
+  console.error('The draft could not be saved or read', error);
 }

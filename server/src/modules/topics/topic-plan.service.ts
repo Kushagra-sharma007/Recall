@@ -1,12 +1,13 @@
 import { PLAN_DAY_STATUS, TOPIC_MODE } from '../../common/constants/topics';
 import { ConflictError } from '../../common/errors/http-errors';
-import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-date';
+import type { CalendarDate } from '../../common/utils/calendar-date';
 import type { PlanSizer, Subtopic } from '../../core/planning/plan-sizer';
 import type { ReviewScheduler } from '../../core/scheduling/review-scheduler';
 import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { ILessonRepository } from '../lessons/lesson.repository';
 import { moveReviewsBeforeTargetDate } from '../questions/move-reviews-before-target-date';
 import type { IQuestionRepository } from '../questions/question.repository';
+import { getLearnerToday } from '../users/learner-today';
 import type { IUserRepository } from '../users/user.repository';
 import { canBecomePlan } from './can-become-plan';
 import { canOpenEarly } from './can-open-early';
@@ -49,8 +50,7 @@ export class TopicPlanService implements ITopicPlanService {
 
   async updateTopic(userId: string, topicId: string, request: UpdateTopicRequest): Promise<void> {
     const { userRepository, topicRepository, transactionRunner } = this.dependencies;
-    const { settings } = await userRepository.getById(userId);
-    const today = getCalendarDate(new Date(), settings.timeZone);
+    const { settings, today } = await getLearnerToday(userRepository, userId);
     const { minutesPerDay } = request;
     const targetDate = request.targetDate ?? undefined;
     ensureTargetDateIsAfter(today, targetDate);
@@ -71,8 +71,7 @@ export class TopicPlanService implements ITopicPlanService {
   async makePlan(userId: string, topicId: string): Promise<void> {
     const { userRepository, topicRepository, planDayRepository, transactionRunner } =
       this.dependencies;
-    const { settings } = await userRepository.getById(userId);
-    const today = getCalendarDate(new Date(), settings.timeZone);
+    const { settings, today } = await getLearnerToday(userRepository, userId);
 
     await transactionRunner.run(async () => {
       const topic = await topicRepository.getForUser(topicId, userId);
@@ -100,8 +99,7 @@ export class TopicPlanService implements ITopicPlanService {
   async openNextDay(userId: string, topicId: string): Promise<void> {
     const { userRepository, topicRepository, planDayRepository, transactionRunner } =
       this.dependencies;
-    const { settings } = await userRepository.getById(userId);
-    const today = getCalendarDate(new Date(), settings.timeZone);
+    const { today } = await getLearnerToday(userRepository, userId);
 
     await transactionRunner.run(async () => {
       await topicRepository.getForUser(topicId, userId);

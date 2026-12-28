@@ -1,5 +1,6 @@
 import { NotFoundError } from '../common/errors/http-errors';
 import type { CalendarDate } from '../common/utils/calendar-date';
+import { type PlannedQuestions, toPlannedQuestions } from '../modules/questions/planned-minutes';
 import type {
   IQuestionRepository,
   NewQuestion,
@@ -47,6 +48,10 @@ export class FakeQuestionRepository implements IQuestionRepository {
         (question) => question.userId === userId && question.nextReviewDate > date,
       ),
     );
+  }
+
+  async countScheduledAfter(userId: string, date: CalendarDate): Promise<PlannedQuestions[]> {
+    return (await this.getScheduledAfter(userId, date)).map(toPlannedQuestions);
   }
 
   saveReviewState(id: string, reviewState: ReviewState): Promise<void> {
