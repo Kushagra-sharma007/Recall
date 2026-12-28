@@ -27,6 +27,7 @@ import { SettingsController } from '../modules/settings/settings.controller';
 import type { ISettingsService } from '../modules/settings/settings.service';
 import type { Settings } from '../modules/settings/settings.types';
 import type { ITopicAnalysisService } from '../modules/topics/topic-analysis.service';
+import type { ITopicPlanService } from '../modules/topics/topic-plan.service';
 import { TopicController } from '../modules/topics/topic.controller';
 import type { ITopicService } from '../modules/topics/topic.service';
 import type {
@@ -100,6 +101,16 @@ class UnusedTopicAnalysisService implements ITopicAnalysisService {
   }
 }
 
+class UnusedTopicPlanService implements ITopicPlanService {
+  updateTopic(): Promise<void> {
+    return Promise.reject(new Error('updateTopic is not used in this test'));
+  }
+
+  makePlan(): Promise<void> {
+    return Promise.reject(new Error('makePlan is not used in this test'));
+  }
+}
+
 class UnusedSessionService implements ISessionService {
   getTodaySession(): Promise<TodaySession> {
     return Promise.reject(new Error('getTodaySession is not used in this test'));
@@ -166,6 +177,7 @@ interface TestAppOverrides {
   brainDumpService?: IBrainDumpService;
   topicService?: ITopicService;
   topicAnalysisService?: ITopicAnalysisService;
+  topicPlanService?: ITopicPlanService;
   sessionService?: ISessionService;
   reviewService?: IReviewService;
   questionService?: IQuestionService;
@@ -187,6 +199,7 @@ export function createTestApp(overrides: TestAppOverrides = {}): Express {
       topics: new TopicController(
         overrides.topicService ?? new UnusedTopicService(),
         overrides.topicAnalysisService ?? new UnusedTopicAnalysisService(),
+        overrides.topicPlanService ?? new UnusedTopicPlanService(),
       ),
       sessions: new SessionController(overrides.sessionService ?? new UnusedSessionService()),
       reviews: new ReviewController(overrides.reviewService ?? new UnusedReviewService()),

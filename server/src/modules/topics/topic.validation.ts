@@ -14,6 +14,7 @@ import type {
   AnalyzeTopicRequest,
   CheckTargetDateRequest,
   CreateTopicRequest,
+  UpdateTopicRequest,
 } from './topic.types';
 
 export const analyzeTopicRequestSchema = z.object({
@@ -21,6 +22,8 @@ export const analyzeTopicRequestSchema = z.object({
 }) satisfies z.ZodType<AnalyzeTopicRequest>;
 
 const analysisIdSchema = z.string().min(1);
+
+const minutesPerDaySchema = z.int().min(PLAN_MINUTES_PER_DAY.MIN).max(PLAN_MINUTES_PER_DAY.MAX);
 
 export const checkTargetDateRequestSchema = z.object({
   analysisId: analysisIdSchema,
@@ -31,8 +34,17 @@ export const createTopicRequestSchema = z.object({
   analysisId: analysisIdSchema,
   mode: z.enum(TOPIC_MODE),
   targetDate: calendarDateSchema.optional(),
-  minutesPerDay: z.int().min(PLAN_MINUTES_PER_DAY.MIN).max(PLAN_MINUTES_PER_DAY.MAX).optional(),
+  minutesPerDay: minutesPerDaySchema.optional(),
 }) satisfies z.ZodType<CreateTopicRequest>;
+
+export const updateTopicRequestSchema = z
+  .object({
+    targetDate: calendarDateSchema.nullable().optional(),
+    minutesPerDay: minutesPerDaySchema.optional(),
+  })
+  .refine(({ targetDate, minutesPerDay }) => targetDate !== undefined || minutesPerDay, {
+    error: 'Send a target date or minutes per day',
+  }) satisfies z.ZodType<UpdateTopicRequest>;
 
 const subtopicSchema = z.object({
   title: z.string().trim().min(1),

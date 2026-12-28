@@ -1,4 +1,4 @@
-import { PLAN_DAY_STATUS, TOPIC_MODE } from '../../common/constants/topics';
+import { TOPIC_MODE } from '../../common/constants/topics';
 import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-date';
 import type { PlanSizer, SizedDay, Subtopic } from '../../core/planning/plan-sizer';
 import type { ITransactionRunner } from '../../database/transaction-runner';
@@ -7,10 +7,11 @@ import type { ILessonRepository } from '../lessons/lesson.repository';
 import type { IQuestionRepository } from '../questions/question.repository';
 import type { IAttemptRepository } from '../reviews/attempt.repository';
 import type { IUserRepository } from '../users/user.repository';
-import type { PlanDayRecord } from './plan-day.model';
+import { canBecomePlan } from './can-become-plan';
 import type { IPlanDayRepository } from './plan-day.repository';
 import { getMinutesPerDayNeeded } from './minutes-per-day-needed';
 import { ensureTargetDateIsAfter } from './target-date';
+import { toPlanDays } from './to-plan-days';
 import { toTopicDay } from './topic-day';
 import type { ITopicAnalysisRepository } from './topic-analysis.repository';
 import { toTopicSummary } from './topic-summary';
@@ -79,6 +80,7 @@ export class TopicService implements ITopicService {
     return {
       ...toTopicSummary(topic, days),
       minutesPerDayNeeded: getMinutesPerDayNeeded(planSizer, { topic, days, today }),
+      canBecomePlan: canBecomePlan(topic, days),
       days: days.map((day) => toTopicDay(day, { brainDumps, today })),
     };
   }
@@ -111,7 +113,7 @@ export class TopicService implements ITopicService {
       targetDate,
     });
     const days = this.splitIntoDays(subtopics, newTopic);
-    await planDayRepository.createMany(days.map((day) => toPlanDay(topic.id, day)));
+    await planDayRepository.createMany(toPlanDays(topic.id, days));
     return { topicId: topic.id };
   }
 
@@ -122,14 +124,4 @@ export class TopicService implements ITopicService {
     return this.dependencies.planSizer.size({ subtopics, minutesPerDay: dailyLimit, startDate })
       .days;
   }
-}
-
-function toPlanDay(topicId: string, day: SizedDay): PlanDayRecord {
-  return {
-    topicId,
-    dayNumber: day.dayNumber,
-    subtopics: [...day.subtopics],
-    estimatedMinutes: day.minutes,
-    status: day.dayNumber === 1 ? PLAN_DAY_STATUS.AVAILABLE : PLAN_DAY_STATUS.LOCKED,
-  };
 }

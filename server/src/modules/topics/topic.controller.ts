@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import { HTTP_STATUS } from '../../common/constants/http-status';
 import { getAuthenticatedUserId } from '../../common/middleware/require-auth';
 import type { ITopicAnalysisService } from './topic-analysis.service';
+import type { ITopicPlanService } from './topic-plan.service';
 import type { ITopicService } from './topic.service';
 import type {
   AnalyzeTopicRequest,
@@ -13,6 +14,7 @@ import type {
   TopicAnalysis,
   TopicDetail,
   TopicSummary,
+  UpdateTopicRequest,
 } from './topic.types';
 
 type AnalyzeTopicHttpRequest = Request<Record<string, string>, TopicAnalysis, AnalyzeTopicRequest>;
@@ -23,11 +25,13 @@ type CheckTargetDateHttpRequest = Request<
 >;
 type CreateTopicHttpRequest = Request<Record<string, string>, CreatedTopic, CreateTopicRequest>;
 type OneTopicHttpRequest = Request<{ topicId: string }>;
+type UpdateTopicHttpRequest = Request<{ topicId: string }, unknown, UpdateTopicRequest>;
 
 export class TopicController {
   constructor(
     private readonly topicService: ITopicService,
     private readonly topicAnalysisService: ITopicAnalysisService,
+    private readonly topicPlanService: ITopicPlanService,
   ) {}
 
   async analyze(
@@ -71,6 +75,20 @@ export class TopicController {
       request.params.topicId,
     );
     response.status(HTTP_STATUS.OK).json(topic);
+  }
+
+  async update(request: UpdateTopicHttpRequest, response: Response): Promise<void> {
+    await this.topicPlanService.updateTopic(
+      getAuthenticatedUserId(request),
+      request.params.topicId,
+      request.body,
+    );
+    response.status(HTTP_STATUS.NO_CONTENT).end();
+  }
+
+  async makePlan(request: OneTopicHttpRequest, response: Response): Promise<void> {
+    await this.topicPlanService.makePlan(getAuthenticatedUserId(request), request.params.topicId);
+    response.status(HTTP_STATUS.NO_CONTENT).end();
   }
 
   async delete(request: OneTopicHttpRequest, response: Response): Promise<void> {

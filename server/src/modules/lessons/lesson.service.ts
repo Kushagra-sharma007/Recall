@@ -56,7 +56,7 @@ export class LessonService implements ILessonService {
     const { settings } = await userRepository.getById(userId);
     ensureDayIsUnlocked(day, getCalendarDate(new Date(), settings.timeZone));
     const writtenLesson = await this.writeLesson(getLessonContent(topic, day));
-    return toLessonDetail(await this.saveLesson(topic, dayNumber, writtenLesson));
+    return toLessonDetail(await this.saveLesson(topic, day, writtenLesson));
   }
 
   private async getSavedLesson(lessonId: string, userId: string): Promise<LessonDetail> {
@@ -89,12 +89,15 @@ export class LessonService implements ILessonService {
     };
   }
 
-  private saveLesson(topic: Topic, dayNumber: number, lesson: WrittenLesson): Promise<Lesson> {
+  private saveLesson(topic: Topic, plannedDay: PlanDay, lesson: WrittenLesson): Promise<Lesson> {
     const { planDayRepository, lessonRepository, transactionRunner } = this.dependencies;
     const { id: topicId, userId } = topic;
     return transactionRunner.run(async () => {
       // The day can be open in two tabs at once, and only the lesson that is saved first is kept.
-      const day = await planDayRepository.getDay(topicId, dayNumber);
+      const day = await planDayRepository.getDay(topicId, plannedDay.dayNumber);
+      if (day.id !== plannedDay.id) {
+        throw new ConflictError('Your plan has changed. Please open the lesson again');
+      }
       if (day.lessonId !== undefined) {
         return lessonRepository.getForUser(day.lessonId, userId);
       }

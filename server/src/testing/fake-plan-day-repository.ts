@@ -6,10 +6,12 @@ import type { IPlanDayRepository, PlanDay } from '../modules/topics/plan-day.rep
 
 export class FakePlanDayRepository implements IPlanDayRepository {
   days: PlanDay[] = [];
+  private createdCount = 0;
 
   createMany(days: PlanDayRecord[]): Promise<void> {
     for (const day of days) {
-      this.days.push({ ...day, id: `day-${String(this.days.length + 1)}` });
+      this.createdCount += 1;
+      this.days.push({ ...day, id: `day-${String(this.createdCount)}` });
     }
     return Promise.resolve();
   }
@@ -50,6 +52,11 @@ export class FakePlanDayRepository implements IPlanDayRepository {
     this.days = this.days.map((day) =>
       day.topicId === topicId && day.dayNumber === dayNumber ? { ...day, unlockDate } : day,
     );
+    return Promise.resolve();
+  }
+
+  deleteMany(ids: string[]): Promise<void> {
+    this.days = this.days.filter((day) => !ids.includes(day.id));
     return Promise.resolve();
   }
 

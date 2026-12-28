@@ -50,6 +50,7 @@ import { SettingsService } from './modules/settings/settings.service';
 import { type IPlanDayRepository, PlanDayRepository } from './modules/topics/plan-day.repository';
 import { TopicAnalysisRepository } from './modules/topics/topic-analysis.repository';
 import { TopicAnalysisService } from './modules/topics/topic-analysis.service';
+import { TopicPlanService } from './modules/topics/topic-plan.service';
 import { TopicController } from './modules/topics/topic.controller';
 import { type ITopicRepository, TopicRepository } from './modules/topics/topic.repository';
 import { TopicService } from './modules/topics/topic.service';
@@ -132,6 +133,7 @@ function createTopicController(shared: SharedDependencies): TopicController {
   return new TopicController(
     new TopicService(dependencies),
     new TopicAnalysisService(dependencies),
+    new TopicPlanService(dependencies),
   );
 }
 

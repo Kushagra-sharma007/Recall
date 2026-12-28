@@ -55,6 +55,7 @@ const TOPIC_SUMMARY: TopicSummary = {
 };
 const TOPIC_DETAIL: TopicDetail = {
   ...TOPIC_SUMMARY,
+  canBecomePlan: false,
   days: [{ dayNumber: 1, status: PLAN_DAY_STATUS.AVAILABLE, minutes: 15, subtopics: [SUBTOPIC] }],
 };
 

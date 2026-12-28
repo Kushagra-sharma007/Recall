@@ -51,6 +51,14 @@ export interface CreateTopicRequest {
   minutesPerDay?: number;
 }
 
+/** Only the fields that are sent change. */
+export interface UpdateTopicRequest {
+  /** `null` removes the target date. */
+  targetDate?: string | null;
+  /** Packs the days that were not opened yet again. */
+  minutesPerDay?: number;
+}
+
 export interface CreatedTopic {
   topicId: string;
 }
@@ -83,5 +91,7 @@ export interface TopicDay extends SizedDay {
 export interface TopicDetail extends TopicSummary {
   /** Present only when the rest of the plan would end after the target date. */
   minutesPerDayNeeded?: number;
+  /** True for a single lesson with more than one part. */
+  canBecomePlan: boolean;
   days: TopicDay[];
 }

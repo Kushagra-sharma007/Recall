@@ -8,6 +8,7 @@ import {
   analyzeTopicRequestSchema,
   checkTargetDateRequestSchema,
   createTopicRequestSchema,
+  updateTopicRequestSchema,
 } from './topic.validation';
 
 export function createTopicRouter(
@@ -35,6 +36,10 @@ export function createTopicRouter(
   );
   router.get('/', (request, response) => controller.getAll(request, response));
   router.get('/:topicId', (request, response) => controller.getOne(request, response));
+  router.patch('/:topicId', validateBody(updateTopicRequestSchema), (request, response) =>
+    controller.update(request, response),
+  );
+  router.post('/:topicId/plan', (request, response) => controller.makePlan(request, response));
   router.delete('/:topicId', (request, response) => controller.delete(request, response));
 
   return router;

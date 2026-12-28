@@ -8,7 +8,9 @@ import { NOT_FOUND_CODE } from '@/constants/topics';
 import { useTopicQuestions } from '@/features/questions/hooks/use-topic-questions';
 
 import { BehindScheduleNote } from '../components/behind-schedule-note';
+import { ChangeTargetDateButton } from '../components/change-target-date-button';
 import { DeleteTopicButton } from '../components/delete-topic-button';
+import { MakePlanCard } from '../components/make-plan-card';
 import { TopicBadges } from '../components/topic-badges';
 import { TopicDaysCard } from '../components/topic-days-card';
 import { TopicFacts } from '../components/topic-facts';
@@ -54,13 +56,17 @@ function LoadedTopic({ topic }: { topic: TopicDetail }): ReactElement {
     <>
       <header className="grid gap-3">
         <TopicBadges mode={topic.mode} targetDate={topic.targetDate} />
-        <h1 className="text-4xl font-semibold wrap-anywhere md:text-5xl">{topic.title}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-4xl font-semibold wrap-anywhere md:text-5xl">{topic.title}</h1>
+          <ChangeTargetDateButton topicId={topic.topicId} targetDate={topic.targetDate} />
+        </div>
       </header>
       <TopicFacts topic={topic} questions={questionsQuery.data ?? []} />
       <BehindScheduleNote topic={topic} />
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[3fr_2fr]">
         <TopicDaysCard topic={topic} />
         <div className="grid grid-cols-1 gap-6">
+          {topic.canBecomePlan && <MakePlanCard topic={topic} />}
           <TopicQuestions topicId={topic.topicId} questionsQuery={questionsQuery} />
           <div className="justify-self-center">
             <DeleteTopicButton topicId={topic.topicId} title={topic.title} />

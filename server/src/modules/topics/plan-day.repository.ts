@@ -21,6 +21,7 @@ export interface IPlanDayRepository {
   complete(id: string, revisionDate?: CalendarDate): Promise<void>;
   /** Changes nothing when the plan has no such day, because the last day has no next one. */
   setUnlockDate(topicId: string, dayNumber: number, unlockDate: CalendarDate): Promise<void>;
+  deleteMany(ids: string[]): Promise<void>;
   deleteForTopic(topicId: string): Promise<void>;
 }
 
@@ -71,6 +72,10 @@ export class PlanDayRepository extends BaseRepository<PlanDayRecord> implements 
 
   async setUnlockDate(topicId: string, dayNumber: number, unlockDate: CalendarDate): Promise<void> {
     await this.model.updateOne({ topicId, dayNumber }, { unlockDate });
+  }
+
+  async deleteMany(ids: string[]): Promise<void> {
+    await this.model.deleteMany({ _id: { $in: ids } });
   }
 
   async deleteForTopic(topicId: string): Promise<void> {
