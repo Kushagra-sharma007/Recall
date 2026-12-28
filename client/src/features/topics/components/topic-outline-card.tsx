@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { TOPIC_MODE } from '@/constants/topics';
 
 import type { TopicAnalysis } from '../types';
+import { SubtopicList } from './subtopic-list';
 
 interface OutlineRow {
   label: string;
@@ -34,11 +35,9 @@ function OutlineItem({ row }: { row: OutlineRow }): ReactElement {
       <span className="w-14 shrink-0 text-sm/6 font-semibold text-muted-foreground">
         {row.label}
       </span>
-      <span className="grid min-w-0 flex-1 gap-1">
-        {row.titles.map((title) => (
-          <span key={title}>{title}</span>
-        ))}
-      </span>
+      <div className="min-w-0 flex-1">
+        <SubtopicList titles={row.titles} />
+      </div>
     </li>
   );
 }

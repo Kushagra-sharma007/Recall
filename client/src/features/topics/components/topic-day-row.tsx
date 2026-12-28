@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 
 import type { PlanDayStatus, TopicDay } from '../types';
 import { StartEarlyButton } from './start-early-button';
+import { SubtopicList } from './subtopic-list';
 
 interface RowLook {
   name: string;
@@ -55,12 +56,10 @@ export function TopicDayRow({ topicId, day, label }: TopicDayRowProps): ReactEle
       </span>
       <div className="grid min-w-0 flex-1 grid-cols-1 gap-x-4 gap-y-1 py-1.5 sm:grid-cols-[4rem_1fr]">
         <span className={cn('text-sm/6 font-semibold', accentClass)}>{label}</span>
-        <span className="grid gap-1">
-          {day.subtopics.map((subtopic) => (
-            <span key={subtopic.title}>{subtopic.title}</span>
-          ))}
+        <div className="grid gap-1">
+          <SubtopicList titles={day.subtopics.map((subtopic) => subtopic.title)} />
           {day.revisionDate && <RevisionNote revisionDate={day.revisionDate} />}
-        </span>
+        </div>
       </div>
       <DayAction topicId={topicId} day={day} />
     </li>

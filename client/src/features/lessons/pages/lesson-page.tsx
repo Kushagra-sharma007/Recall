@@ -1,4 +1,4 @@
-import { type ReactElement, useState } from 'react';
+import { type ReactElement, type ReactNode, useState } from 'react';
 import { generatePath, useParams } from 'react-router';
 
 import { LoadError } from '@/components/common/load-error';
@@ -6,12 +6,14 @@ import { LESSON_STEP } from '@/constants/lessons';
 import { ROUTES } from '@/constants/routes';
 import { NOT_FOUND_CODE, TOPIC_MODE } from '@/constants/topics';
 import { useTopic } from '@/features/topics/hooks/use-topics';
+import type { TopicDetail } from '@/features/topics/types';
 import type { ApiError } from '@/lib/api-error';
 import { getDraft, hasDraft, saveDraft } from '@/lib/draft-storage';
 
 import { BrainDumpForm } from '../components/brain-dump-form';
 import { BrainDumpResultView } from '../components/brain-dump-result-view';
 import { LessonHeader } from '../components/lesson-header';
+import { LessonTitle } from '../components/lesson-title';
 import { LessonView } from '../components/lesson-view';
 import { useLesson } from '../hooks/use-lesson';
 import type { LessonDetail, LessonStep } from '../types';
@@ -41,9 +43,14 @@ export function LessonPage(): ReactElement {
           <CurrentStep
             step={step}
             lesson={lessonQuery.data}
-            finishText={
-              topic?.mode === TOPIC_MODE.SINGLE_LESSON ? 'Finish lesson' : `Finish Day ${dayNumber}`
+            title={
+              <LessonTitle
+                lessonTitle={lessonQuery.data.title}
+                dayNumber={dayNumber}
+                topic={topic}
+              />
             }
+            finishText={getFinishText(topic, dayNumber)}
             finishPath={generatePath(ROUTES.TOPIC, { topicId })}
             onStepChange={showStep}
           />
@@ -61,15 +68,26 @@ function getFirstStep(lesson: LessonDetail | undefined): LessonStep {
   return lesson && hasDraft(lesson.lessonId) ? LESSON_STEP.WRITE : LESSON_STEP.READ;
 }
 
+function getFinishText(topic: TopicDetail | undefined, dayNumber: number): string {
+  return topic?.mode === TOPIC_MODE.SINGLE_LESSON ? 'Finish lesson' : `Finish Day ${dayNumber}`;
+}
+
 interface CurrentStepProps {
   step: LessonStep;
   lesson: LessonDetail;
+  title: ReactNode;
   finishText: string;
   finishPath: string;
   onStepChange: (step: LessonStep) => void;
 }
 
-function CurrentStep({ step, lesson, onStepChange, ...finish }: CurrentStepProps): ReactElement {
+function CurrentStep({
+  step,
+  lesson,
+  title,
+  onStepChange,
+  ...finish
+}: CurrentStepProps): ReactElement {
   if (step === LESSON_STEP.CHECK && lesson.brainDump) {
     return (
       <BrainDumpResultView
@@ -94,17 +112,25 @@ function CurrentStep({ step, lesson, onStepChange, ...finish }: CurrentStepProps
   return (
     <LessonView
       lesson={lesson}
+      title={title}
       onDone={() => {
-        if (lesson.brainDump) {
-          onStepChange(LESSON_STEP.CHECK);
-          return;
-        }
-        // From now on the lesson opens at this step, also when nothing was written yet.
-        saveDraft(lesson.lessonId, getDraft(lesson.lessonId));
-        onStepChange(LESSON_STEP.WRITE);
+        finishReading(lesson, onStepChange);
       }}
     />
   );
+}
+
+function finishReading(
+  { lessonId, brainDump }: LessonDetail,
+  onStepChange: (step: LessonStep) => void,
+): void {
+  if (brainDump) {
+    onStepChange(LESSON_STEP.CHECK);
+    return;
+  }
+  // From now on the lesson opens at this step, also when nothing was written yet.
+  saveDraft(lessonId, getDraft(lessonId));
+  onStepChange(LESSON_STEP.WRITE);
 }
 
 function WritingLesson(): ReactElement {

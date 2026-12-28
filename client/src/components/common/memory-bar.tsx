@@ -18,9 +18,7 @@ export function MemoryBar({ percent, label }: MemoryBarProps): ReactElement {
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-track" aria-hidden>
         <div className={cn('h-full rounded-full', background)} style={{ width: `${percent}%` }} />
       </div>
-      <span className={cn('text-sm font-semibold', color)}>
-        {label ?? `${percent}% ${text}`}
-      </span>
+      <span className={cn('text-sm font-semibold', color)}>{label ?? `${percent}% ${text}`}</span>
     </div>
   );
 }
