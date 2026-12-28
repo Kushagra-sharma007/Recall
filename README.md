@@ -29,7 +29,7 @@ The AI only writes and compares text. Grades, dates and the size of a plan are d
 
 ## Run it on your computer
 
-You need Node.js 22, a MongoDB database that supports transactions (MongoDB Atlas does, and its free plan is enough), and free API keys from [Google AI Studio](https://aistudio.google.com) and [Tavily](https://app.tavily.com).
+You need Node.js 22.13 or a newer 22 version, a MongoDB database that supports transactions (MongoDB Atlas does, and its free plan is enough), and free API keys from [Google AI Studio](https://aistudio.google.com) and [Tavily](https://app.tavily.com).
 
 Client and server are two separate projects, so each one needs its own terminal.
 
@@ -71,7 +71,7 @@ The other variables have defaults; see `server/.env.example`.
 
 ### Sample data
 
-This creates an account with four topics, reviews and a streak. Run it in `server/`:
+This creates an account with four topics, reviews and a streak. It is only for a development database, because its password is in the code. Set `ALLOW_DEMO_SEED=true` in `server/.env`, then run this in `server/`:
 
 ```bash
 npx tsx src/database/seed/seed-demo.ts

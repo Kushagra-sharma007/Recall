@@ -10,6 +10,7 @@ const DEFAULT_JWT_EXPIRES_IN = '1d';
 const JWT_EXPIRES_IN_PATTERN = /^\d+(ms|s|m|h|d|w|y)$/;
 
 const envSchema = z.object({
+  NODE_ENV: z.string().optional(),
   PORT: z.coerce.number().int().positive(),
   MONGODB_URI: z.string().min(1),
   CLIENT_URL: z.url(),
@@ -28,6 +29,7 @@ const envSchema = z.object({
   SMTP_PASSWORD: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().positive().default(DEFAULT_SMTP_PORT),
   EMAIL_FROM: z.string().optional(),
+  ALLOW_DEMO_SEED: z.stringbool().default(false),
 });
 
 export type Env = z.infer<typeof envSchema>;

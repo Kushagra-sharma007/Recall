@@ -1,13 +1,19 @@
+import http, { type IncomingMessage, type RequestOptions } from 'node:http';
+import https from 'node:https';
+import type { TcpNetConnectOpts } from 'node:net';
+
+import { HTTP_STATUS } from '../../common/constants/http-status';
 import { LINK_MAX_BYTES, LINK_MAX_REDIRECTS, LINK_TIMEOUT_MS } from '../../common/constants/links';
 import { REDIRECT_STATUSES } from '../../common/constants/network';
 import { ExternalServiceError } from '../../common/errors/http-errors';
-import { ensurePublicAddress } from './public-address';
+import { privateAddresses } from './public-address';
 
 const HTML_CONTENT_TYPE = /^(text\/html|application\/xhtml\+xml)/i;
 const REQUEST_HEADERS = {
   'User-Agent': 'recall-learning-app/1.0 (https://github.com/Kushagra-sharma007/Recall)',
   Accept: 'text/html,application/xhtml+xml',
   'Accept-Language': 'en',
+  'Accept-Encoding': 'identity',
 };
 
 export interface WebPage {
@@ -17,28 +23,50 @@ export interface WebPage {
   readonly body: Buffer;
 }
 
-/** Downloads a public web page. Every redirect is checked too, so it cannot lead inside. */
+/** Downloads a public web page. A link or a redirect to our own network is refused. */
 export async function fetchPage(url: URL): Promise<WebPage> {
   const signal = AbortSignal.timeout(LINK_TIMEOUT_MS);
   let currentUrl = url;
   for (let redirects = 0; redirects <= LINK_MAX_REDIRECTS; redirects += 1) {
-    await ensurePublicAddress(currentUrl);
     const response = await sendRequest(currentUrl, signal);
-    const location = response.headers.get('location');
-    if (!REDIRECT_STATUSES.includes(response.status) || location === null) {
-      return readPage(currentUrl, response);
+    try {
+      const { location } = response.headers;
+      if (!isRedirect(response) || location === undefined) {
+        return await readPage(currentUrl, response);
+      }
+      currentUrl = getRedirectUrl(location, currentUrl);
+    } finally {
+      response.destroy();
     }
-    currentUrl = getRedirectUrl(location, currentUrl);
   }
   throw new ExternalServiceError('Link', 'too many redirects');
 }
 
-async function sendRequest(url: URL, signal: AbortSignal): Promise<Response> {
-  try {
-    return await fetch(url, { headers: REQUEST_HEADERS, redirect: 'manual', signal });
-  } catch (error) {
-    throw toLinkError(error);
-  }
+/**
+ * The learner chooses the address, so private ones are blocked. Node checks the block list when it
+ * connects. A check before the request is not enough, because the name could then lead elsewhere.
+ */
+function sendRequest(url: URL, signal: AbortSignal): Promise<IncomingMessage> {
+  const { request } = url.protocol === 'https:' ? https : http;
+  const options: RequestOptions & Pick<TcpNetConnectOpts, 'blockList'> = {
+    headers: REQUEST_HEADERS,
+    blockList: privateAddresses,
+    // A new connection every time, so one that was opened without the block list is never reused.
+    agent: false,
+    signal,
+  };
+  return new Promise((resolve, reject) => {
+    request(url, options)
+      .on('response', resolve)
+      .on('error', (error) => {
+        reject(toLinkError(error));
+      })
+      .end();
+  });
+}
+
+function isRedirect({ statusCode = 0 }: IncomingMessage): boolean {
+  return REDIRECT_STATUSES.includes(statusCode);
 }
 
 function getRedirectUrl(location: string, currentUrl: URL): URL {
@@ -49,22 +77,22 @@ function getRedirectUrl(location: string, currentUrl: URL): URL {
   return nextUrl;
 }
 
-async function readPage(url: URL, response: Response): Promise<WebPage> {
-  if (!response.ok) {
-    throw new ExternalServiceError('Link', `status ${String(response.status)}`);
+async function readPage(url: URL, response: IncomingMessage): Promise<WebPage> {
+  if (response.statusCode !== HTTP_STATUS.OK) {
+    throw new ExternalServiceError('Link', `status ${String(response.statusCode)}`);
   }
-  const contentType = response.headers.get('content-type') ?? '';
+  const contentType = response.headers['content-type'] ?? '';
   if (!HTML_CONTENT_TYPE.test(contentType)) {
     throw new ExternalServiceError('Link', 'it is not a web page');
   }
   return { url: url.href, contentType, body: await readBody(response) };
 }
 
-async function readBody(response: Response): Promise<Buffer> {
-  const chunks: Uint8Array[] = [];
+async function readBody(response: AsyncIterable<Buffer>): Promise<Buffer> {
+  const chunks: Buffer[] = [];
   let size = 0;
   try {
-    for await (const chunk of response.body ?? []) {
+    for await (const chunk of response) {
       size += chunk.length;
       if (size > LINK_MAX_BYTES) {
         throw new ExternalServiceError('Link', 'the page is too large');

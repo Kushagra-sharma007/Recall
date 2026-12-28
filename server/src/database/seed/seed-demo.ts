@@ -7,9 +7,14 @@ import { connectToDatabase } from '../connection';
 import { readDemoData } from './demo-data';
 import { createDemoTopic } from './demo-topic';
 import { DEMO_ACCOUNT, replaceDemoUser } from './demo-user';
+import { ensureDemoSeedIsAllowed } from './ensure-demo-seed-is-allowed';
 
-/** Run it from the server folder with: npx tsx src/database/seed/seed-demo.ts */
+/**
+ * Run it from the server folder with: npx tsx src/database/seed/seed-demo.ts
+ * It needs ALLOW_DEMO_SEED=true.
+ */
 async function seedDemo(): Promise<void> {
+  ensureDemoSeedIsAllowed(env);
   const { reviewsPerDay, topics } = readDemoData();
   const today = getCalendarDate(new Date(), DEFAULT_SETTINGS.timeZone);
 

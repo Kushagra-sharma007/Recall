@@ -56,4 +56,3 @@ function limitCacheTime<TResult>(work: Promise<TResult>): Promise<TResult> {
     new Error('The source cache did not answer in time'),
   );
 }
-
