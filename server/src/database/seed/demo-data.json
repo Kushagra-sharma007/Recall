@@ -1,0 +1,685 @@
+{
+  "reviewsPerDay": "534627038450276105304820035106204700318002540016030020",
+  "topics": [
+    {
+      "title": "How HTTPS works",
+      "mode": "SINGLE_LESSON",
+      "minutesPerDay": 20,
+      "days": [
+        {
+          "subtopics": [
+            {
+              "title": "Why encryption matters",
+              "minutes": 5
+            },
+            {
+              "title": "Certificates and the handshake",
+              "minutes": 10
+            }
+          ],
+          "completedDaysAgo": 20,
+          "lesson": {
+            "brainDump": "It encrypts the traffic. A certificate shows who the server is.",
+            "overview": "HTTPS is HTTP with encryption. Before any page is sent, the browser and the server agree on a secret key, and a certificate shows who the server is.",
+            "example": "HTTP is a postcard that everybody on the way can read. HTTPS is a sealed envelope.",
+            "commonMistakes": [
+              "Believing that the lock means the website is honest",
+              "Thinking that HTTPS hides which website you visit"
+            ],
+            "sources": [
+              {
+                "title": "HTTPS",
+                "url": "https://en.wikipedia.org/wiki/HTTPS"
+              }
+            ],
+            "keyPoints": [
+              "HTTPS encrypts everything between the browser and the server.",
+              "A certificate, signed by an authority, proves who the server is.",
+              "The handshake uses a public key to agree on a shared secret key.",
+              "The lock in the browser says that the connection is private, not that the website can be trusted."
+            ],
+            "questions": [
+              {
+                "type": "MCQ",
+                "text": "What does HTTPS protect?",
+                "correctOption": "The traffic between browser and server",
+                "wrongOptions": [
+                  "The files on the server",
+                  "The history of the browser",
+                  "The computer against viruses"
+                ],
+                "explanation": "Nobody on the way can read or change the traffic.",
+                "isCovered": true,
+                "reviews": [
+                  {
+                    "daysAgo": 17,
+                    "grade": "CORRECT"
+                  },
+                  {
+                    "daysAgo": 10,
+                    "grade": "PARTIAL"
+                  },
+                  {
+                    "daysAgo": 3,
+                    "grade": "WRONG"
+                  }
+                ]
+              },
+              {
+                "type": "SHORT_ANSWER",
+                "text": "How does the browser know that it talks to the real server?",
+                "modelAnswer": "The server shows a certificate that is signed by a trusted authority.",
+                "answerPoints": ["The server shows a certificate", "A trusted authority signed it"],
+                "explanation": "The browser knows the authorities and checks the signature.",
+                "isCovered": false,
+                "reviews": [
+                  {
+                    "daysAgo": 19,
+                    "grade": "CORRECT"
+                  },
+                  {
+                    "daysAgo": 16,
+                    "grade": "WRONG"
+                  },
+                  {
+                    "daysAgo": 15,
+                    "grade": "CORRECT"
+                  },
+                  {
+                    "daysAgo": 12,
+                    "grade": "CORRECT"
+                  },
+                  {
+                    "daysAgo": 5,
+                    "grade": "WRONG"
+                  },
+                  {
+                    "daysAgo": 4,
+                    "grade": "PARTIAL"
+                  }
+                ],
+                "isStarred": true
+              },
+              {
+                "type": "MCQ",
+                "text": "What do both sides agree on in the TLS handshake?",
+                "correctOption": "A shared secret key",
+                "wrongOptions": [
+                  "A user name",
+                  "The size of the page",
+                  "The address of the server"
+                ],
+                "explanation": "The shared key then encrypts all the traffic, because that is fast.",
+                "isCovered": true,
+                "reviews": [
+                  {
+                    "daysAgo": 17,
+                    "grade": "CORRECT"
+                  },
+                  {
+                    "daysAgo": 10,
+                    "grade": "CORRECT"
+                  }
+                ]
+              },
+              {
+                "type": "SHORT_ANSWER",
+                "text": "What does the lock in the browser not tell you?",
+                "modelAnswer": "It does not tell you that the website is honest or safe, only that the connection is private.",
+                "answerPoints": [
+                  "It does not say that the website is honest",
+                  "It only means that the connection is private"
+                ],
+                "explanation": "A fake shop can have a certificate too.",
+                "isCovered": true,
+                "reviews": [
+                  {
+                    "daysAgo": 17,
+                    "grade": "WRONG"
+                  },
+                  {
+                    "daysAgo": 16,
+                    "grade": "WRONG"
+                  },
+                  {
+                    "daysAgo": 15,
+                    "grade": "PARTIAL"
+                  },
+                  {
+                    "daysAgo": 14,
+                    "grade": "CORRECT"
+                  },
+                  {
+                    "daysAgo": 11,
+                    "grade": "CORRECT"
+                  },
+                  {
+                    "daysAgo": 4,
+                    "grade": "CORRECT"
+                  },
+                  {
+                    "daysAgo": 1,
+                    "grade": "WRONG"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Docker for beginners",
+      "mode": "PLAN",
+      "minutesPerDay": 20,
+      "targetInDays": 1,
+      "days": [
+        {
+          "subtopics": [
+            {
+              "title": "Images and containers",
+              "minutes": 15
+            }
+          ],
+          "completedDaysAgo": 12,
+          "lesson": {
+            "brainDump": "An image is a template, a container is a running one. Containers share the kernel.",
+            "overview": "Docker packs an application together with everything it needs. The package is called an image, and a running copy of it is a container.",
+            "example": "An image is like a recipe, and a container is the cake. From one recipe you can bake many cakes.",
+            "commonMistakes": [
+              "Saving important data only inside a container",
+              "Mixing up an image and a container"
+            ],
+            "sources": [
+              {
+                "title": "Docker (software)",
+                "url": "https://en.wikipedia.org/wiki/Docker_(software)"
+              }
+            ],
+            "keyPoints": [
+              "An image is a template, and a container is a running copy of it.",
+              "Containers share the kernel of the host, so they start much faster than virtual machines.",
+              "A Dockerfile lists the steps that build an image.",
+              "Data in a container is lost when the container is removed, unless it is in a volume."
+            ],
+            "questions": [
+              {
+                "type": "MCQ",
+                "text": "What is a container?",
+                "correctOption": "A running copy of an image",
+                "wrongOptions": [
+                  "A folder with images",
+                  "A virtual computer with its own kernel",
+                  "A list of commands"
+                ],
+                "explanation": "Many containers can be started from the same image.",
+                "isCovered": true,
+                "reviews": [
+                  {
+                    "daysAgo": 9,
+                    "grade": "CORRECT"
+                  }
+                ]
+              },
+              {
+                "type": "SHORT_ANSWER",
+                "text": "Why does a container start faster than a virtual machine?",
+                "modelAnswer": "It shares the kernel of the host and does not start its own operating system.",
+                "answerPoints": [
+                  "It shares the kernel of the host",
+                  "It does not start its own operating system"
+                ],
+                "explanation": "A virtual machine has to start a whole operating system first.",
+                "isCovered": true,
+                "reviews": [
+                  {
+                    "daysAgo": 9,
+                    "grade": "CORRECT"
+                  },
+                  {
+                    "daysAgo": 2,
+                    "grade": "CORRECT"
+                  }
+                ]
+              },
+              {
+                "type": "MCQ",
+                "text": "What is a Dockerfile for?",
+                "correctOption": "It lists the steps that build an image",
+                "wrongOptions": [
+                  "It stops a container",
+                  "It stores the data of a container",
+                  "It shows the logs"
+                ],
+                "explanation": "Docker runs the steps one by one and saves the result as an image.",
+                "isCovered": false,
+                "reviews": [
+                  {
+                    "daysAgo": 11,
+                    "grade": "WRONG"
+                  },
+                  {
+                    "daysAgo": 10,
+                    "grade": "CORRECT"
+                  },
+                  {
+                    "daysAgo": 7,
+                    "grade": "PARTIAL"
+                  },
+                  {
+                    "daysAgo": 4,
+                    "grade": "WRONG"
+                  },
+                  {
+                    "daysAgo": 3,
+                    "grade": "CORRECT"
+                  }
+                ]
+              },
+              {
+                "type": "SHORT_ANSWER",
+                "text": "How do you keep data when a container is removed?",
+                "modelAnswer": "Save it in a volume, because the files of the container are deleted with it.",
+                "answerPoints": ["Use a volume", "The files of a container are deleted with it"],
+                "explanation": "A volume lives outside the container.",
+                "isCovered": true,
+                "reviews": [
+                  {
+                    "daysAgo": 9,
+                    "grade": "PARTIAL"
+                  },
+                  {
+                    "daysAgo": 6,
+                    "grade": "CORRECT"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "subtopics": [
+            {
+              "title": "Writing a Dockerfile",
+              "minutes": 20
+            }
+          ]
+        },
+        {
+          "subtopics": [
+            {
+              "title": "Volumes and networks",
+              "minutes": 20
+            }
+          ]
+        },
+        {
+          "subtopics": [
+            {
+              "title": "Docker Compose",
+              "minutes": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "React useEffect",
+      "mode": "SINGLE_LESSON",
+      "minutesPerDay": 20,
+      "days": [
+        {
+          "subtopics": [
+            {
+              "title": "What an effect is for",
+              "minutes": 10
+            },
+            {
+              "title": "Dependencies and cleanup",
+              "minutes": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Generative AI",
+      "mode": "PLAN",
+      "minutesPerDay": 20,
+      "targetInDays": 9,
+      "days": [
+        {
+          "subtopics": [
+            {
+              "title": "What is Generative AI",
+              "minutes": 15
+            }
+          ],
+          "completedDaysAgo": 8,
+          "lesson": {
+            "brainDump": "It makes new content like text and images. It learns patterns from a lot of data.",
+            "overview": "Generative AI is software that creates new content, such as text, images or code. It learns patterns from a very large number of examples and uses them to produce something new.",
+            "example": "You ask a chatbot for a birthday poem about a cat. It does not look one up. It writes a new one from patterns it has learned.",
+            "commonMistakes": [
+              "Thinking that it looks up answers in a database",
+              "Believing that a fluent answer is always a correct one"
+            ],
+            "sources": [
+              {
+                "title": "Generative artificial intelligence",
+                "url": "https://en.wikipedia.org/wiki/Generative_artificial_intelligence"
+              }
+            ],
+            "keyPoints": [
+              "Generative AI creates new content instead of only sorting or labelling data.",
+              "A model learns patterns from a very large number of examples.",
+              "A foundation model is trained once and then used for many different tasks.",
+              "The output can sound right and still be wrong, which is called a hallucination."
+            ],
+            "questions": [
+              {
+                "type": "MCQ",
+                "text": "What makes generative AI different from a spam filter?",
+                "correctOption": "It creates new content",
+                "wrongOptions": [
+                  "It needs no training data",
+                  "It is always correct",
+                  "It only works with images"
+                ],
+                "explanation": "A spam filter only labels data, while generative AI produces something new.",
+                "isCovered": true,
+                "reviews": [
+                  {
+                    "daysAgo": 5,
+                    "grade": "CORRECT"
+                  }
+                ],
+                "isStarred": true
+              },
+              {
+                "type": "SHORT_ANSWER",
+                "text": "How does a generative model learn to write text?",
+                "modelAnswer": "It reads a very large number of examples and learns the patterns in them.",
+                "answerPoints": [
+                  "It sees a very large number of examples",
+                  "It learns patterns from them"
+                ],
+                "explanation": "The patterns come from the training data.",
+                "isCovered": true,
+                "reviews": [
+                  {
+                    "daysAgo": 5,
+                    "grade": "PARTIAL"
+                  },
+                  {
+                    "daysAgo": 2,
+                    "grade": "CORRECT"
+                  }
+                ]
+              },
+              {
+                "type": "MCQ",
+                "text": "What is a foundation model?",
+                "correctOption": "One large model that is used for many tasks",
+                "wrongOptions": [
+                  "A model for one single task",
+                  "The first version of a chatbot",
+                  "A model without training data"
+                ],
+                "explanation": "The same trained model can write, translate and summarise.",
+                "isCovered": false,
+                "reviews": [
+                  {
+                    "daysAgo": 7,
+                    "grade": "CORRECT"
+                  },
+                  {
+                    "daysAgo": 4,
+                    "grade": "CORRECT"
+                  }
+                ]
+              },
+              {
+                "type": "SHORT_ANSWER",
+                "text": "What is a hallucination of an AI model?",
+                "modelAnswer": "An answer that sounds right but is wrong or made up.",
+                "answerPoints": ["The answer sounds right", "It is wrong or made up"],
+                "explanation": "The model predicts likely words and does not check facts.",
+                "isCovered": false,
+                "reviews": [
+                  {
+                    "daysAgo": 7,
+                    "grade": "WRONG"
+                  },
+                  {
+                    "daysAgo": 6,
+                    "grade": "CORRECT"
+                  },
+                  {
+                    "daysAgo": 3,
+                    "grade": "WRONG"
+                  },
+                  {
+                    "daysAgo": 2,
+                    "grade": "CORRECT"
+                  }
+                ],
+                "isStarred": true
+              }
+            ]
+          }
+        },
+        {
+          "subtopics": [
+            {
+              "title": "How LLMs work",
+              "minutes": 20
+            }
+          ],
+          "completedDaysAgo": 5,
+          "lesson": {
+            "brainDump": "An LLM predicts the next token again and again. Temperature changes how random it is.",
+            "overview": "A large language model writes one small piece at a time. For every piece it calculates which one is most likely to come next, given everything before it.",
+            "example": "The keyboard on your phone suggests the next word. An LLM does the same with far more text and context.",
+            "commonMistakes": [
+              "Thinking that the model plans the whole answer first",
+              "Expecting the same answer every time"
+            ],
+            "sources": [
+              {
+                "title": "Large language model",
+                "url": "https://en.wikipedia.org/wiki/Large_language_model"
+              }
+            ],
+            "keyPoints": [
+              "An LLM writes by predicting the next token again and again.",
+              "Temperature controls how random the choice of the next token is.",
+              "The transformer uses attention to see which words belong together.",
+              "Training builds the model, and inference is using the trained model."
+            ],
+            "questions": [
+              {
+                "type": "MCQ",
+                "text": "How does an LLM write an answer?",
+                "correctOption": "It predicts the next token again and again",
+                "wrongOptions": [
+                  "It copies the best web page",
+                  "It fills in a fixed template",
+                  "It asks another program"
+                ],
+                "explanation": "Every new token is added to the text and the next one is predicted.",
+                "isCovered": true,
+                "reviews": [
+                  {
+                    "daysAgo": 2,
+                    "grade": "CORRECT"
+                  }
+                ]
+              },
+              {
+                "type": "SHORT_ANSWER",
+                "text": "What does the temperature setting of an LLM do?",
+                "modelAnswer": "It controls how random the choice of the next token is, so a low value gives safer answers.",
+                "answerPoints": [
+                  "It controls randomness",
+                  "A low value gives more predictable answers"
+                ],
+                "explanation": "A higher temperature also picks less likely tokens.",
+                "isCovered": true,
+                "reviews": [
+                  {
+                    "daysAgo": 2,
+                    "grade": "PARTIAL"
+                  }
+                ]
+              },
+              {
+                "type": "SHORT_ANSWER",
+                "text": "What is attention in a transformer used for?",
+                "modelAnswer": "It shows the model which words in the text belong together.",
+                "answerPoints": [
+                  "It connects words in the text",
+                  "It shows which ones matter for each other"
+                ],
+                "explanation": "With attention, \"it\" can be linked to the right noun.",
+                "isCovered": false,
+                "reviews": [
+                  {
+                    "daysAgo": 4,
+                    "grade": "WRONG"
+                  },
+                  {
+                    "daysAgo": 3,
+                    "grade": "CORRECT"
+                  }
+                ]
+              },
+              {
+                "type": "MCQ",
+                "text": "What is inference?",
+                "correctOption": "Using a trained model to get an answer",
+                "wrongOptions": [
+                  "Collecting the training data",
+                  "Building the model from examples",
+                  "Checking the answer by hand"
+                ],
+                "explanation": "Training happens before, and inference happens with every question.",
+                "isCovered": false,
+                "reviews": [
+                  {
+                    "daysAgo": 4,
+                    "grade": "CORRECT"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "subtopics": [
+            {
+              "title": "Tokens and context windows",
+              "minutes": 20
+            }
+          ],
+          "completedDaysAgo": 1,
+          "lesson": {
+            "brainDump": "Text is split in tokens. The context window is the limit of tokens. Prompt and answer both count.",
+            "overview": "A model does not read words but tokens, which are small pieces of text. The context window is the number of tokens it can look at in one go.",
+            "example": "A long chat works like a small desk. When new papers arrive, the oldest ones have to go.",
+            "commonMistakes": [
+              "Counting words instead of tokens",
+              "Expecting the model to remember an old chat"
+            ],
+            "sources": [
+              {
+                "title": "Large language model: Tokenization",
+                "url": "https://en.wikipedia.org/wiki/Large_language_model#Tokenization"
+              }
+            ],
+            "keyPoints": [
+              "A token is a small piece of text, often a part of a word.",
+              "The context window is how many tokens the model can see at once.",
+              "The prompt and the answer share the same context window.",
+              "Rare words and other languages need more tokens than common English words."
+            ],
+            "questions": [
+              {
+                "type": "MCQ",
+                "text": "What is a token?",
+                "correctOption": "A small piece of text",
+                "wrongOptions": [
+                  "A whole sentence",
+                  "A password for the model",
+                  "One page of a document"
+                ],
+                "explanation": "Long words are often split into two or more tokens.",
+                "isCovered": true,
+                "reviews": []
+              },
+              {
+                "type": "MCQ",
+                "text": "What does the context window limit?",
+                "correctOption": "How many tokens the model can see at once",
+                "wrongOptions": [
+                  "How many users can chat",
+                  "How long the training takes",
+                  "How many languages it knows"
+                ],
+                "explanation": "Everything outside the window is invisible to the model.",
+                "isCovered": true,
+                "reviews": []
+              },
+              {
+                "type": "SHORT_ANSWER",
+                "text": "Why does a very long prompt leave less room for the answer?",
+                "modelAnswer": "The prompt and the answer share the same context window.",
+                "answerPoints": ["They share the context window", "A long prompt uses up tokens"],
+                "explanation": "Both are counted in tokens.",
+                "isCovered": true,
+                "reviews": []
+              },
+              {
+                "type": "MCQ",
+                "text": "Which text usually needs the most tokens?",
+                "correctOption": "Rare words in another language",
+                "wrongOptions": ["Common English words", "Very short words", "A single full stop"],
+                "explanation": "Common English words are often one token each.",
+                "isCovered": false,
+                "reviews": []
+              }
+            ]
+          }
+        },
+        {
+          "subtopics": [
+            {
+              "title": "Embeddings",
+              "minutes": 10
+            },
+            {
+              "title": "Prompt engineering basics",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "subtopics": [
+            {
+              "title": "Retrieval-augmented generation",
+              "minutes": 20
+            }
+          ]
+        },
+        {
+          "subtopics": [
+            {
+              "title": "Evaluating model output",
+              "minutes": 15
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

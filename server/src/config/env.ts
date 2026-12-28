@@ -21,6 +21,7 @@ const envSchema = z.object({
   GROQ_MODEL: z.string().min(1).default(DEFAULT_GROQ_MODEL),
   TAVILY_API_KEY: z.string().min(1),
   EXA_API_KEY: z.string().optional(),
+  USE_MOCK_PROVIDERS: z.stringbool().default(false),
   // Without these three the app runs without emails.
   SMTP_HOST: z.string().optional(),
   SMTP_USER: z.string().optional(),

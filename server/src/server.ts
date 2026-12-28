@@ -12,6 +12,9 @@ async function startServer(): Promise<void> {
   app.listen(env.PORT, () => {
     console.info(`Server running on http://localhost:${env.PORT}`);
   });
+  if (env.USE_MOCK_PROVIDERS) {
+    console.info('Mock providers are on: every lesson is the same sample');
+  }
   if (notificationService) {
     startEmailJob(notificationService);
   } else {
