@@ -1,4 +1,5 @@
 import { SOURCE_CACHE_TIMEOUT_MS } from '../../common/constants/ai';
+import { normalizeInput } from '../../common/utils/normalize-input';
 import { withTimeLimit } from '../../common/utils/with-time-limit';
 import type { ISearchProvider, SearchResult } from './search-provider';
 import type { CacheKey, ISourceCacheRepository } from './source-cache.repository';
@@ -18,7 +19,7 @@ export class CachedSearchProvider implements ISearchProvider {
   }
 
   async search(query: string): Promise<SearchResult[]> {
-    const key: CacheKey = { query: normalizeQuery(query), provider: this.name };
+    const key: CacheKey = { query: normalizeInput(query), provider: this.name };
     const cachedResults = await this.readCache(key);
     if (cachedResults.length > 0) {
       return cachedResults;
@@ -56,7 +57,3 @@ function limitCacheTime<TResult>(work: Promise<TResult>): Promise<TResult> {
   );
 }
 
-// "How HTTPS works" and "  how  https works " are the same search.
-function normalizeQuery(query: string): string {
-  return query.trim().toLowerCase().replace(/\s+/g, ' ');
-}

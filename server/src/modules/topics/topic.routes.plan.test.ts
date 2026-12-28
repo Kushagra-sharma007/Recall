@@ -10,6 +10,7 @@ const TOPIC_PATH = '/api/topics/topic-1';
 class FakeTopicPlanService implements ITopicPlanService {
   readonly updateTopic = jest.fn(() => Promise.resolve());
   readonly makePlan = jest.fn(() => Promise.resolve());
+  readonly openNextDay = jest.fn(() => Promise.resolve());
 }
 
 describe('PATCH /api/topics/:topicId', () => {
@@ -59,5 +60,18 @@ describe('POST /api/topics/:topicId/plan', () => {
 
     expect(response.status).toBe(409);
     expect(response.body).toMatchObject({ error: { code: ERROR_CODE.CONFLICT } });
+  });
+});
+
+describe('POST /api/topics/:topicId/next-day', () => {
+  it('opens the next day for the logged-in user', async () => {
+    const topicPlanService = new FakeTopicPlanService();
+
+    const response = await request(createTestApp({ topicPlanService })).post(
+      `${TOPIC_PATH}/next-day`,
+    );
+
+    expect(response.status).toBe(204);
+    expect(topicPlanService.openNextDay).toHaveBeenCalledWith(TEST_USER_ID, 'topic-1');
   });
 });

@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode, SubmitEvent } from 'react';
 
-import { AlertDialogCancel, AlertDialogFooter } from '@/components/ui/alert-dialog';
+import { DialogFooter } from '@/components/common/dialog-footer';
+import { AlertDialogCancel } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/features/auth/components/form-alert';
 import type { ApiError } from '@/lib/api-error';
@@ -28,12 +29,12 @@ export function EditQuestionForm({
     >
       {children}
       {error && <FormAlert message={error.message} />}
-      <AlertDialogFooter>
+      <DialogFooter>
         <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
         <Button type="submit" disabled={isPending}>
           {isPending ? 'Saving…' : 'Save changes'}
         </Button>
-      </AlertDialogFooter>
+      </DialogFooter>
     </form>
   );
 }

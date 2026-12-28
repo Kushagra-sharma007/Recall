@@ -1,5 +1,8 @@
 export const DAYS_PER_WEEK = 7;
 
+/** The Today page shows only the first topics. The Topics page has all of them. */
+export const DASHBOARD_TOPIC_COUNT = 5;
+
 /** The same as on the server: the activity calendar ends today. */
 export const ACTIVITY_CALENDAR_DAYS = 365;
 

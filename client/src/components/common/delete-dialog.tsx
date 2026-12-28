@@ -6,12 +6,13 @@ import {
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { FormAlert } from '@/features/auth/components/form-alert';
 import type { ApiError } from '@/lib/api-error';
+
+import { DialogFooter } from './dialog-footer';
 
 interface DeleteDialogProps {
   /** An AlertDialogTrigger, the button that opens the dialog. */
@@ -47,12 +48,16 @@ export function DeleteDialog({
           <AlertDialogDescription className="wrap-anywhere">{description}</AlertDialogDescription>
         </AlertDialogHeader>
         {error && <FormAlert message={error.message} />}
-        <AlertDialogFooter>
+        <DialogFooter>
           <AlertDialogCancel disabled={isPending}>Keep it</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" disabled={isPending} onClick={onDelete}>
+          <AlertDialogAction
+            disabled={isPending}
+            onClick={onDelete}
+            className="bg-danger text-white hover:bg-danger/80"
+          >
             {deleteText}
           </AlertDialogAction>
-        </AlertDialogFooter>
+        </DialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   );

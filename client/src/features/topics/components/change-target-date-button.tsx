@@ -1,13 +1,13 @@
 import { CalendarDays } from 'lucide-react';
 import { type ReactElement, useState } from 'react';
 
+import { DialogFooter } from '@/components/common/dialog-footer';
 import { FutureCalendar } from '@/components/common/future-calendar';
 import {
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
@@ -73,7 +73,7 @@ function TargetDateForm({ topicId, targetDate, onSaved }: TargetDateFormProps): 
         {chosenDate ? `Need by ${formatFullDate(chosenDate)}` : 'No date chosen'}
       </p>
       {update.error && <FormAlert message={update.error.message} />}
-      <AlertDialogFooter>
+      <DialogFooter>
         {targetDate && (
           <RemoveDateButton
             isDisabled={update.isPending}
@@ -91,7 +91,7 @@ function TargetDateForm({ topicId, targetDate, onSaved }: TargetDateFormProps): 
         >
           {update.isPending ? 'Saving…' : 'Save date'}
         </Button>
-      </AlertDialogFooter>
+      </DialogFooter>
     </>
   );
 }

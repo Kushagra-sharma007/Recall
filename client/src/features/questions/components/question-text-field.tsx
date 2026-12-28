@@ -5,12 +5,15 @@ import { cn } from '@/lib/utils';
 
 interface QuestionTextFieldProps extends ComponentProps<'textarea'> {
   label: string;
+  /** Says what the text is used for. */
+  hint?: string;
   error?: string;
 }
 
 /** A text box that grows with its text. */
 export function QuestionTextField({
   label,
+  hint,
   error,
   className,
   ...textareaProps
@@ -21,6 +24,7 @@ export function QuestionTextField({
   return (
     <div className={cn('grid gap-2', className)}>
       <Label htmlFor={fieldId}>{label}</Label>
+      {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
       <textarea
         {...textareaProps}
         id={fieldId}

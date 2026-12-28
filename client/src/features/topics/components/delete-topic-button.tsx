@@ -26,8 +26,8 @@ export function DeleteTopicButton({ topicId, title }: DeleteTopicButtonProps): R
       trigger={
         <AlertDialogTrigger
           className={cn(
-            buttonVariants({ variant: 'ghost', size: 'lg' }),
-            'rounded-full px-4 text-destructive hover:text-destructive',
+            buttonVariants({ variant: 'secondary' }),
+            'h-11 rounded-full border px-5 text-destructive',
           )}
         >
           <Trash2 aria-hidden />

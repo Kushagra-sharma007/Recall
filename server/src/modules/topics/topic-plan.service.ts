@@ -9,6 +9,7 @@ import { moveReviewsBeforeTargetDate } from '../questions/move-reviews-before-ta
 import type { IQuestionRepository } from '../questions/question.repository';
 import type { IUserRepository } from '../users/user.repository';
 import { canBecomePlan } from './can-become-plan';
+import { canOpenEarly } from './can-open-early';
 import { getWaitingDays } from './minutes-per-day-needed';
 import type { IPlanDayRepository } from './plan-day.repository';
 import { ensureTargetDateIsAfter } from './target-date';
@@ -21,6 +22,8 @@ export interface ITopicPlanService {
   updateTopic(userId: string, topicId: string, request: UpdateTopicRequest): Promise<void>;
   /** Spreads the parts of a single lesson over the days of a plan. */
   makePlan(userId: string, topicId: string): Promise<void>;
+  /** Opens the next day of the plan today, for a learner who wants to study more. */
+  openNextDay(userId: string, topicId: string): Promise<void>;
 }
 
 export interface TopicPlanServiceDependencies {
@@ -57,6 +60,7 @@ export class TopicPlanService implements ITopicPlanService {
       if (request.targetDate !== undefined) {
         const { dailyMinutes } = settings;
         await this.changeTargetDate(topic, { targetDate, today, dailyMinutes });
+        await this.returnToDailyPace(topic, dailyMinutes, today);
       }
       if (minutesPerDay !== undefined) {
         await this.changePace(topic, minutesPerDay, today);
@@ -93,12 +97,42 @@ export class TopicPlanService implements ITopicPlanService {
     });
   }
 
+  async openNextDay(userId: string, topicId: string): Promise<void> {
+    const { userRepository, topicRepository, planDayRepository, transactionRunner } =
+      this.dependencies;
+    const { settings } = await userRepository.getById(userId);
+    const today = getCalendarDate(new Date(), settings.timeZone);
+
+    await transactionRunner.run(async () => {
+      await topicRepository.getForUser(topicId, userId);
+      const days = await planDayRepository.getForTopics([topicId]);
+      const nextDay = days.find((day, index) => canOpenEarly(day, days[index - 1], today));
+      if (nextDay === undefined) {
+        throw new ConflictError('The next day of this plan cannot be opened yet');
+      }
+      await planDayRepository.setUnlockDate(topicId, nextDay.dayNumber, today);
+    });
+  }
+
   private async changeTargetDate(topic: Topic, change: TargetDateChange): Promise<void> {
     const { targetDate, today, dailyMinutes } = change;
     await this.dependencies.topicRepository.saveTargetDate(topic.id, targetDate);
     if (targetDate !== undefined) {
       const limits = { targetDate, today, dailyMinutes };
       await moveReviewsBeforeTargetDate(this.dependencies, topic, limits);
+    }
+  }
+
+  /** A faster pace was chosen for the old date, so a new date starts from the daily study time. */
+  private async returnToDailyPace(
+    topic: Topic,
+    dailyMinutes: number,
+    today: CalendarDate,
+  ): Promise<void> {
+    const days = await this.dependencies.planDayRepository.getForTopics([topic.id]);
+    const isFasterPlan = topic.mode === TOPIC_MODE.PLAN && topic.minutesPerDay > dailyMinutes;
+    if (isFasterPlan && getWaitingDays(days).length > 0) {
+      await this.changePace(topic, dailyMinutes, today);
     }
   }
 

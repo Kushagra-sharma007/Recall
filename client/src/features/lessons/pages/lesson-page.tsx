@@ -7,6 +7,7 @@ import { ROUTES } from '@/constants/routes';
 import { NOT_FOUND_CODE, TOPIC_MODE } from '@/constants/topics';
 import { useTopic } from '@/features/topics/hooks/use-topics';
 import type { ApiError } from '@/lib/api-error';
+import { getDraft, hasDraft, saveDraft } from '@/lib/draft-storage';
 
 import { BrainDumpForm } from '../components/brain-dump-form';
 import { BrainDumpResultView } from '../components/brain-dump-result-view';
@@ -21,9 +22,7 @@ export function LessonPage(): ReactElement {
   const { data: topic } = useTopic(topicId);
   const lessonQuery = useLesson({ topicId, dayNumber });
   const [chosenStep, setChosenStep] = useState<LessonStep>();
-  // A lesson that was checked before opens with its result.
-  const firstStep = lessonQuery.data?.brainDump ? LESSON_STEP.CHECK : LESSON_STEP.READ;
-  const step = chosenStep ?? firstStep;
+  const step = chosenStep ?? getFirstStep(lessonQuery.data);
 
   function showStep(newStep: LessonStep): void {
     setChosenStep(newStep);
@@ -52,6 +51,14 @@ export function LessonPage(): ReactElement {
       </main>
     </>
   );
+}
+
+/** A lesson opens at the step where the learner left it. */
+function getFirstStep(lesson: LessonDetail | undefined): LessonStep {
+  if (lesson?.brainDump) {
+    return LESSON_STEP.CHECK;
+  }
+  return lesson && hasDraft(lesson.lessonId) ? LESSON_STEP.WRITE : LESSON_STEP.READ;
 }
 
 interface CurrentStepProps {
@@ -88,7 +95,13 @@ function CurrentStep({ step, lesson, onStepChange, ...finish }: CurrentStepProps
     <LessonView
       lesson={lesson}
       onDone={() => {
-        onStepChange(lesson.brainDump ? LESSON_STEP.CHECK : LESSON_STEP.WRITE);
+        if (lesson.brainDump) {
+          onStepChange(LESSON_STEP.CHECK);
+          return;
+        }
+        // From now on the lesson opens at this step, also when nothing was written yet.
+        saveDraft(lesson.lessonId, getDraft(lesson.lessonId));
+        onStepChange(LESSON_STEP.WRITE);
       }}
     />
   );

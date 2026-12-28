@@ -7,7 +7,6 @@ import type { TopicAnalysis } from '../types';
 interface OutlineRow {
   label: string;
   titles: string[];
-  minutes: number;
 }
 
 /** What the learner will study: one row per day for a plan, one per part for a single lesson. */
@@ -40,7 +39,6 @@ function OutlineItem({ row }: { row: OutlineRow }): ReactElement {
           <span key={title}>{title}</span>
         ))}
       </span>
-      <span className="shrink-0 text-sm/6 text-muted-foreground">{row.minutes} min</span>
     </li>
   );
 }
@@ -49,7 +47,6 @@ function listDays({ days }: TopicAnalysis): OutlineRow[] {
   return days.map((day) => ({
     label: `Day ${day.dayNumber}`,
     titles: day.subtopics.map((subtopic) => subtopic.title),
-    minutes: day.minutes,
   }));
 }
 
@@ -57,6 +54,5 @@ function listParts({ subtopics }: TopicAnalysis): OutlineRow[] {
   return subtopics.map((subtopic, index) => ({
     label: `Part ${index + 1}`,
     titles: [subtopic.title],
-    minutes: subtopic.minutes,
   }));
 }

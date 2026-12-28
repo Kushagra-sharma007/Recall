@@ -48,7 +48,10 @@ function toApiError(error: unknown): ApiError {
       message: UNEXPECTED_RESPONSE_MESSAGE,
     });
   }
-  return new ApiError({ status, ...data.error });
+  const [firstDetail] = data.error.details ?? [];
+  // "Request body is not valid" does not help the learner, but the first detail says what to fix.
+  const message = firstDetail?.message ?? data.error.message;
+  return new ApiError({ status, ...data.error, message });
 }
 
 function isApiErrorBody(data: unknown): data is ApiErrorBody {

@@ -8,6 +8,7 @@ import { ValidationError } from '../errors/http-errors';
 
 const UNEXPECTED_ERROR_MESSAGE = 'Something went wrong';
 const INVALID_JSON_MESSAGE = 'Request body is not valid JSON';
+const INVALID_REQUEST_MESSAGE = 'The request is not valid or is too large';
 // express.json() marks a body it cannot parse with this type
 const JSON_PARSE_FAILED_TYPE = 'entity.parse.failed';
 
@@ -27,11 +28,25 @@ export function errorHandler(
     sendAppError(new ValidationError(INVALID_JSON_MESSAGE), response);
     return;
   }
+  if (isRefusedByExpress(error)) {
+    sendAppError(new ValidationError(INVALID_REQUEST_MESSAGE), response);
+    return;
+  }
   sendUnexpectedError(error, response);
 }
 
 function isInvalidJsonError(error: unknown): boolean {
   return error instanceof SyntaxError && 'type' in error && error.type === JSON_PARSE_FAILED_TYPE;
+}
+
+/** Express gives a status below 500 to a mistake of the client, such as a body that is too large. */
+function isRefusedByExpress(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    'status' in error &&
+    typeof error.status === 'number' &&
+    error.status < HTTP_STATUS.INTERNAL_SERVER_ERROR
+  );
 }
 
 function sendAppError(error: AppError, response: Response): void {

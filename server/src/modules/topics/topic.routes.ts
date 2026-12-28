@@ -18,6 +18,9 @@ export function createTopicRouter(
   const router = Router();
 
   router.use(authenticate);
+  router.post('/existing', validateBody(analyzeTopicRequestSchema), (request, response) =>
+    controller.checkExisting(request, response),
+  );
   router.post(
     '/analyze',
     validateBody(analyzeTopicRequestSchema),
@@ -40,6 +43,9 @@ export function createTopicRouter(
     controller.update(request, response),
   );
   router.post('/:topicId/plan', (request, response) => controller.makePlan(request, response));
+  router.post('/:topicId/next-day', (request, response) =>
+    controller.openNextDay(request, response),
+  );
   router.delete('/:topicId', (request, response) => controller.delete(request, response));
 
   return router;

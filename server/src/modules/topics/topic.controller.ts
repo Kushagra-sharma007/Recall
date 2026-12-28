@@ -10,6 +10,7 @@ import type {
   CheckTargetDateRequest,
   CreatedTopic,
   CreateTopicRequest,
+  ExistingTopicCheck,
   TargetDateCheck,
   TopicAnalysis,
   TopicDetail,
@@ -18,6 +19,11 @@ import type {
 } from './topic.types';
 
 type AnalyzeTopicHttpRequest = Request<Record<string, string>, TopicAnalysis, AnalyzeTopicRequest>;
+type CheckExistingHttpRequest = Request<
+  Record<string, string>,
+  ExistingTopicCheck,
+  AnalyzeTopicRequest
+>;
 type CheckTargetDateHttpRequest = Request<
   Record<string, string>,
   TargetDateCheck,
@@ -43,6 +49,17 @@ export class TopicController {
       request.body.input,
     );
     response.status(HTTP_STATUS.OK).json(analysis);
+  }
+
+  async checkExisting(
+    request: CheckExistingHttpRequest,
+    response: Response<ExistingTopicCheck>,
+  ): Promise<void> {
+    const check = await this.topicService.checkExistingTopic(
+      getAuthenticatedUserId(request),
+      request.body.input,
+    );
+    response.status(HTTP_STATUS.OK).json(check);
   }
 
   async checkTargetDate(
@@ -88,6 +105,14 @@ export class TopicController {
 
   async makePlan(request: OneTopicHttpRequest, response: Response): Promise<void> {
     await this.topicPlanService.makePlan(getAuthenticatedUserId(request), request.params.topicId);
+    response.status(HTTP_STATUS.NO_CONTENT).end();
+  }
+
+  async openNextDay(request: OneTopicHttpRequest, response: Response): Promise<void> {
+    await this.topicPlanService.openNextDay(
+      getAuthenticatedUserId(request),
+      request.params.topicId,
+    );
     response.status(HTTP_STATUS.NO_CONTENT).end();
   }
 

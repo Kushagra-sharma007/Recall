@@ -9,7 +9,10 @@ async function startServer(): Promise<void> {
 
   const { notificationService, ...appDependencies } = createDependencies();
   const app = createApp({ clientUrl: env.CLIENT_URL, ...appDependencies });
-  app.listen(env.PORT, () => {
+  app.listen(env.PORT, (error) => {
+    if (error) {
+      stopWithError(error);
+    }
     console.info(`Server running on http://localhost:${env.PORT}`);
   });
   if (env.USE_MOCK_PROVIDERS) {
@@ -22,7 +25,9 @@ async function startServer(): Promise<void> {
   }
 }
 
-startServer().catch((error: unknown) => {
+function stopWithError(error: unknown): never {
   console.error('Failed to start the server', error);
   process.exit(1);
-});
+}
+
+startServer().catch(stopWithError);

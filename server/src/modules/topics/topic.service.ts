@@ -8,6 +8,7 @@ import type { IQuestionRepository } from '../questions/question.repository';
 import type { IAttemptRepository } from '../reviews/attempt.repository';
 import type { IUserRepository } from '../users/user.repository';
 import { canBecomePlan } from './can-become-plan';
+import { isSameTopic } from './is-same-topic';
 import type { IPlanDayRepository } from './plan-day.repository';
 import { getMinutesPerDayNeeded } from './minutes-per-day-needed';
 import type { ILinkContentRepository } from './link-content.repository';
@@ -17,9 +18,17 @@ import { toTopicDay } from './topic-day';
 import type { ITopicAnalysisRepository } from './topic-analysis.repository';
 import { toTopicSummary } from './topic-summary';
 import type { ITopicRepository } from './topic.repository';
-import type { CreatedTopic, CreateTopicRequest, TopicDetail, TopicSummary } from './topic.types';
+import type {
+  CreatedTopic,
+  CreateTopicRequest,
+  ExistingTopicCheck,
+  TopicDetail,
+  TopicSummary,
+} from './topic.types';
 
 export interface ITopicService {
+  /** Looks for a topic with the same name or link, before the search and the AI are used. */
+  checkExistingTopic(userId: string, input: string): Promise<ExistingTopicCheck>;
   createTopic(userId: string, request: CreateTopicRequest): Promise<CreatedTopic>;
   getTopics(userId: string): Promise<TopicSummary[]>;
   getTopic(userId: string, topicId: string): Promise<TopicDetail>;
@@ -49,6 +58,12 @@ interface NewTopic extends CreateTopicRequest {
 
 export class TopicService implements ITopicService {
   constructor(private readonly dependencies: TopicServiceDependencies) {}
+
+  async checkExistingTopic(userId: string, input: string): Promise<ExistingTopicCheck> {
+    const topics = await this.dependencies.topicRepository.getAllForUser(userId);
+    const topic = topics.find((candidate) => isSameTopic(candidate, input));
+    return topic ? { existingTopic: { topicId: topic.id, title: topic.title } } : {};
+  }
 
   async createTopic(userId: string, request: CreateTopicRequest): Promise<CreatedTopic> {
     const { userRepository, transactionRunner } = this.dependencies;
@@ -84,7 +99,9 @@ export class TopicService implements ITopicService {
       minutesPerDayNeeded: getMinutesPerDayNeeded(planSizer, { topic, days, today }),
       canBecomePlan: canBecomePlan(topic, days),
       sourceUrl: topic.sourceUrl ?? undefined,
-      days: days.map((day) => toTopicDay(day, { brainDumps, today })),
+      days: days.map((day, index) =>
+        toTopicDay(day, { brainDumps, today, previousDay: days[index - 1] }),
+      ),
     };
   }
 

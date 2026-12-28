@@ -19,6 +19,8 @@
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
+  --color-track: var(--track);
+  --color-danger: var(--danger);
   --color-primary-soft: var(--primary-soft);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
@@ -66,6 +68,12 @@
     color-mix(in oklab, var(--primary) 9%, transparent) 50%,
     transparent 70%
   );
+}
+
+/* Blurs the page that scrolls under the fixed header, and fades out below it. */
+@utility header-veil {
+  backdrop-filter: blur(32px);
+  mask-image: linear-gradient(black 60%, transparent);
 }
 
 @utility side-dots {
@@ -130,6 +138,8 @@
   --accent: #1a1d26;
   --accent-foreground: #ebeae5;
   --destructive: #fe7a8a;
+  --danger: #c93545;
+  --track: #2f3440;
   --border: #24272e;
   --input: #24272e;
   --ring: #e8b34b;
@@ -150,6 +160,7 @@
     @apply bg-background text-foreground;
   }
   html {
+    color-scheme: dark;
     @apply font-sans;
   }
   h1,

@@ -1,7 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { ReactElement } from 'react';
-import { useForm } from 'react-hook-form';
+import { Plus } from 'lucide-react';
+import { type ReactElement, useState } from 'react';
+import { useForm, type UseFormReturn } from 'react-hook-form';
 
+import { Button } from '@/components/ui/button';
 import { MAX_ANSWER_POINTS, QUESTION_TYPE } from '@/constants/questions';
 
 import { useEditQuestion } from '../hooks/use-edit-question';
@@ -17,13 +19,13 @@ interface EditShortAnswerFormProps {
 
 export function EditShortAnswerForm({ question, onSaved }: EditShortAnswerFormProps): ReactElement {
   const editing = useEditQuestion();
-  const defaultValues = toFormValues(question);
-  const { register, handleSubmit, formState } = useForm<ShortAnswerContent>({
+  const form = useForm<ShortAnswerContent>({
     resolver: zodResolver(shortAnswerFormSchema),
-    defaultValues,
+    defaultValues: toFormValues(question),
   });
-  const { errors } = formState;
-  const submit = handleSubmit((content) => {
+  const { register } = form;
+  const { errors } = form.formState;
+  const submit = form.handleSubmit((content) => {
     editing.mutate({ questionId: question.questionId, content }, { onSuccess: onSaved });
   });
 
@@ -32,28 +34,53 @@ export function EditShortAnswerForm({ question, onSaved }: EditShortAnswerFormPr
       <QuestionTextField label="Question" error={errors.text?.message} {...register('text')} />
       <QuestionTextField
         label="Model answer"
+        hint="The right answer you see after a review."
         error={errors.modelAnswer?.message}
         {...register('modelAnswer')}
       />
-      <fieldset className="grid grid-cols-1 gap-3">
-        <legend className="mb-3 text-sm text-muted-foreground">
-          Your answers are checked against these points
-        </legend>
-        {defaultValues.answerPoints.map((_point, index) => (
-          <QuestionTextField
-            key={index}
-            label={`Point ${index + 1}`}
-            error={errors.answerPoints?.[index]?.message}
-            {...register(`answerPoints.${index}`)}
-          />
-        ))}
-      </fieldset>
-      <QuestionTextField
-        label="Explanation"
-        error={errors.explanation?.message}
-        {...register('explanation')}
-      />
+      <AnswerPointFields form={form} />
     </EditQuestionForm>
+  );
+}
+
+interface AnswerPointFieldsProps {
+  form: UseFormReturn<ShortAnswerContent>;
+}
+
+function AnswerPointFields({ form }: AnswerPointFieldsProps): ReactElement {
+  const points = form.getValues('answerPoints');
+  const { errors } = form.formState;
+  const [shownCount, setShownCount] = useState(points.filter((point) => point !== '').length);
+
+  return (
+    <fieldset className="grid grid-cols-1 gap-3">
+      <legend className="mb-3 grid gap-1 text-sm">
+        <span className="font-medium">What a full answer must mention</span>
+        <span className="text-muted-foreground">
+          Your answers are graded by these points, so keep them in line with the model answer.
+        </span>
+      </legend>
+      {points.slice(0, shownCount).map((_point, index) => (
+        <QuestionTextField
+          key={index}
+          label={`Point ${index + 1}`}
+          error={errors.answerPoints?.[index]?.message}
+          {...form.register(`answerPoints.${index}`)}
+        />
+      ))}
+      {shownCount < MAX_ANSWER_POINTS && (
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setShownCount(shownCount + 1);
+          }}
+          className="justify-self-start text-primary hover:text-primary"
+        >
+          <Plus aria-hidden />
+          Add a point
+        </Button>
+      )}
+    </fieldset>
   );
 }
 

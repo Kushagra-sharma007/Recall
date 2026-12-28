@@ -50,7 +50,7 @@ function WeekDot({ day, isToday }: { day: WeekDay; isToday: boolean }): ReactEle
         aria-hidden
         className={cn(
           'size-6 rounded-full',
-          isStudied ? 'bg-primary' : 'bg-secondary',
+          isStudied ? 'bg-primary' : 'bg-track',
           isToday && !isStudied && 'border-2 border-dashed border-primary bg-transparent',
         )}
       />

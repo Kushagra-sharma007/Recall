@@ -20,17 +20,17 @@ export function TopicSearchBox({ isLoading, onSubmit }: TopicSearchBoxProps): Re
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-3 rounded-full border bg-card p-2 pl-5"
+        className="flex items-center gap-3 rounded-full border bg-card p-2 pl-4 sm:pl-5"
       >
         <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
         <TopicInput value={topic} onChange={setTopic} />
         <Button
           type="submit"
           disabled={isLoading || !topic.trim()}
-          className="h-11 rounded-full px-6"
+          className="h-11 rounded-full px-4 sm:px-6"
         >
           {isLoading ? 'Working…' : 'Analyze'}
           <ArrowRight data-icon="inline-end" />

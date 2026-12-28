@@ -25,7 +25,7 @@ export function FutureCalendar({ value, onPick }: FutureCalendarProps): ReactEle
       onSelect={(date) => {
         onPick(toCalendarDate(date));
       }}
-      className="[--cell-size:--spacing(9)]"
+      className="bg-transparent [--cell-size:--spacing(9)]"
     />
   );
 }

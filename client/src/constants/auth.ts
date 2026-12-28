@@ -1,2 +1,3 @@
 export const PASSWORD_MIN_LENGTH = 8;
-export const PASSWORD_MAX_LENGTH = 72;
+/** The server's hash ignores everything after 72 bytes. */
+export const PASSWORD_MAX_BYTES = 72;

@@ -2,7 +2,7 @@ import { ACTIVITY_LEVEL_MIN_COUNTS } from '@/constants/dashboard';
 
 /** From a day without activity to a very active one. */
 export const ACTIVITY_COLORS = [
-  'bg-secondary',
+  'bg-track',
   'bg-primary/25',
   'bg-primary/50',
   'bg-primary/75',

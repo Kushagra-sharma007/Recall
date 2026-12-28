@@ -41,7 +41,7 @@ function SessionTime({ session }: { session: TodaySession }): ReactElement {
 
   return (
     <div className="grid gap-3">
-      <div aria-hidden className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-secondary">
+      <div aria-hidden className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-track">
         <span className="rounded-full bg-primary" style={{ width: getWidth(reviewMinutes) }} />
         <span className="rounded-full bg-plan" style={{ width: getWidth(lessonMinutes) }} />
       </div>
@@ -59,9 +59,9 @@ function SessionTime({ session }: { session: TodaySession }): ReactElement {
         )}
         <p className="ml-auto">
           <span className="font-semibold text-foreground">
-            {Math.ceil(estimatedMinutes)} of {dailyMinutes}
+            About {Math.ceil(estimatedMinutes)} min
           </span>{' '}
-          minutes
+          · your daily limit is {dailyMinutes}
         </p>
       </div>
     </div>

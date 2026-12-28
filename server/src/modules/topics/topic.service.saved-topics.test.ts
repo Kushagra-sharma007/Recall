@@ -144,9 +144,16 @@ describe('TopicService.getTopic', () => {
         status: PLAN_DAY_STATUS.COMPLETED,
         minutes: 15,
         subtopics: [WHAT_IS_IT],
+        canOpenEarly: false,
         recall: { covered: 1, total: 2 },
       },
-      { dayNumber: 2, status: PLAN_DAY_STATUS.AVAILABLE, minutes: 15, subtopics: [WHAT_IS_IT] },
+      {
+        dayNumber: 2,
+        status: PLAN_DAY_STATUS.AVAILABLE,
+        minutes: 15,
+        subtopics: [WHAT_IS_IT],
+        canOpenEarly: false,
+      },
     ]);
   });
 

@@ -5,12 +5,20 @@ import type {
   CheckTargetDateRequest,
   CreatedTopic,
   CreateTopicRequest,
+  ExistingTopicCheck,
   TargetDateCheck,
   TopicAnalysis,
   TopicDetail,
   TopicSummary,
   UpdateTopicRequest,
 } from './types';
+
+export async function checkExistingTopic(
+  request: AnalyzeTopicRequest,
+): Promise<ExistingTopicCheck> {
+  const response = await apiClient.post<ExistingTopicCheck>('/topics/existing', request);
+  return response.data;
+}
 
 export async function analyzeTopic(request: AnalyzeTopicRequest): Promise<TopicAnalysis> {
   const response = await apiClient.post<TopicAnalysis>('/topics/analyze', request);
@@ -43,6 +51,10 @@ export async function updateTopic(topicId: string, request: UpdateTopicRequest):
 
 export async function makePlan(topicId: string): Promise<void> {
   await apiClient.post(`/topics/${topicId}/plan`);
+}
+
+export async function openNextDay(topicId: string): Promise<void> {
+  await apiClient.post(`/topics/${topicId}/next-day`);
 }
 
 export async function deleteTopic(topicId: string): Promise<void> {

@@ -43,7 +43,6 @@ export function StartActions({
           Just one lesson
         </Button>
       )}
-      {isPlan && <p className="text-center text-sm text-muted-foreground">Day 1 is ready today</p>}
     </div>
   );
 }

@@ -57,7 +57,15 @@ const TOPIC_SUMMARY: TopicSummary = {
 const TOPIC_DETAIL: TopicDetail = {
   ...TOPIC_SUMMARY,
   canBecomePlan: false,
-  days: [{ dayNumber: 1, status: PLAN_DAY_STATUS.AVAILABLE, minutes: 15, subtopics: [SUBTOPIC] }],
+  days: [
+    {
+      dayNumber: 1,
+      status: PLAN_DAY_STATUS.AVAILABLE,
+      minutes: 15,
+      subtopics: [SUBTOPIC],
+      canOpenEarly: false,
+    },
+  ],
 };
 
 class FakeTopicAnalysisService implements ITopicAnalysisService {
@@ -70,6 +78,7 @@ class FakeTopicService implements ITopicService {
   readonly getTopics = jest.fn(() => Promise.resolve([TOPIC_SUMMARY]));
   readonly getTopic = jest.fn(() => Promise.resolve(TOPIC_DETAIL));
   readonly deleteTopic = jest.fn(() => Promise.resolve());
+  readonly checkExistingTopic = jest.fn(() => Promise.resolve({}));
 }
 
 describe('POST /api/topics/analyze', () => {

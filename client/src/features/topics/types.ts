@@ -19,6 +19,16 @@ export interface AnalyzeTopicRequest {
   input: string;
 }
 
+export interface ExistingTopic {
+  topicId: string;
+  title: string;
+}
+
+export interface ExistingTopicCheck {
+  /** Present only when the learner already has this topic. */
+  existingTopic?: ExistingTopic;
+}
+
 /** The plan for one choice of minutes per day. */
 export interface PlanPreview {
   minutesPerDay: number;
@@ -87,6 +97,8 @@ export interface TopicDay extends SizedDay {
   unlockDate?: string;
   /** Set when a low score added a revision day after this day. */
   revisionDate?: string;
+  /** True when the learner may study this locked day before its date. */
+  canOpenEarly: boolean;
   /** Missing until the learner has written what they remember. */
   recall?: DayRecall;
 }

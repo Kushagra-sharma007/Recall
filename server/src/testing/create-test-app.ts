@@ -32,6 +32,7 @@ import { TopicController } from '../modules/topics/topic.controller';
 import type { ITopicService } from '../modules/topics/topic.service';
 import type {
   CreatedTopic,
+  ExistingTopicCheck,
   TargetDateCheck,
   TopicAnalysis,
   TopicDetail,
@@ -74,6 +75,10 @@ class UnusedBrainDumpService implements IBrainDumpService {
 }
 
 class UnusedTopicService implements ITopicService {
+  checkExistingTopic(): Promise<ExistingTopicCheck> {
+    return Promise.reject(new Error('checkExistingTopic is not used in this test'));
+  }
+
   createTopic(): Promise<CreatedTopic> {
     return Promise.reject(new Error('createTopic is not used in this test'));
   }
@@ -108,6 +113,10 @@ class UnusedTopicPlanService implements ITopicPlanService {
 
   makePlan(): Promise<void> {
     return Promise.reject(new Error('makePlan is not used in this test'));
+  }
+
+  openNextDay(): Promise<void> {
+    return Promise.reject(new Error('openNextDay is not used in this test'));
   }
 }
 

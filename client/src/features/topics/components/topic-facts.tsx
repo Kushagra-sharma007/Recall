@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { MemoryBar } from '@/components/common/memory-bar';
 import { TOPIC_MODE } from '@/constants/topics';
 import type { QuestionDetail } from '@/features/questions/types';
+import { getMemoryLevel, MEMORY_LEVEL_LOOK } from '@/lib/memory-level';
 
 import { getProgressText } from '../progress-text';
 import type { TopicDetail } from '../types';
@@ -19,11 +20,7 @@ export function TopicFacts({ topic, questions }: TopicFactsProps): ReactElement 
 
   return (
     <div className="grid gap-6 empty:hidden md:auto-cols-fr md:grid-flow-col">
-      {firstQuestion && (
-        <FactCard title="Memory" value={`${firstQuestion.topicMemoryPercent}%`}>
-          <MemoryBar percent={firstQuestion.topicMemoryPercent} />
-        </FactCard>
-      )}
+      {firstQuestion && <MemoryCard percent={firstQuestion.topicMemoryPercent} />}
       {topic.mode === TOPIC_MODE.PLAN && (
         <FactCard title="Plan progress" value={getProgressText(topic)}>
           <ProgressBar completedDays={topic.completedDays} totalDays={topic.totalDays} />
@@ -35,6 +32,14 @@ export function TopicFacts({ topic, questions }: TopicFactsProps): ReactElement 
         </FactCard>
       )}
     </div>
+  );
+}
+
+function MemoryCard({ percent }: { percent: number }): ReactElement {
+  return (
+    <FactCard title="Memory" value={`${percent}%`}>
+      <MemoryBar percent={percent} label={MEMORY_LEVEL_LOOK[getMemoryLevel(percent)].text} />
+    </FactCard>
   );
 }
 
