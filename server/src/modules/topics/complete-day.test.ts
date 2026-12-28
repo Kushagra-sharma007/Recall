@@ -43,6 +43,17 @@ describe('completeDay', () => {
     ]);
   });
 
+  it('leaves out the revision day when the plan would end after the target date', async () => {
+    const { planDayRepository, request } = await setUpDays(TOPIC_MODE.PLAN);
+    const topic = { ...request.topic, targetDate: '2026-12-29' };
+
+    await completeDay(planDayRepository, { ...request, topic, scorePercent: 20 });
+
+    const [first, second] = planDayRepository.days;
+    expect(first).toMatchObject({ status: COMPLETED, revisionDate: undefined });
+    expect(second).toMatchObject({ status: LOCKED, unlockDate: '2026-12-28' });
+  });
+
   it('never adds a revision day to a single lesson', async () => {
     const { planDayRepository, request } = await setUpDays(TOPIC_MODE.SINGLE_LESSON);
 

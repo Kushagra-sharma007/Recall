@@ -21,7 +21,13 @@ export async function completeDay(
     await planDayRepository.complete(id);
     return;
   }
-  const { revisionDate, unlockDate } = scheduleNextDay(scorePercent, today);
+  const days = await planDayRepository.getForTopics([topic.id]);
+  const { revisionDate, unlockDate } = scheduleNextDay({
+    scorePercent,
+    today,
+    daysLeft: days.filter((day) => day.dayNumber > dayNumber).length,
+    targetDate: topic.targetDate ?? undefined,
+  });
   await planDayRepository.complete(id, revisionDate);
   await planDayRepository.setUnlockDate(topic.id, dayNumber + 1, unlockDate);
 }
