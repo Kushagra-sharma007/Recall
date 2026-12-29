@@ -1,12 +1,11 @@
-import http, { type IncomingMessage, type RequestOptions } from 'node:http';
+import http, { type IncomingMessage } from 'node:http';
 import https from 'node:https';
-import type { TcpNetConnectOpts } from 'node:net';
 
 import { HTTP_STATUS } from '../../common/constants/http-status';
 import { LINK_MAX_BYTES, LINK_MAX_REDIRECTS, LINK_TIMEOUT_MS } from '../../common/constants/links';
 import { REDIRECT_STATUSES } from '../../common/constants/network';
 import { ExternalServiceError } from '../../common/errors/http-errors';
-import { privateAddresses } from './public-address';
+import { isPrivateHost, lookupPublicAddress } from './public-address';
 
 const HTML_CONTENT_TYPE = /^(text\/html|application\/xhtml\+xml)/i;
 const REQUEST_HEADERS = {
@@ -28,6 +27,7 @@ export async function fetchPage(url: URL): Promise<WebPage> {
   const signal = AbortSignal.timeout(LINK_TIMEOUT_MS);
   let currentUrl = url;
   for (let redirects = 0; redirects <= LINK_MAX_REDIRECTS; redirects += 1) {
+    refusePrivateHost(currentUrl);
     const response = await sendRequest(currentUrl, signal);
     try {
       const { location } = response.headers;
@@ -42,16 +42,22 @@ export async function fetchPage(url: URL): Promise<WebPage> {
   throw new ExternalServiceError('Link', 'too many redirects');
 }
 
+function refusePrivateHost(url: URL): void {
+  if (isPrivateHost(url)) {
+    throw new ExternalServiceError('Link', 'the address is private');
+  }
+}
+
 /**
- * The learner chooses the address, so private ones are blocked. Node checks the block list when it
- * connects. A check before the request is not enough, because the name could then lead elsewhere.
+ * The learner chooses the address, so private ones are refused. Do not use the blockList option of
+ * Node for this: https.request ignores it.
  */
 function sendRequest(url: URL, signal: AbortSignal): Promise<IncomingMessage> {
   const { request } = url.protocol === 'https:' ? https : http;
-  const options: RequestOptions & Pick<TcpNetConnectOpts, 'blockList'> = {
+  const options = {
     headers: REQUEST_HEADERS,
-    blockList: privateAddresses,
-    // A new connection every time, so one that was opened without the block list is never reused.
+    lookup: lookupPublicAddress,
+    // A new connection every time, so one that was opened without the check is never reused.
     agent: false,
     signal,
   };

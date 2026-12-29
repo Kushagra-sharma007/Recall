@@ -6,7 +6,7 @@ import { ExternalServiceError } from '../../common/errors/http-errors';
 import { fetchPage } from './fetch-page';
 
 // The test website runs on this computer, which is blocked otherwise.
-jest.mock('./public-address', () => ({ privateAddresses: undefined }));
+jest.mock('./public-address', () => ({ isPrivateHost: () => false }));
 
 const HTML = { 'content-type': 'text/html; charset=utf-8' };
 const answerRequest: jest.MockedFunction<RequestListener> = jest.fn();
