@@ -15,6 +15,7 @@ import { TopicBadges } from '../components/topic-badges';
 import { TopicDaysCard } from '../components/topic-days-card';
 import { TopicFacts } from '../components/topic-facts';
 import { TopicQuestions } from '../components/topic-questions';
+import { TopicSkeleton } from '../components/topic-skeleton';
 import { TopicSourceLink } from '../components/topic-source-link';
 import { useTopic } from '../hooks/use-topics';
 import type { TopicDetail } from '../types';
@@ -34,11 +35,7 @@ function TopicContent({ topicId }: { topicId: string }): ReactElement {
   const topicQuery = useTopic(topicId);
 
   if (topicQuery.isPending) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        Loading the topic…
-      </p>
-    );
+    return <TopicSkeleton />;
   }
   if (topicQuery.isError) {
     return topicQuery.error.code === NOT_FOUND_CODE ? (

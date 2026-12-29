@@ -4,6 +4,7 @@ import { LoadError } from '@/components/common/load-error';
 
 import { SaveStatus } from '../components/save-status';
 import { SettingsCards } from '../components/settings-cards';
+import { SettingsSkeleton } from '../components/settings-skeleton';
 import { useSettings } from '../hooks/use-settings';
 import { useUpdateSettings } from '../hooks/use-update-settings';
 import type { Settings } from '../types';
@@ -22,7 +23,7 @@ function SettingsContent(): ReactElement {
   const updateMutation = useUpdateSettings();
 
   if (settingsQuery.isPending) {
-    return <p className="mt-8 text-muted-foreground">Loading your settings…</p>;
+    return <SettingsSkeleton />;
   }
   if (settingsQuery.isError) {
     return (

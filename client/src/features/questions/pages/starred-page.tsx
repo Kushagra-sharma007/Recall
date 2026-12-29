@@ -1,8 +1,11 @@
 import { type ReactElement, useState } from 'react';
 
 import { LoadError } from '@/components/common/load-error';
+import { LoadingSkeleton, SkeletonBox, SkeletonRepeat } from '@/components/common/loading-skeleton';
+import { LOADING_COUNT } from '@/constants/loading';
 
 import { QuestionList } from '../components/question-list';
+import { QuestionListSkeleton } from '../components/question-list-skeleton';
 import { TopicFilter } from '../components/topic-filter';
 import { useStarredQuestions } from '../hooks/use-starred-questions';
 import type { QuestionDetail } from '../types';
@@ -25,11 +28,7 @@ function StarredContent(): ReactElement {
   const starredQuery = useStarredQuestions();
 
   if (starredQuery.isPending) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        Loading your starred questions…
-      </p>
-    );
+    return <StarredSkeleton />;
   }
   if (starredQuery.isError) {
     return (
@@ -40,6 +39,19 @@ function StarredContent(): ReactElement {
     return <NoStarredQuestions />;
   }
   return <StarredQuestions questions={starredQuery.data} />;
+}
+
+function StarredSkeleton(): ReactElement {
+  return (
+    <LoadingSkeleton label="Loading your starred questions…" className="grid grid-cols-1 gap-5">
+      <div className="flex flex-wrap gap-2">
+        <SkeletonRepeat count={LOADING_COUNT.FILTER_CHOICES}>
+          <SkeletonBox className="h-9.5 w-32 rounded-full" />
+        </SkeletonRepeat>
+      </div>
+      <QuestionListSkeleton />
+    </LoadingSkeleton>
+  );
 }
 
 function StarredQuestions({ questions }: { questions: readonly QuestionDetail[] }): ReactElement {

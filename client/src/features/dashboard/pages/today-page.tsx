@@ -10,6 +10,7 @@ import { DashboardHeader } from '../components/dashboard-header';
 import { DashboardTopics } from '../components/dashboard-topics';
 import { StarredCard } from '../components/starred-card';
 import { StreakCard } from '../components/streak-card';
+import { TodaySkeleton } from '../components/today-skeleton';
 import { useDashboard } from '../hooks/use-dashboard';
 import type { Dashboard } from '../types';
 
@@ -23,11 +24,7 @@ export function TodayPage(): ReactElement {
   }
 
   if (sessionQuery.isFetching || sessionQuery.isPending || dashboardQuery.isPending) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        Loading your day…
-      </p>
-    );
+    return <TodaySkeleton />;
   }
   if (sessionQuery.isError) {
     return <LoadError message={sessionQuery.error.message} onRetry={loadAgain} />;

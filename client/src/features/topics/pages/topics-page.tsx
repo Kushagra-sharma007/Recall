@@ -7,6 +7,7 @@ import { ROUTES } from '@/constants/routes';
 import { cn } from '@/lib/utils';
 
 import { TopicCard } from '../components/topic-card';
+import { TopicsSkeleton } from '../components/topics-skeleton';
 import { useTopics } from '../hooks/use-topics';
 
 export function TopicsPage(): ReactElement {
@@ -22,11 +23,7 @@ function TopicsContent(): ReactElement {
   const topicsQuery = useTopics();
 
   if (topicsQuery.isPending) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        Loading your topics…
-      </p>
-    );
+    return <TopicsSkeleton />;
   }
   if (topicsQuery.isError) {
     return (

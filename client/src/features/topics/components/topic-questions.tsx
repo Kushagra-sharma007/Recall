@@ -4,6 +4,7 @@ import { generatePath } from 'react-router';
 
 import { CardHeader, CardLink } from '@/components/common/card-header';
 import { LoadError } from '@/components/common/load-error';
+import { LoadingSkeleton } from '@/components/common/loading-skeleton';
 import { QUESTION_TYPE_TEXT, TOPIC_QUESTIONS_SHOWN } from '@/constants/questions';
 import { ROUTES } from '@/constants/routes';
 import { StarToggle } from '@/features/questions/components/star-toggle';
@@ -11,6 +12,8 @@ import type { QuestionDetail } from '@/features/questions/types';
 import { useToday } from '@/features/settings/hooks/use-today';
 import type { ApiError } from '@/lib/api-error';
 import { formatUpcomingDay } from '@/lib/calendar-date';
+
+import { QuestionPreviewsSkeleton } from './question-previews-skeleton';
 
 interface TopicQuestionsProps {
   topicId: string;
@@ -31,9 +34,9 @@ export function TopicQuestions({ topicId, questionsQuery }: TopicQuestionsProps)
         )}
       </CardHeader>
       {isPending && (
-        <p role="status" className="text-muted-foreground">
-          Loading the questions…
-        </p>
+        <LoadingSkeleton label="Loading the questions…">
+          <QuestionPreviewsSkeleton />
+        </LoadingSkeleton>
       )}
       {error && <LoadError message={error.message} onRetry={() => void refetch()} />}
       {questionsQuery.data?.length === 0 && (
