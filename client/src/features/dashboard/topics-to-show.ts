@@ -9,6 +9,8 @@ export function getTopicsToShow(topics: readonly DashboardTopic[]): DashboardTop
     .slice(0, DASHBOARD_TOPIC_COUNT);
 }
 
-function needsAttention({ dueCount, minutesPerDayNeeded }: DashboardTopic): boolean {
-  return dueCount > 0 || minutesPerDayNeeded !== undefined;
+function needsAttention(topic: DashboardTopic): boolean {
+  const isBehindSchedule =
+    topic.minutesPerDayNeeded !== undefined || topic.lateOpenDate !== undefined;
+  return topic.dueCount > 0 || isBehindSchedule;
 }

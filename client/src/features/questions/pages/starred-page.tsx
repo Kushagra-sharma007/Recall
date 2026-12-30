@@ -3,6 +3,7 @@ import { type ReactElement, useState } from 'react';
 import { LoadError } from '@/components/common/load-error';
 import { LoadingSkeleton, SkeletonBox, SkeletonRepeat } from '@/components/common/loading-skeleton';
 import { LOADING_COUNT } from '@/constants/loading';
+import { usePageTitle } from '@/lib/use-page-title';
 
 import { QuestionList } from '../components/question-list';
 import { QuestionListSkeleton } from '../components/question-list-skeleton';
@@ -11,6 +12,8 @@ import { useStarredQuestions } from '../hooks/use-starred-questions';
 import type { QuestionDetail } from '../types';
 
 export function StarredPage(): ReactElement {
+  usePageTitle('Starred questions');
+
   return (
     <section className="grid grid-cols-1 gap-8">
       <header className="grid gap-3">

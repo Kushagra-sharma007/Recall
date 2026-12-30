@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { LoadError } from '@/components/common/load-error';
 import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
+import { usePageTitle } from '@/lib/use-page-title';
 import { cn } from '@/lib/utils';
 
 import { ReviewSession } from '../components/review-session';
@@ -11,6 +12,7 @@ import { SessionSkeleton } from '../components/session-skeleton';
 import { useTodaySession } from '../hooks/use-today-session';
 
 export function SessionPage(): ReactElement {
+  usePageTitle('Review session');
   const { data: session, error, isFetching, refetch } = useTodaySession();
 
   if (isFetching) {

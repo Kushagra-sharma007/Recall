@@ -15,7 +15,14 @@ describe('MockProvider', () => {
   });
 
   it('gives the fixed lesson', async () => {
-    const content = { title: TOPIC, topic: TOPIC, subtopics: ['Images'], searchQuery: TOPIC };
+    const content = {
+      title: TOPIC,
+      topic: TOPIC,
+      subtopics: ['Images'],
+      searchQuery: TOPIC,
+      learnedKeyPoints: [],
+      laterSubtopics: [],
+    };
 
     await expect(generateLesson(llm, content, [])).resolves.toEqual(MOCK_LESSON);
   });

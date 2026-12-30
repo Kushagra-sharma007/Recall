@@ -20,7 +20,7 @@ import {
   listSourceLinks,
 } from './find-lesson-sources';
 import { generateLesson } from './generate-lesson';
-import { getLessonContent, type LessonContent } from './lesson-content';
+import { getLessonContent, type OtherDays } from './lesson-content';
 import type { LessonRecord } from './lesson.model';
 import type { ILessonRepository, Lesson } from './lesson.repository';
 import type { LessonDetail, OpenLessonRequest } from './lesson.types';
@@ -58,7 +58,7 @@ export class LessonService implements ILessonService {
     }
     const { today } = await getLearnerToday(userRepository, userId);
     ensureDayIsUnlocked(day, today);
-    const writtenLesson = await this.writeLesson(topic, getLessonContent(topic, day));
+    const writtenLesson = await this.writeLesson(topic, day);
     return toLessonDetail(await this.saveLesson(topic, day, writtenLesson));
   }
 
@@ -73,24 +73,38 @@ export class LessonService implements ILessonService {
     return { ...toLessonDetail(lesson), brainDump: toBrainDumpResult(brainDump, questions) };
   }
 
-  private writeLesson(topic: Topic, content: LessonContent): Promise<WrittenLesson> {
+  private writeLesson(topic: Topic, day: PlanDay): Promise<WrittenLesson> {
     return withTimeLimit(
-      this.writeLessonFromSources(topic, content),
+      this.writeLessonFromSources(topic, day),
       LESSON_TIME_LIMIT_MS,
       new ExternalServiceError('Lesson', 'this is taking too long, please try again'),
     );
   }
 
-  private async writeLessonFromSources(
-    topic: Topic,
-    content: LessonContent,
-  ): Promise<WrittenLesson> {
+  private async writeLessonFromSources(topic: Topic, day: PlanDay): Promise<WrittenLesson> {
+    const content = getLessonContent(topic, day);
     const sources = await findLessonSources(this.dependencies, topic, content);
-    const lesson = await generateLesson(this.dependencies.llmProvider, content, sources);
+    const lesson = await generateLesson(
+      this.dependencies.llmProvider,
+      { ...content, ...(await this.getOtherDays(day)) },
+      sources,
+    );
     return {
       title: content.title,
       ...lesson,
       sources: listSourceLinks(sources),
+    };
+  }
+
+  private async getOtherDays({ topicId, dayNumber }: PlanDay): Promise<OtherDays> {
+    const { planDayRepository, lessonRepository } = this.dependencies;
+    const lessons = await lessonRepository.getForTopic(topicId);
+    const days = await planDayRepository.getForTopics([topicId]);
+    return {
+      learnedKeyPoints: lessons.flatMap((lesson) => lesson.keyPoints),
+      laterSubtopics: days
+        .filter((day) => day.dayNumber > dayNumber)
+        .flatMap((day) => day.subtopics.map((subtopic) => subtopic.title)),
     };
   }
 

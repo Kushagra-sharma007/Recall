@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import type { ReactElement } from 'react';
 
+import { TopicTitle } from '@/components/common/topic-title';
 import { TOPIC_MODE } from '@/constants/topics';
 import { FormAlert } from '@/features/auth/components/form-alert';
 
@@ -70,7 +71,7 @@ function PreviewHeader({ analysis }: Pick<TopicPreviewProps, 'analysis'>): React
       <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-medium text-primary">
         {isPlan ? 'Study plan suggested' : 'Single lesson suggested'}
       </span>
-      <h1 className="text-4xl font-semibold wrap-anywhere md:text-5xl">{analysis.title}</h1>
+      <TopicTitle>{analysis.title}</TopicTitle>
       <p className="text-muted-foreground">
         {isPlan
           ? `This is too big for one sitting, so Recall split it into ${analysis.suggestedDays} short days.`

@@ -32,6 +32,27 @@ describe('ArticleExtractor', () => {
     });
   });
 
+  it('leaves out the lists of references, but not what comes after them', async () => {
+    const references = `<h2>References</h2><h3>Books</h3><p>${PARAGRAPH}</p>`;
+    mockPage(PAGE.replace('<h2>Images', `${references}<h2>Images`));
+
+    const { blocks } = await new ArticleExtractor().extract(new URL(LINK));
+
+    expect(blocks).toEqual([
+      { text: PARAGRAPH },
+      { heading: 'Images', text: PARAGRAPH },
+      { text: 'One point' },
+    ]);
+  });
+
+  it('reads a page that stays hidden until its script runs', async () => {
+    mockPage(PAGE.replace('<body>', '<body><div style="visibility:hidden">'));
+
+    await expect(new ArticleExtractor().extract(new URL(LINK))).resolves.toMatchObject({
+      title: 'Docker basics',
+    });
+  });
+
   it('cannot read a page without an article', async () => {
     mockPage('<html></html>');
 

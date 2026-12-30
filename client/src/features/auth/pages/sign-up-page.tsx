@@ -3,10 +3,13 @@ import { Link } from 'react-router';
 
 import { AuthLayout } from '@/components/layout/auth-layout';
 import { ROUTES } from '@/constants/routes';
+import { usePageTitle } from '@/lib/use-page-title';
 
 import { SignUpForm } from '../components/sign-up-form';
 
 export function SignUpPage(): ReactElement {
+  usePageTitle('Sign up');
+
   return (
     <AuthLayout
       brandHeading="Remember what you learn."

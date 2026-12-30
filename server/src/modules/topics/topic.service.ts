@@ -12,6 +12,7 @@ import { canBecomePlan } from './can-become-plan';
 import { countDays } from './count-days';
 import { isSameTopic } from './is-same-topic';
 import type { IPlanDayRepository } from './plan-day.repository';
+import { getLateOpenDate } from './late-open-date';
 import { getMinutesPerDayNeeded } from './minutes-per-day-needed';
 import type { ILinkContentRepository } from './link-content.repository';
 import { ensureTargetDateIsAfter } from './target-date';
@@ -94,6 +95,7 @@ export class TopicService implements ITopicService {
     return {
       ...toTopicSummary(topic, countDays(days)),
       minutesPerDayNeeded: getMinutesPerDayNeeded(planSizer, { topic, days, today }),
+      lateOpenDate: getLateOpenDate({ topic, days, today }),
       canBecomePlan: canBecomePlan(topic, days),
       sourceUrl: topic.sourceUrl ?? undefined,
       days: days.map((day, index) =>

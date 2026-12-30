@@ -31,7 +31,7 @@ export function QuestionTextField({
         rows={1}
         aria-invalid={error !== undefined}
         aria-describedby={error === undefined ? undefined : errorId}
-        className="field-sizing-content max-h-48 w-full resize-none rounded-lg border bg-secondary px-3 py-2 text-base transition-colors outline-none focus-visible:border-ring aria-invalid:border-destructive md:text-sm"
+        className="field-sizing-content max-h-48 w-full resize-none rounded-lg border border-input bg-secondary px-3 py-2 text-base transition-colors outline-none focus-visible:border-ring aria-invalid:border-destructive md:text-sm"
       />
       {error !== undefined && (
         <p id={errorId} className="text-xs text-destructive">

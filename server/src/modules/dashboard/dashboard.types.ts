@@ -13,6 +13,8 @@ export interface DashboardTopic extends TopicSummary {
   dueCount: number;
   /** Present only when the rest of the plan would end after the target date. */
   minutesPerDayNeeded?: number;
+  /** The date the next day opens. Present only when that is after the target date. */
+  lateOpenDate?: CalendarDate;
 }
 
 export interface DashboardQuestion {

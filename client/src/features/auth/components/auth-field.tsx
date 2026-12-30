@@ -5,6 +5,9 @@ import { type ComponentProps, type ReactElement, type ReactNode, useId } from 'r
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+/** The browser paints a field that it fills in itself blue; the inset shadow covers that. */
+const FIELD_COLOR = 'bg-[#0f1117] dark:bg-[#0f1117] autofill:inset-shadow-[0_0_0_40px_#0f1117]';
+
 export interface AuthFieldProps extends ComponentProps<'input'> {
   label: string;
   icon: LucideIcon;
@@ -38,7 +41,7 @@ export function AuthField({
           id={inputId}
           aria-invalid={error !== undefined}
           aria-describedby={message === undefined ? undefined : messageId}
-          className="h-10 bg-secondary pr-10 pl-9 dark:bg-secondary"
+          className={cn('h-10 pr-10 pl-9', FIELD_COLOR)}
         />
         {trailing}
       </div>

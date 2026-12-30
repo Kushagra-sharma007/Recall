@@ -1,10 +1,12 @@
 import type { ReactElement } from 'react';
+import { useLocation } from 'react-router';
 
 import { TRY_ANOTHER_TOPIC_CODES } from '@/constants/lessons';
 import { FormAlert } from '@/features/auth/components/form-alert';
 import { TopicPreview } from '@/features/topics/components/topic-preview';
 import { useAddTopic } from '@/features/topics/hooks/use-add-topic';
 import type { ApiError } from '@/lib/api-error';
+import { usePageTitle } from '@/lib/use-page-title';
 
 import { ExistingTopicReply } from '../components/existing-topic-reply';
 import { InputKindCards } from '../components/input-kind-cards';
@@ -12,6 +14,14 @@ import { RecallReply } from '../components/recall-reply';
 import { TopicSearchBox } from '../components/topic-search-box';
 
 export function AddTopicPage(): ReactElement {
+  usePageTitle('Add topic');
+  const { key } = useLocation();
+
+  // Every click on "Add topic" has a new key, so the page starts again also from a plan preview.
+  return <TopicIntake key={key} />;
+}
+
+function TopicIntake(): ReactElement {
   const { analysis, isLoading, error, existingTopic, ...actions } = useAddTopic();
 
   if (analysis.isSuccess) {

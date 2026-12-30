@@ -5,6 +5,7 @@ import { BackLink } from '@/components/common/back-link';
 import { LoadError } from '@/components/common/load-error';
 import { LoadingSkeleton, SkeletonBox } from '@/components/common/loading-skeleton';
 import { ROUTES } from '@/constants/routes';
+import { usePageTitle } from '@/lib/use-page-title';
 
 import { QuestionList } from '../components/question-list';
 import { QuestionListSkeleton } from '../components/question-list-skeleton';
@@ -13,6 +14,7 @@ import { useTopicQuestions } from '../hooks/use-topic-questions';
 /** All questions of a topic, to star, edit or delete them. */
 export function TopicQuestionsPage(): ReactElement {
   const { topicId = '' } = useParams();
+  usePageTitle('All questions');
 
   return (
     <section className="grid grid-cols-1 gap-8">

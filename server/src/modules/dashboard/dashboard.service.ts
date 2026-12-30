@@ -11,6 +11,7 @@ import { getSavedStreak } from '../activity/user-streak';
 import type { IQuestionRepository, SavedQuestion } from '../questions/question.repository';
 import { getTopicMemoryPercent, type LearnerDay } from '../questions/topic-memory';
 import { countDays } from '../topics/count-days';
+import { getLateOpenDate } from '../topics/late-open-date';
 import { getMinutesPerDayNeeded } from '../topics/minutes-per-day-needed';
 import type { IPlanDayRepository, PlanDay } from '../topics/plan-day.repository';
 import { toTopicSummary } from '../topics/topic-summary';
@@ -86,6 +87,7 @@ export class DashboardService implements IDashboardService {
           : getTopicMemoryPercent(memoryCalculator, questions, learnerDay),
       dueCount: questions.filter((question) => question.nextReviewDate <= today).length,
       minutesPerDayNeeded: getMinutesPerDayNeeded(planSizer, { topic, days, today }),
+      lateOpenDate: getLateOpenDate({ topic, days, today }),
     };
   }
 }

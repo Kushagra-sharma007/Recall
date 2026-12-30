@@ -23,7 +23,7 @@ export function TopicSearchBox({ isLoading, onSubmit }: TopicSearchBoxProps): Re
     <div className="grid grid-cols-1 gap-4">
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-3 rounded-full border bg-card p-2 pl-4 sm:pl-5"
+        className="flex items-center gap-3 rounded-full border border-input bg-card p-2 pl-4 transition-colors focus-within:border-primary sm:pl-5"
       >
         <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
         <TopicInput value={topic} onChange={setTopic} />
@@ -64,7 +64,7 @@ function SuggestedTopics({ isDisabled, onPick }: SuggestedTopicsProps): ReactEle
           onClick={() => {
             onPick(suggestion);
           }}
-          className="rounded-full border bg-card px-3 py-1.5 font-medium transition-colors hover:bg-secondary disabled:opacity-50"
+          className="rounded-full border bg-card px-3 py-1.5 font-medium transition-colors hover:bg-muted disabled:opacity-50"
         >
           {suggestion}
         </button>
@@ -81,6 +81,7 @@ interface TopicInputProps {
 function TopicInput({ value, onChange }: TopicInputProps): ReactElement {
   return (
     <input
+      autoFocus
       aria-label="Topic or link"
       value={value}
       maxLength={TOPIC_INPUT_MAX_LENGTH}

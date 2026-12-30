@@ -3,9 +3,11 @@ import { useParams } from 'react-router';
 
 import { BackLink } from '@/components/common/back-link';
 import { LoadError } from '@/components/common/load-error';
+import { TopicTitle } from '@/components/common/topic-title';
 import { ROUTES } from '@/constants/routes';
 import { NOT_FOUND_CODE } from '@/constants/topics';
 import { useTopicQuestions } from '@/features/questions/hooks/use-topic-questions';
+import { usePageTitle } from '@/lib/use-page-title';
 
 import { BehindScheduleCard } from '../components/behind-schedule-note';
 import { ChangeTargetDateButton } from '../components/change-target-date-button';
@@ -33,6 +35,7 @@ export function TopicPage(): ReactElement {
 
 function TopicContent({ topicId }: { topicId: string }): ReactElement {
   const topicQuery = useTopic(topicId);
+  usePageTitle(topicQuery.data?.title);
 
   if (topicQuery.isPending) {
     return <TopicSkeleton />;
@@ -55,7 +58,7 @@ function LoadedTopic({ topic }: { topic: TopicDetail }): ReactElement {
       <header className="grid gap-3">
         <TopicBadges mode={topic.mode} targetDate={topic.targetDate} />
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-4xl font-semibold wrap-anywhere md:text-5xl">{topic.title}</h1>
+          <TopicTitle>{topic.title}</TopicTitle>
           <div className="flex flex-wrap gap-3">
             <ChangeTargetDateButton topicId={topic.topicId} targetDate={topic.targetDate} />
             <DeleteTopicButton topicId={topic.topicId} title={topic.title} />

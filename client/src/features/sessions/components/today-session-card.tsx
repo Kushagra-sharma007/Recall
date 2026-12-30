@@ -33,7 +33,7 @@ export function TodaySessionCard({ session }: { session: TodaySession }): ReactE
 function SessionTime({ session }: { session: TodaySession }): ReactElement {
   const { estimatedMinutes, dailyMinutes, newLesson } = session;
   const lessonMinutes = newLesson ? LESSON_MINUTES : 0;
-  const reviewMinutes = estimatedMinutes - lessonMinutes;
+  const reviewMinutes = Math.ceil(estimatedMinutes - lessonMinutes);
 
   function getWidth(minutes: number): string {
     return `calc(100% * ${minutes / dailyMinutes})`;
@@ -48,8 +48,7 @@ function SessionTime({ session }: { session: TodaySession }): ReactElement {
       <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-foreground/80">
         {reviewMinutes > 0 && (
           <p>
-            <span className="font-semibold text-primary">{Math.ceil(reviewMinutes)} min</span>{' '}
-            reviews
+            <span className="font-semibold text-primary">{reviewMinutes} min</span> reviews
           </p>
         )}
         {newLesson && (
@@ -59,7 +58,7 @@ function SessionTime({ session }: { session: TodaySession }): ReactElement {
         )}
         <p className="ml-auto">
           <span className="font-semibold text-foreground">
-            About {Math.ceil(estimatedMinutes)} min
+            About {reviewMinutes + lessonMinutes} min
           </span>{' '}
           · your daily limit is {dailyMinutes}
         </p>

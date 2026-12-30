@@ -150,6 +150,23 @@ describe('LessonService.openLesson', () => {
     });
   });
 
+  it('tells the AI what the earlier days taught and what comes later', async () => {
+    const { lessonService, planDayRepository, generateJson } = await setUpPlan();
+    await planDayRepository.setUnlockDate(DAY_2.topicId, DAY_2.dayNumber, '2026-12-01');
+
+    await lessonService.openLesson(LEARNER_ID, DAY_1);
+    await lessonService.openLesson(LEARNER_ID, DAY_2);
+
+    expect(generateJson).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining('<later_parts>\nHow LLMs work\n</later_parts>'),
+    );
+    expect(generateJson).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining('<learned_facts>\nGenAI creates new content'),
+    );
+  });
+
   it.each([
     ['a day that does not exist', LEARNER_ID, { ...DAY_1, dayNumber: 9 }],
     ['the topic of another learner', 'learner-2', DAY_1],

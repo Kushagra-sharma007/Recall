@@ -7,7 +7,9 @@ export const LINK_MIN_CHARACTERS = 500;
 
 /** Longer content gets longer sections, never more of them. */
 export const LINK_SECTION_MAX_COUNT = 30;
-export const LINK_SECTION_CHARACTERS = { MIN: 1_500, MAX: 8_000 } as const;
+export const LINK_SECTION_CHARACTERS = { MIN: 2_500, MAX: 8_000 } as const;
+/** About half the normal reading speed, because studying takes longer than reading. */
+export const LINK_CHARACTERS_PER_MINUTE = 500;
 /** How much of every section the AI reads to name it. */
 export const LINK_EXCERPT_CHARACTERS = 500;
 /** How much of the linked content one lesson is written from. */

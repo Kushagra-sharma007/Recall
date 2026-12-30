@@ -9,7 +9,8 @@ import { isPrivateHost, lookupPublicAddress } from './public-address';
 
 const HTML_CONTENT_TYPE = /^(text\/html|application\/xhtml\+xml)/i;
 const REQUEST_HEADERS = {
-  'User-Agent': 'recall-learning-app/1.0 (https://github.com/Kushagra-sharma007/Recall)',
+  // Without a link in it, because some websites (W3Schools) refuse a name with a link.
+  'User-Agent': 'recall-learning-app/1.0',
   Accept: 'text/html,application/xhtml+xml',
   'Accept-Language': 'en',
   'Accept-Encoding': 'identity',

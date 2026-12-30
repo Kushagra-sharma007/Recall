@@ -8,6 +8,7 @@ import { saveToken } from '@/lib/token-storage';
 
 import { login, register } from '../api';
 import type { AuthResponse, LoginRequest, RegisterRequest } from '../types';
+import { useExpiredLogin } from './use-expired-login';
 
 export function useRegister(): UseMutationResult<AuthResponse, ApiError, RegisterRequest> {
   const saveTokenAndContinue = useSaveTokenAndContinue();
@@ -27,9 +28,10 @@ export function useLogin(): UseMutationResult<AuthResponse, ApiError, LoginReque
 
 function useSaveTokenAndContinue(): (response: AuthResponse, request: LoginRequest) => void {
   const navigate = useNavigate();
+  const { returnTo = ROUTES.TODAY } = useExpiredLogin() ?? {};
   return (response, request) => {
     saveToken(response.token);
     saveEmail(request.email);
-    void navigate(response.isSetupComplete ? ROUTES.TODAY : ROUTES.SETUP, { replace: true });
+    void navigate(response.isSetupComplete ? returnTo : ROUTES.SETUP, { replace: true });
   };
 }

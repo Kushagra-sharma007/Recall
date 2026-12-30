@@ -106,6 +106,8 @@ export interface TopicDay extends SizedDay {
 export interface TopicDetail extends TopicSummary {
   /** Present only when the rest of the plan would end after the target date. */
   minutesPerDayNeeded?: number;
+  /** The date the next day opens. Present only when that is after the target date. */
+  lateOpenDate?: string;
   /** True for a single lesson with more than one part. */
   canBecomePlan: boolean;
   /** The page or video of a topic that started from a link. */

@@ -40,30 +40,52 @@ interface TopicDayRowProps {
   topicId: string;
   day: TopicDay;
   label: string;
+  /** The first day that is not completed. */
+  isNext: boolean;
+  /** True when the later days teach the same parts again in detail. */
+  isOverview: boolean;
 }
 
-export function TopicDayRow({ topicId, day, label }: TopicDayRowProps): ReactElement {
-  const { name, Icon, rowClass, accentClass } = STATUS_LOOK[day.status];
+export function TopicDayRow({
+  topicId,
+  day,
+  label,
+  isNext,
+  isOverview,
+}: TopicDayRowProps): ReactElement {
+  const { rowClass, accentClass } = STATUS_LOOK[day.status];
+  const titles = day.subtopics.map((subtopic) => subtopic.title);
+
   return (
-    <li className={cn('flex flex-wrap gap-4 rounded-xl p-3 sm:flex-nowrap', rowClass)}>
-      <span
-        className={cn(
-          'flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary',
-          accentClass,
-        )}
-      >
-        <Icon className="size-4" aria-hidden />
-        <span className="sr-only">{name}</span>
-      </span>
+    <li
+      aria-current={isNext ? 'step' : undefined}
+      className={cn('flex flex-wrap gap-4 rounded-xl p-3 sm:flex-nowrap', rowClass)}
+    >
+      <DayIcon status={day.status} />
       <div className="grid min-w-0 flex-1 grid-cols-1 gap-x-4 gap-y-1 py-1.5 sm:grid-cols-[4rem_1fr]">
         <span className={cn('text-sm/6 font-semibold', accentClass)}>{label}</span>
         <div className="grid gap-1">
-          <SubtopicList titles={day.subtopics.map((subtopic) => subtopic.title)} />
+          <SubtopicList titles={isOverview ? ['Overview of the whole topic'] : titles} />
           {day.revisionDate && <RevisionNote revisionDate={day.revisionDate} />}
         </div>
       </div>
       <DayAction topicId={topicId} day={day} />
     </li>
+  );
+}
+
+function DayIcon({ status }: { status: PlanDayStatus }): ReactElement {
+  const { name, Icon, accentClass } = STATUS_LOOK[status];
+  return (
+    <span
+      className={cn(
+        'flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary',
+        accentClass,
+      )}
+    >
+      <Icon className="size-4" aria-hidden />
+      <span className="sr-only">{name}</span>
+    </span>
   );
 }
 
@@ -80,7 +102,10 @@ function RevisionNote({ revisionDate }: { revisionDate: string }): ReactElement 
   );
 }
 
-function DayAction({ topicId, day }: Omit<TopicDayRowProps, 'label'>): ReactElement | null {
+function DayAction({
+  topicId,
+  day,
+}: Pick<TopicDayRowProps, 'topicId' | 'day'>): ReactElement | null {
   const today = useToday();
   const lessonPath = generatePath(ROUTES.LESSON, { topicId, dayNumber: String(day.dayNumber) });
 

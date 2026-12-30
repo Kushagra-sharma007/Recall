@@ -18,7 +18,7 @@ export function ProgressBar({ completedDays, totalDays }: ProgressBarProps): Rea
         aria-valuemax={totalDays}
         className="h-1.5 flex-1 overflow-hidden rounded-full bg-track"
       >
-        <div className="h-full rounded-full bg-foreground" style={{ width: percentText }} />
+        <div className="h-full rounded-full bg-plan" style={{ width: percentText }} />
       </div>
       <span className="text-sm font-semibold text-foreground/80">{percentText}</span>
     </div>

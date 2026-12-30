@@ -9,6 +9,7 @@ import { useTopic } from '@/features/topics/hooks/use-topics';
 import type { TopicDetail } from '@/features/topics/types';
 import type { ApiError } from '@/lib/api-error';
 import { getDraft, hasDraft, saveDraft } from '@/lib/draft-storage';
+import { usePageTitle } from '@/lib/use-page-title';
 
 import { BrainDumpForm } from '../components/brain-dump-form';
 import { BrainDumpResultView } from '../components/brain-dump-result-view';
@@ -25,6 +26,7 @@ export function LessonPage(): ReactElement {
   const lessonQuery = useLesson({ topicId, dayNumber });
   const [chosenStep, setChosenStep] = useState<LessonStep>();
   const step = chosenStep ?? getFirstStep(lessonQuery.data);
+  usePageTitle(topic && getTabName(topic, dayNumber));
 
   function showStep(newStep: LessonStep): void {
     setChosenStep(newStep);
@@ -58,6 +60,11 @@ export function LessonPage(): ReactElement {
       </main>
     </>
   );
+}
+
+/** For example "Generative AI: Day 4". */
+function getTabName({ title, mode }: TopicDetail, dayNumber: number): string {
+  return mode === TOPIC_MODE.PLAN ? `${title}: Day ${dayNumber}` : `${title}: Lesson`;
 }
 
 /** A lesson opens at the step where the learner left it. */

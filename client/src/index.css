@@ -61,34 +61,47 @@
   background: radial-gradient(ellipse 120% 70% at 50% 115%, var(--night-glow), transparent 70%);
 }
 
+/* The light of the morning at the bottom of the screen: blue, then orange, then amber.
+   Grey text must stay readable on it (contrast 4.5), so keep the percentages low. */
 @utility warm-horizon {
-  background: radial-gradient(
-    ellipse 80% 75% at 50% 0%,
-    color-mix(in oklab, var(--primary) 28%, transparent),
-    color-mix(in oklab, var(--primary) 9%, transparent) 50%,
-    transparent 70%
-  );
+  background:
+    radial-gradient(
+      ellipse 70% 30% at 50% 108%,
+      color-mix(in srgb, var(--primary) 14%, transparent),
+      color-mix(in srgb, var(--primary) 7%, transparent) 55%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 105% 52% at 50% 112%,
+      color-mix(in srgb, var(--dawn-orange) 24%, transparent),
+      color-mix(in srgb, var(--dawn-orange) 11%, transparent) 58%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 140% 85% at 50% 115%,
+      color-mix(in srgb, var(--dawn-blue) 22%, transparent),
+      transparent 80%
+    );
 }
 
-/* Blurs the page that scrolls under the fixed header, and fades out below it. */
+/* Hides the page that scrolls under the fixed header, and fades out below it. */
 @utility header-veil {
+  background: color-mix(in srgb, var(--background) 75%, transparent);
   backdrop-filter: blur(32px);
   mask-image: linear-gradient(black 60%, transparent);
 }
 
-@utility side-dots {
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    color-mix(in oklab, var(--foreground) 14%, transparent) 1px,
-    transparent 0
-  );
-  background-size: 16px 16px;
-  mask-image: radial-gradient(
-    ellipse 90% 70% at 50% 0%,
-    transparent 35%,
-    black 70%,
-    transparent 100%
-  );
+/* Stars only beside the page, and hardly any behind its text. They fade out before the light. */
+@utility stars-beside-page {
+  mask-image:
+    linear-gradient(black 20%, transparent 75%),
+    linear-gradient(
+      90deg,
+      black calc(50% - 40rem),
+      rgb(0 0 0 / 15%) calc(50% - 35rem) calc(50% + 35rem),
+      black calc(50% + 40rem)
+    );
+  mask-composite: intersect;
 }
 
 @utility stars-small {
@@ -122,32 +135,34 @@
 }
 
 :root {
-  --background: #0b0c10;
+  --background: #0b0f1a;
   --foreground: #ebeae5;
-  --card: #14151a;
+  --card: #080a10;
   --card-foreground: #ebeae5;
-  --popover: #14151a;
+  --popover: #080a10;
   --popover-foreground: #ebeae5;
   --primary: #e8b34b;
   --primary-foreground: #0b0c10;
   --primary-soft: #221e15;
-  --secondary: #1a1d26;
+  --secondary: #14171f;
   --secondary-foreground: #ebeae5;
-  --muted: #1a1d26;
-  --muted-foreground: #8c8f98;
-  --accent: #1a1d26;
+  --muted: #20242e;
+  --muted-foreground: #a6a9b3;
+  --accent: #20242e;
   --accent-foreground: #ebeae5;
   --destructive: #fe7a8a;
   --danger: #c93545;
-  --track: #2f3440;
-  --border: #24272e;
-  --input: #24272e;
+  --track: #353b48;
+  --border: #2f3440;
+  --input: #656a77;
   --ring: #e8b34b;
   --strong: #3cdc96;
   --fading: #e8b34b;
   --weak: #fe7a8a;
   --plan: #8e85fe;
   --night-glow: #161a2b;
+  --dawn-orange: #d9731f;
+  --dawn-blue: #3f4fb0;
   --star: #ebeae5;
   --radius: 0.625rem;
 }
@@ -168,5 +183,39 @@
   h3,
   h4 {
     @apply font-heading;
+  }
+}
+
+/* Every card has a light top edge and a shadow, so it stands out from the background. */
+@layer components {
+  .bg-card,
+  .bg-card\/80 {
+    background-image: linear-gradient(rgb(255 255 255 / 2%), transparent 160px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 7%),
+      0 12px 32px -12px rgb(0 0 0 / 60%);
+  }
+}
+
+/* A main button that cannot be used is grey. The faded amber of shadcn looked dirty on the dark
+   page. Not in a layer, so it wins over the classes in ui/button.tsx. */
+.bg-primary:disabled {
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+/* Boxes are darker than buttons and links that look like one (group/button). With the colour of a
+   box they would look like plain text. */
+.group\/button.bg-secondary {
+  --secondary: var(--muted);
+}
+
+/* The second button of a pair, such as Cancel: only a border. The grey fill of shadcn looked pale. */
+.group\/button.dark\:bg-input\/30 {
+  background-color: transparent;
+
+  &:hover {
+    background-color: var(--muted);
   }
 }

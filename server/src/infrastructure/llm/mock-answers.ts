@@ -11,7 +11,7 @@ export const MOCK_SUBTOPICS = {
 
 /** The sections it does not name keep their own headings. */
 export const MOCK_SECTIONS = {
-  sections: [{ number: 1, title: 'Introduction', minutes: 10 }],
+  sections: [{ number: 1, title: 'Introduction' }],
 };
 
 export const MOCK_LESSON = {

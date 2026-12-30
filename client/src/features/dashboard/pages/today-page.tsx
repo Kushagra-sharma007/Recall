@@ -4,6 +4,8 @@ import { LoadError } from '@/components/common/load-error';
 import { TodaySessionCard } from '@/features/sessions/components/today-session-card';
 import { useTodaySession } from '@/features/sessions/hooks/use-today-session';
 import type { TodaySession } from '@/features/sessions/types';
+import { FirstTopicCard } from '@/features/topics/components/first-topic-card';
+import { usePageTitle } from '@/lib/use-page-title';
 
 import { ActivityCard } from '../components/activity-card';
 import { DashboardHeader } from '../components/dashboard-header';
@@ -15,6 +17,7 @@ import { useDashboard } from '../hooks/use-dashboard';
 import type { Dashboard } from '../types';
 
 export function TodayPage(): ReactElement {
+  usePageTitle('Today');
   const sessionQuery = useTodaySession();
   const dashboardQuery = useDashboard();
 
@@ -47,7 +50,7 @@ function TodayContent({ session, dashboard }: TodayContentProps): ReactElement {
     <div className="grid grid-cols-1 gap-6">
       <DashboardHeader name={name} today={today} topics={topics} />
       <div className="mt-2 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <TodaySessionCard session={session} />
+        {topics.length === 0 ? <FirstTopicCard /> : <TodaySessionCard session={session} />}
         <div className="grid grid-cols-1 gap-6 lg:grid-rows-[auto_1fr]">
           <StreakCard streak={streak} activity={activity} today={today} />
           <StarredCard starredCount={starredCount} starredQuestions={starredQuestions} />

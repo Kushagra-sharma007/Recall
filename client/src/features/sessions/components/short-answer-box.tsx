@@ -12,7 +12,7 @@ interface ShortAnswerBoxProps {
 
 export function ShortAnswerBox({ answer, isReadOnly, onWrite }: ShortAnswerBoxProps): ReactElement {
   return (
-    <div className="rounded-2xl border bg-card p-6 transition-colors focus-within:border-primary/50">
+    <div className="rounded-2xl border border-input bg-card p-6 transition-colors focus-within:border-primary">
       <textarea
         aria-label="Your answer"
         value={answer?.text ?? ''}

@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { ScrollList } from '@/components/common/scroll-list';
 import { TOPIC_MODE } from '@/constants/topics';
 
 import type { TopicAnalysis } from '../types';
@@ -20,11 +21,11 @@ export function TopicOutlineCard({ analysis }: { analysis: TopicAnalysis }): Rea
         <h2 className="text-2xl font-semibold">{isPlan ? 'Day by day' : 'What it covers'}</h2>
         {isPlan && <p className="text-sm text-muted-foreground">One new day unlocks each day</p>}
       </header>
-      <ol className="divide-y">
+      <ScrollList className="-mr-3 max-h-94 divide-y pr-3">
         {(isPlan ? listDays(analysis) : listParts(analysis)).map((row) => (
           <OutlineItem key={row.label} row={row} />
         ))}
-      </ol>
+      </ScrollList>
     </section>
   );
 }

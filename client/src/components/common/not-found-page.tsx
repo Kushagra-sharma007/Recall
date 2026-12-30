@@ -5,9 +5,12 @@ import { RecallLogo } from '@/components/common/recall-logo';
 import { NightSky } from '@/components/layout/night-sky';
 import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
+import { usePageTitle } from '@/lib/use-page-title';
 import { cn } from '@/lib/utils';
 
 export function NotFoundPage(): ReactElement {
+  usePageTitle('Page not found');
+
   return (
     <main className="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden p-6 text-center">
       <NightSky />

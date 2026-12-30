@@ -5,6 +5,7 @@ import { NightSky } from '@/components/layout/night-sky';
 import { DEFAULT_SETTINGS } from '@/constants/settings';
 import { FormAlert } from '@/features/auth/components/form-alert';
 import { getBrowserTimeZone } from '@/lib/time';
+import { usePageTitle } from '@/lib/use-page-title';
 
 import { SetupFooter } from '../components/setup-footer';
 import { SetupSteps } from '../components/setup-steps';
@@ -12,6 +13,7 @@ import { useSaveSettings } from '../hooks/use-save-settings';
 import type { Settings } from '../types';
 
 export function SetupPage(): ReactElement {
+  usePageTitle('Set up');
   const [settings, setSettings] = useState<Settings>(() => ({
     ...DEFAULT_SETTINGS,
     timeZone: getBrowserTimeZone(),

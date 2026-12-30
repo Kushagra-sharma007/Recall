@@ -6,7 +6,7 @@ import { analyzeInput } from './analyze-input';
 
 const LINK = 'https://example.com/docker';
 const TEXT = 'A container is a running copy of an image. '.repeat(50);
-const AI_ANSWER = { sections: [{ number: 1, title: 'Containers', minutes: 10 }] };
+const AI_ANSWER = { sections: [{ number: 1, title: 'Containers' }] };
 
 function analyzeLink(content?: ExtractedContent) {
   const dependencies = {
@@ -25,7 +25,7 @@ describe('analyzeInput with a link', () => {
       title: 'Docker basics',
       inputType: INPUT_TYPE.ARTICLE_LINK,
       sourceUrl: LINK,
-      subtopics: [{ title: 'Containers', minutes: 10 }],
+      subtopics: [{ title: 'Containers', minutes: 5 }],
       sections: [{ title: 'Containers', text: TEXT }],
     });
   });

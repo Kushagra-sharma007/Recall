@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { TopicTitle } from '@/components/common/topic-title';
 import { TOPIC_MODE } from '@/constants/topics';
 import { SubtopicList } from '@/features/topics/components/subtopic-list';
 import type { TopicDetail } from '@/features/topics/types';
@@ -18,9 +19,7 @@ export function LessonTitle({ lessonTitle, dayNumber, topic }: LessonTitleProps)
 
   return (
     <>
-      <h1 className="text-4xl font-semibold wrap-anywhere md:text-[43px]">
-        {hasParts ? `${topic.title}: Day ${dayNumber}` : lessonTitle}
-      </h1>
+      <TopicTitle>{hasParts ? `${topic.title}: Day ${dayNumber}` : lessonTitle}</TopicTitle>
       {hasParts && <SubtopicList titles={parts.map((part) => part.title)} />}
     </>
   );

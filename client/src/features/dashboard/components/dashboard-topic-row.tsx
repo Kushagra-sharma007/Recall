@@ -10,6 +10,7 @@ import { BehindScheduleNote } from '@/features/topics/components/behind-schedule
 import { ProgressBar } from '@/features/topics/components/progress-bar';
 import { getProgressText } from '@/features/topics/progress-text';
 import { formatDayAndMonth } from '@/lib/calendar-date';
+import { getFirstCharacter } from '@/lib/first-character';
 import { getMemoryLevel, MEMORY_LEVEL_LOOK } from '@/lib/memory-level';
 import { cn } from '@/lib/utils';
 
@@ -21,7 +22,7 @@ export function DashboardTopicRow({ topic }: { topic: DashboardTopic }): ReactEl
   return (
     <Link
       to={generatePath(ROUTES.TOPIC, { topicId })}
-      className="grid grid-cols-1 gap-x-8 gap-y-4 px-6 py-5 text-sm transition-colors hover:bg-secondary/40 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1fr)_8.5rem_1rem] md:items-center"
+      className="grid grid-cols-1 gap-x-8 gap-y-4 px-6 py-5 text-sm transition-colors hover:bg-muted/40 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1fr)_8.5rem_1rem] md:items-center"
     >
       <TopicName topic={topic} />
       {memoryPercent === undefined ? (
@@ -64,7 +65,7 @@ function TopicName({
           color,
         )}
       >
-        {title.charAt(0)}
+        {getFirstCharacter(title)}
       </span>
       <div className="grid min-w-0 gap-1">
         <h3 className="line-clamp-2 text-base font-semibold wrap-anywhere">{title}</h3>

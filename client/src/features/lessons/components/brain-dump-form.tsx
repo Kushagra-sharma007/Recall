@@ -1,5 +1,5 @@
 import { ArrowRight, EyeOff } from 'lucide-react';
-import { type ReactElement, type SubmitEvent, useState } from 'react';
+import { type FocusEvent, type ReactElement, type SubmitEvent, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { BRAIN_DUMP_MAX_LENGTH } from '@/constants/lessons';
@@ -89,16 +89,19 @@ interface BrainDumpBoxProps {
 
 function BrainDumpBox({ text, isReadOnly, onChange }: BrainDumpBoxProps): ReactElement {
   return (
-    <div className="rounded-2xl border bg-card p-6 transition-colors focus-within:border-primary/50">
+    <div className="rounded-2xl border border-input bg-card p-6 transition-colors focus-within:border-primary">
       <textarea
+        autoFocus
         aria-label="What you remember"
+        placeholder="Start typing what you remember…"
         value={text}
         readOnly={isReadOnly}
         maxLength={BRAIN_DUMP_MAX_LENGTH}
+        onFocus={moveCursorToEnd}
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="block min-h-64 w-full resize-none bg-transparent text-lg outline-none"
+        className="block min-h-64 w-full resize-none bg-transparent text-lg outline-none placeholder:text-muted-foreground"
       />
       <div className="mt-4 flex justify-between gap-4 text-sm text-muted-foreground">
         <span>{getWordCountText(text)}</span>
@@ -109,6 +112,12 @@ function BrainDumpBox({ text, isReadOnly, onChange }: BrainDumpBoxProps): ReactE
       </div>
     </div>
   );
+}
+
+/** A saved draft is continued at its end, but the browser puts the cursor at the start. */
+function moveCursorToEnd({ currentTarget }: FocusEvent<HTMLTextAreaElement>): void {
+  const { length } = currentTarget.value;
+  currentTarget.setSelectionRange(length, length);
 }
 
 function getWordCountText(text: string): string {

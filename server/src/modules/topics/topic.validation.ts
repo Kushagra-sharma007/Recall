@@ -73,7 +73,10 @@ const subtopicsSchema = z.object({
 /** The AI answers with a refusal or with the subtopics. */
 export const subtopicsAnswerSchema = z.union([refusedTopicSchema, subtopicsSchema]);
 
-const namedSectionSchema = subtopicSchema.extend({ number: z.int().min(1) });
+const namedSectionSchema = z.object({
+  number: z.int().min(1),
+  title: z.string().trim().min(1),
+});
 
 /** The AI answers with a refusal or with a name for the sections of a link. */
 export const sectionsAnswerSchema = z.union([
