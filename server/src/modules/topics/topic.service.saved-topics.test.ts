@@ -1,10 +1,11 @@
+import { GRADE } from '../../common/constants/grading';
 import { QUESTION_TYPE } from '../../common/constants/questions';
 import { PLAN_DAY_STATUS, TOPIC_MODE } from '../../common/constants/topics';
 import { NotFoundError } from '../../common/errors/http-errors';
 import { createTopicServiceWithFakes } from '../../testing/create-topic-service';
 import type { BrainDumpRecord } from '../brain-dumps/brain-dump.model';
 import type { LessonRecord } from '../lessons/lesson.model';
-import type { QuestionRecord } from '../questions/question.model';
+import type { NewQuestion } from '../questions/question.repository';
 import type { PlanDayRecord } from './plan-day.model';
 
 const WHAT_IS_IT = { title: 'What is Generative AI', minutes: 15 };
@@ -15,8 +16,9 @@ const OTHER_LEARNER_ID = '2';
 /** Two topics of one learner: a plan with its first day completed, then a single lesson. */
 async function setUpSavedTopics() {
   const { topicService, topicRepository, ...repositories } = createTopicServiceWithFakes();
-  const { userRepository, planDayRepository, lessonRepository, ...others } = repositories;
-  const { brainDumpRepository, questionRepository } = others;
+  const { userRepository, planDayRepository, lessonRepository, linkContentRepository, ...others } =
+    repositories;
+  const { brainDumpRepository, questionRepository, attemptRepository } = others;
   await userRepository.create({});
   await userRepository.create({});
   const { COMPLETED, AVAILABLE } = PLAN_DAY_STATUS;
@@ -35,6 +37,8 @@ async function setUpSavedTopics() {
     buildDay({ topicId: 'topic-1', dayNumber: 2, status: AVAILABLE }),
     buildDay({ topicId: 'topic-2', dayNumber: 1, status: AVAILABLE }),
   ]);
+  await linkContentRepository.create({ topicId: 'topic-1', sections: [] });
+  await linkContentRepository.create({ topicId: 'topic-2', sections: [] });
   await lessonRepository.create(buildLesson('topic-1'));
   await lessonRepository.create(buildLesson('topic-2'));
   await brainDumpRepository.create(buildBrainDump('topic-1'));
@@ -43,9 +47,11 @@ async function setUpSavedTopics() {
   return {
     topicService,
     planDayRepository,
+    linkContentRepository,
     lessonRepository,
     brainDumpRepository,
     questionRepository,
+    attemptRepository,
   };
 }
 
@@ -81,7 +87,7 @@ function buildBrainDump(topicId: string): BrainDumpRecord {
   };
 }
 
-function buildQuestion(topicId: string): QuestionRecord {
+function buildQuestion(topicId: string): NewQuestion {
   return {
     userId: LEARNER_ID,
     topicId,
@@ -138,9 +144,16 @@ describe('TopicService.getTopic', () => {
         status: PLAN_DAY_STATUS.COMPLETED,
         minutes: 15,
         subtopics: [WHAT_IS_IT],
+        canOpenEarly: false,
         recall: { covered: 1, total: 2 },
       },
-      { dayNumber: 2, status: PLAN_DAY_STATUS.AVAILABLE, minutes: 15, subtopics: [WHAT_IS_IT] },
+      {
+        dayNumber: 2,
+        status: PLAN_DAY_STATUS.AVAILABLE,
+        minutes: 15,
+        subtopics: [WHAT_IS_IT],
+        canOpenEarly: false,
+      },
     ]);
   });
 
@@ -156,6 +169,15 @@ describe('TopicService.getTopic', () => {
 describe('TopicService.deleteTopic', () => {
   it('deletes the topic with everything that belongs to it, and nothing else', async () => {
     const { topicService, ...repositories } = await setUpSavedTopics();
+    const attempt = {
+      userId: LEARNER_ID,
+      questionId: 'question-1',
+      grade: GRADE.CORRECT,
+      matchPercent: 100,
+      nextReviewDate: '2026-12-30',
+    };
+    await repositories.attemptRepository.create({ ...attempt, topicId: 'topic-1' });
+    await repositories.attemptRepository.create({ ...attempt, topicId: 'topic-2' });
 
     await topicService.deleteTopic(LEARNER_ID, 'topic-1');
 
@@ -163,9 +185,11 @@ describe('TopicService.deleteTopic', () => {
       { topicId: 'topic-2' },
     ]);
     expect(repositories.planDayRepository.days).toMatchObject([{ topicId: 'topic-2' }]);
+    expect(repositories.linkContentRepository.contents).toMatchObject([{ topicId: 'topic-2' }]);
     expect(repositories.lessonRepository.lessons).toMatchObject([{ topicId: 'topic-2' }]);
     expect(repositories.brainDumpRepository.brainDumps).toMatchObject([{ topicId: 'topic-2' }]);
     expect(repositories.questionRepository.questions).toMatchObject([{ topicId: 'topic-2' }]);
+    expect(repositories.attemptRepository.attempts).toMatchObject([{ topicId: 'topic-2' }]);
   });
 
   it('does not delete the topic of another learner', async () => {

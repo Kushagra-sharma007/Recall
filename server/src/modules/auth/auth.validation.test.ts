@@ -34,6 +34,13 @@ describe('registerSchema', () => {
     ).toBe(false);
   });
 
+  it('counts the bytes of a password, because one character can have more than one', () => {
+    const request = { ...VALID_REGISTER, password: 'पासवर्ड'.repeat(4) };
+
+    expect(request.password.length).toBeLessThan(72);
+    expect(registerSchema.safeParse(request).success).toBe(false);
+  });
+
   it('rejects an invalid email', () => {
     expect(registerSchema.safeParse({ ...VALID_REGISTER, email: 'rahul' }).success).toBe(false);
   });

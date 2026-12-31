@@ -1,17 +1,25 @@
-import { ArrowLeft } from 'lucide-react';
 import type { ReactElement } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 
+import { BackLink } from '@/components/common/back-link';
 import { LoadError } from '@/components/common/load-error';
+import { TopicTitle } from '@/components/common/topic-title';
 import { ROUTES } from '@/constants/routes';
-import { NOT_FOUND_CODE, TOPIC_MODE } from '@/constants/topics';
+import { NOT_FOUND_CODE } from '@/constants/topics';
+import { useTopicQuestions } from '@/features/questions/hooks/use-topic-questions';
+import { usePageTitle } from '@/lib/use-page-title';
 
+import { BehindScheduleCard } from '../components/behind-schedule-note';
+import { ChangeTargetDateButton } from '../components/change-target-date-button';
 import { DeleteTopicButton } from '../components/delete-topic-button';
-import { ProgressBar } from '../components/progress-bar';
+import { MakePlanCard } from '../components/make-plan-card';
 import { TopicBadges } from '../components/topic-badges';
 import { TopicDaysCard } from '../components/topic-days-card';
+import { TopicFacts } from '../components/topic-facts';
+import { TopicQuestions } from '../components/topic-questions';
+import { TopicSkeleton } from '../components/topic-skeleton';
+import { TopicSourceLink } from '../components/topic-source-link';
 import { useTopic } from '../hooks/use-topics';
-import { getProgressText } from '../progress-text';
 import type { TopicDetail } from '../types';
 
 export function TopicPage(): ReactElement {
@@ -19,13 +27,7 @@ export function TopicPage(): ReactElement {
 
   return (
     <div className="grid grid-cols-1 gap-8">
-      <Link
-        to={ROUTES.TOPICS}
-        className="flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        All topics
-      </Link>
+      <BackLink to={ROUTES.TOPICS}>All topics</BackLink>
       <TopicContent topicId={topicId} />
     </div>
   );
@@ -33,13 +35,10 @@ export function TopicPage(): ReactElement {
 
 function TopicContent({ topicId }: { topicId: string }): ReactElement {
   const topicQuery = useTopic(topicId);
+  usePageTitle(topicQuery.data?.title);
 
   if (topicQuery.isPending) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        Loading the topic…
-      </p>
-    );
+    return <TopicSkeleton />;
   }
   if (topicQuery.isError) {
     return topicQuery.error.code === NOT_FOUND_CODE ? (
@@ -52,28 +51,31 @@ function TopicContent({ topicId }: { topicId: string }): ReactElement {
 }
 
 function LoadedTopic({ topic }: { topic: TopicDetail }): ReactElement {
+  const questionsQuery = useTopicQuestions(topic.topicId);
+
   return (
     <>
       <header className="grid gap-3">
         <TopicBadges mode={topic.mode} targetDate={topic.targetDate} />
-        <h1 className="text-4xl font-semibold wrap-anywhere md:text-5xl">{topic.title}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <TopicTitle>{topic.title}</TopicTitle>
+          <div className="flex flex-wrap gap-3">
+            <ChangeTargetDateButton topicId={topic.topicId} targetDate={topic.targetDate} />
+            <DeleteTopicButton topicId={topic.topicId} title={topic.title} />
+          </div>
+        </div>
+        {topic.sourceUrl && <TopicSourceLink url={topic.sourceUrl} />}
       </header>
-      {topic.mode === TOPIC_MODE.PLAN && <PlanProgressCard topic={topic} />}
-      <TopicDaysCard topic={topic} />
-      <div className="justify-self-center">
-        <DeleteTopicButton topicId={topic.topicId} title={topic.title} />
+      <TopicFacts topic={topic} questions={questionsQuery.data ?? []} />
+      <BehindScheduleCard topic={topic} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[3fr_2fr]">
+        <TopicDaysCard topic={topic} />
+        <div className="grid grid-cols-1 gap-6">
+          {topic.canBecomePlan && <MakePlanCard topic={topic} />}
+          <TopicQuestions topicId={topic.topicId} questionsQuery={questionsQuery} />
+        </div>
       </div>
     </>
-  );
-}
-
-function PlanProgressCard({ topic }: { topic: TopicDetail }): ReactElement {
-  return (
-    <section className="grid gap-3 rounded-2xl border bg-card p-6 md:px-8">
-      <h2 className="font-sans text-sm text-muted-foreground">Plan progress</h2>
-      <p className="font-heading text-3xl font-semibold">{getProgressText(topic)}</p>
-      <ProgressBar completedDays={topic.completedDays} totalDays={topic.totalDays} />
-    </section>
   );
 }
 

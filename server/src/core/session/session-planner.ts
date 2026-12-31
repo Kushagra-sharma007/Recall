@@ -14,15 +14,15 @@ export interface SessionQuestion {
   readonly lastReviewDate?: CalendarDate;
 }
 
-export interface SessionRequest {
-  readonly questions: readonly SessionQuestion[];
+export interface SessionRequest<TQuestion extends SessionQuestion = SessionQuestion> {
+  readonly questions: readonly TQuestion[];
   readonly hasNewLesson: boolean;
   readonly dailyMinutes: number;
   readonly today: CalendarDate;
 }
 
-export interface PlannedSession {
-  readonly reviews: readonly SessionQuestion[];
+export interface PlannedSession<TQuestion extends SessionQuestion = SessionQuestion> {
+  readonly reviews: readonly TQuestion[];
   readonly includesNewLesson: boolean;
   readonly estimatedMinutes: number;
   /** Due questions that did not fit in this session. */
@@ -30,7 +30,12 @@ export interface PlannedSession {
 }
 
 export class SessionPlanner {
-  plan({ questions, hasNewLesson, dailyMinutes, today }: SessionRequest): PlannedSession {
+  plan<TQuestion extends SessionQuestion>({
+    questions,
+    hasNewLesson,
+    dailyMinutes,
+    today,
+  }: SessionRequest<TQuestion>): PlannedSession<TQuestion> {
     const dueQuestions = questions.filter((question) => question.nextReviewDate <= today);
     const reviews = pickUntilFull(sortByPriority(dueQuestions, today), dailyMinutes);
     const reviewMinutes = addUpMinutes(reviews);
@@ -45,10 +50,10 @@ export class SessionPlanner {
   }
 }
 
-function sortByPriority(
-  questions: readonly SessionQuestion[],
+function sortByPriority<TQuestion extends SessionQuestion>(
+  questions: readonly TQuestion[],
   today: CalendarDate,
-): SessionQuestion[] {
+): TQuestion[] {
   const yesterday = addDays(today, -1);
   return [...questions].sort(
     (first, second) =>
@@ -67,11 +72,11 @@ function compareYesFirst(first: boolean, second: boolean): number {
   return Number(second) - Number(first);
 }
 
-function pickUntilFull(
-  questions: readonly SessionQuestion[],
+function pickUntilFull<TQuestion extends SessionQuestion>(
+  questions: readonly TQuestion[],
   dailyMinutes: number,
-): SessionQuestion[] {
-  const picked: SessionQuestion[] = [];
+): TQuestion[] {
+  const picked: TQuestion[] = [];
   let usedMinutes = 0;
   for (const question of questions) {
     usedMinutes += QUESTION_MINUTES[question.type];

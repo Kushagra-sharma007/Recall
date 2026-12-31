@@ -7,6 +7,8 @@ const REQUIRED_SETTINGS: ProviderSettings = {
   GEMINI_MODEL: 'gemini-model',
   GROQ_MODEL: 'groq-model',
   TAVILY_API_KEY: 'tavily-key',
+  USE_MOCK_PROVIDERS: false,
+  SMTP_PORT: 587,
 };
 
 class EmptySourceCache implements ISourceCacheRepository {
@@ -63,6 +65,23 @@ describe('ProviderFactory', () => {
     await expect(llmProvider.generateJson('prompt')).rejects.toThrow();
 
     expect(calledHosts).toEqual(['generativelanguage.googleapis.com', 'api.groq.com']);
+  });
+
+  it('sends no request at all with the mock providers', async () => {
+    const calledHosts = failEveryRequest();
+    const factory = createFactory({ USE_MOCK_PROVIDERS: true });
+
+    await factory.createSearchProvider().search('https');
+    await factory.createLLMProvider().generateJson('prompt');
+
+    expect(calledHosts).toEqual([]);
+  });
+
+  it('sends emails only when an email account is set up', () => {
+    const account = { SMTP_HOST: 'smtp.example.com', SMTP_USER: 'user', SMTP_PASSWORD: 'test' };
+
+    expect(createFactory({ ...account, SMTP_PASSWORD: '' }).createNotifier()).toBeUndefined();
+    expect(createFactory(account).createNotifier()).toBeDefined();
   });
 
   it('leaves Groq out when its key is empty', async () => {

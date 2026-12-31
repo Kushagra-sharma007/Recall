@@ -5,6 +5,7 @@ import {
   DEFAULT_SETTINGS,
   REMINDER_TIME_PATTERN,
 } from '../../common/constants/settings';
+import { CALENDAR_DATE_PATTERN } from '../../common/utils/calendar-date';
 
 const settingsSchema = new Schema(
   {
@@ -32,6 +33,12 @@ const userSchema = new Schema(
     passwordHash: { type: String, required: true },
     isSetupComplete: { type: Boolean, default: false },
     settings: { type: settingsSchema, default: () => ({}) },
+    // Both are missing until the learner studies for the first time.
+    streak: { type: Number },
+    lastActiveDate: { type: String, match: CALENDAR_DATE_PATTERN },
+    // Both are missing until the first email of their kind.
+    lastReminderSentAt: { type: Date },
+    lastWeeklyReportAt: { type: Date },
   },
   { timestamps: true },
 );

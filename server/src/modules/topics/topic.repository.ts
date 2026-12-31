@@ -1,15 +1,20 @@
-import { NotFoundError } from '../../common/errors/http-errors';
 import type { Entity, StoredRecord } from '../../common/repositories/base.repository';
 import { UserOwnedRepository } from '../../common/repositories/user-owned.repository';
+import type { CalendarDate } from '../../common/utils/calendar-date';
 import { TopicModel, type TopicRecord } from './topic.model';
 
 export type Topic = Entity<TopicRecord>;
+export type NewTopic = Omit<TopicRecord, 'createdAt' | 'updatedAt'>;
+export type TopicPlan = Pick<TopicRecord, 'mode' | 'minutesPerDay'>;
 
 export interface ITopicRepository {
-  create(data: Partial<TopicRecord>): Promise<Topic>;
+  create(topic: NewTopic): Promise<Topic>;
   getForUser(id: string, userId: string): Promise<Topic>;
   /** The newest topic comes first. */
   getAllForUser(userId: string): Promise<Topic[]>;
+  savePlan(id: string, plan: TopicPlan): Promise<void>;
+  /** Without a date the saved one is removed. */
+  saveTargetDate(id: string, targetDate?: CalendarDate): Promise<void>;
   deleteForUser(id: string, userId: string): Promise<void>;
 }
 
@@ -28,11 +33,14 @@ export class TopicRepository extends UserOwnedRepository<TopicRecord> implements
     return records.map((record) => this.toEntity(record));
   }
 
-  async deleteForUser(id: string, userId: string): Promise<void> {
-    this.ensureValidId(id);
-    const { deletedCount } = await this.model.deleteOne({ _id: id, userId });
-    if (deletedCount === 0) {
-      throw new NotFoundError(this.entityName, id);
-    }
+  async savePlan(id: string, plan: TopicPlan): Promise<void> {
+    await this.updateById(id, plan);
+  }
+
+  async saveTargetDate(id: string, targetDate?: CalendarDate): Promise<void> {
+    await this.updateById(
+      id,
+      targetDate === undefined ? { $unset: { targetDate: true } } : { targetDate },
+    );
   }
 }

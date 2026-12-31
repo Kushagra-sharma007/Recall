@@ -25,6 +25,13 @@ describe('QuestionModel', () => {
     expect(new QuestionModel(validQuestion).toObject()).not.toHaveProperty('options');
   });
 
+  it('allows one question for each key point of a lesson', () => {
+    expect(QuestionModel.schema.indexes()).toContainEqual([
+      { lessonId: 1, keyPointIndex: 1 },
+      expect.objectContaining({ unique: true }),
+    ]);
+  });
+
   it.each([
     ['type', 'ESSAY'],
     ['nextReviewDate', 'tomorrow'],

@@ -19,6 +19,10 @@ export class FakeLessonRepository implements ILessonRepository {
     return Promise.resolve(lesson);
   }
 
+  getForTopic(topicId: string): Promise<Lesson[]> {
+    return Promise.resolve(this.lessons.filter((lesson) => lesson.topicId === topicId));
+  }
+
   setBrainDump(id: string, brainDumpId: string): Promise<void> {
     this.lessons = this.lessons.map((lesson) =>
       lesson.id === id ? { ...lesson, brainDumpId } : lesson,

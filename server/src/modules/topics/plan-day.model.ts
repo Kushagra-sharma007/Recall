@@ -41,7 +41,7 @@ const planDaySchema = new Schema<PlanDayRecord>({
   revisionDate: { type: String, match: CALENDAR_DATE_PATTERN },
 });
 
-planDaySchema.index({ topicId: 1, dayNumber: 1 });
+planDaySchema.index({ topicId: 1, dayNumber: 1 }, { unique: true });
 planDaySchema.index({ lessonId: 1 });
 
 export const PlanDayModel = model<PlanDayRecord>('PlanDay', planDaySchema, 'planDays');

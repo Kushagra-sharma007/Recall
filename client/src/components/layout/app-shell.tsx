@@ -9,7 +9,7 @@ export function AppShell(): ReactElement {
     <div className="relative isolate min-h-svh">
       <WarmHorizon />
       <TopNav />
-      <main className="mx-auto max-w-6xl px-6 pt-12 pb-16">
+      <main className="mx-auto max-w-6xl px-6 pt-20 pb-16">
         <Outlet />
       </main>
     </div>

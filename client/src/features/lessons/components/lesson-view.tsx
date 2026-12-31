@@ -1,6 +1,4 @@
-import type { ReactElement } from 'react';
-
-import { LESSON_MINUTES } from '@/constants/lessons';
+import type { ReactElement, ReactNode } from 'react';
 
 import type { LessonDetail } from '../types';
 import { DoneReadingCard } from './done-reading-card';
@@ -9,15 +7,15 @@ import { LessonSources } from './lesson-sources';
 
 interface LessonViewProps {
   lesson: LessonDetail;
+  title: ReactNode;
   onDone: () => void;
 }
 
-export function LessonView({ lesson, onDone }: LessonViewProps): ReactElement {
+export function LessonView({ lesson, title, onDone }: LessonViewProps): ReactElement {
   return (
     <article className="grid grid-cols-1 gap-10">
       <header className="grid gap-4">
-        <p className="text-sm text-muted-foreground">About {LESSON_MINUTES} minutes</p>
-        <h1 className="text-4xl font-semibold wrap-anywhere md:text-[43px]">{lesson.title}</h1>
+        {title}
         <p className="text-lg text-muted-foreground">{lesson.overview}</p>
       </header>
       <LessonKeyPoints keyPoints={lesson.keyPoints} />

@@ -1,15 +1,16 @@
 import type { ReactElement } from 'react';
-import { Link } from 'react-router';
 
 import { LoadError } from '@/components/common/load-error';
-import { buttonVariants } from '@/components/ui/button';
-import { ROUTES } from '@/constants/routes';
-import { cn } from '@/lib/utils';
+import { usePageTitle } from '@/lib/use-page-title';
 
+import { FirstTopicCard } from '../components/first-topic-card';
 import { TopicCard } from '../components/topic-card';
+import { TopicsSkeleton } from '../components/topics-skeleton';
 import { useTopics } from '../hooks/use-topics';
 
 export function TopicsPage(): ReactElement {
+  usePageTitle('Topics');
+
   return (
     <section className="grid grid-cols-1 gap-8">
       <h1 className="text-4xl font-semibold">Topics</h1>
@@ -22,11 +23,7 @@ function TopicsContent(): ReactElement {
   const topicsQuery = useTopics();
 
   if (topicsQuery.isPending) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        Loading your topics…
-      </p>
-    );
+    return <TopicsSkeleton />;
   }
   if (topicsQuery.isError) {
     return (
@@ -34,7 +31,7 @@ function TopicsContent(): ReactElement {
     );
   }
   if (topicsQuery.data.length === 0) {
-    return <NoTopics />;
+    return <FirstTopicCard />;
   }
   return (
     <ul className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -44,22 +41,5 @@ function TopicsContent(): ReactElement {
         </li>
       ))}
     </ul>
-  );
-}
-
-function NoTopics(): ReactElement {
-  return (
-    <div className="grid justify-items-center gap-3 rounded-2xl border bg-card px-6 py-14 text-center">
-      <h2 className="text-xl font-semibold">No topics yet</h2>
-      <p className="text-muted-foreground">
-        Add something you want to learn, and Recall turns it into a plan.
-      </p>
-      <Link
-        to={ROUTES.ADD_TOPIC}
-        className={cn(buttonVariants({ size: 'lg' }), 'mt-3 rounded-full px-6')}
-      >
-        Add your first topic
-      </Link>
-    </div>
   );
 }

@@ -53,6 +53,16 @@ describe('errorHandler', () => {
     expect(console.error).toHaveBeenCalledWith('Unexpected error', unexpectedError);
   });
 
+  it('sends 400 for an address that Express cannot read', async () => {
+    const app = express();
+    app.get('/topics/:topicId', (_request, response) => response.end());
+    app.use(errorHandler);
+
+    const response = await request(app).get('/topics/%E0%A4%A');
+
+    expect(response.status).toBe(400);
+  });
+
   it('handles an error thrown by an async route', async () => {
     const app = createAppThatThrows(new ConflictError('Email is already registered'));
 

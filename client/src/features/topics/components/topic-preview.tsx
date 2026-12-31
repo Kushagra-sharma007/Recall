@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import type { ReactElement } from 'react';
 
+import { TopicTitle } from '@/components/common/topic-title';
 import { TOPIC_MODE } from '@/constants/topics';
 import { FormAlert } from '@/features/auth/components/form-alert';
 
@@ -14,12 +15,11 @@ import { TopicOutlineCard } from './topic-outline-card';
 import { TopicSummaryCard } from './topic-summary-card';
 
 interface TopicPreviewProps {
-  title: string;
   analysis: TopicAnalysis;
   onChangeTopic: () => void;
 }
 
-export function TopicPreview({ title, analysis, onChangeTopic }: TopicPreviewProps): ReactElement {
+export function TopicPreview({ analysis, onChangeTopic }: TopicPreviewProps): ReactElement {
   const dateState = useTargetDate(analysis);
   const creation = useCreateTopic();
   const { chosenAnalysis, targetDate } = dateState;
@@ -32,7 +32,7 @@ export function TopicPreview({ title, analysis, onChangeTopic }: TopicPreviewPro
   return (
     <div className="grid grid-cols-1 gap-8">
       <ChangeTopicButton onClick={onChangeTopic} />
-      <PreviewHeader title={title} analysis={chosenAnalysis} />
+      <PreviewHeader analysis={chosenAnalysis} />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[3fr_2fr]">
         <TopicOutlineCard analysis={chosenAnalysis} />
         <div className="grid gap-5">
@@ -63,9 +63,7 @@ function ChangeTopicButton({ onClick }: { onClick: () => void }): ReactElement {
   );
 }
 
-type PreviewHeaderProps = Pick<TopicPreviewProps, 'title' | 'analysis'>;
-
-function PreviewHeader({ title, analysis }: PreviewHeaderProps): ReactElement {
+function PreviewHeader({ analysis }: Pick<TopicPreviewProps, 'analysis'>): ReactElement {
   const isPlan = analysis.suggestedMode === TOPIC_MODE.PLAN;
 
   return (
@@ -73,7 +71,7 @@ function PreviewHeader({ title, analysis }: PreviewHeaderProps): ReactElement {
       <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-medium text-primary">
         {isPlan ? 'Study plan suggested' : 'Single lesson suggested'}
       </span>
-      <h1 className="text-4xl font-semibold wrap-anywhere md:text-5xl">{title}</h1>
+      <TopicTitle>{analysis.title}</TopicTitle>
       <p className="text-muted-foreground">
         {isPlan
           ? `This is too big for one sitting, so Recall split it into ${analysis.suggestedDays} short days.`

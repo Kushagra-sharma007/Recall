@@ -22,6 +22,7 @@ async function setUpAnalyzedTopic(ownerId?: string) {
   });
   return {
     ...repositories,
+    analysisRepository,
     createTopic: (request?: Partial<CreateTopicRequest>) =>
       topicService.createTopic(user.id, {
         analysisId: analysis.id,
@@ -108,6 +109,26 @@ describe('TopicService.createTopic', () => {
     await expect(createTopic()).rejects.toBeInstanceOf(NotFoundError);
 
     expect(topicRepository.topics).toHaveLength(1);
+  });
+
+  it('keeps the address and the sections of a link', async () => {
+    const { createTopic, analysisRepository, topicRepository, linkContentRepository } =
+      await setUpAnalyzedTopic();
+    const sourceUrl = 'https://example.com/genai';
+    const sections = [{ title: WHAT_IS_IT.title, text: 'It creates new content.' }];
+    const { id: analysisId } = await analysisRepository.create({
+      userId: '1',
+      title: 'Generative AI',
+      inputType: INPUT_TYPE.ARTICLE_LINK,
+      sourceUrl,
+      subtopics: [WHAT_IS_IT],
+      sections,
+    });
+
+    await createTopic({ analysisId });
+
+    expect(topicRepository.topics).toMatchObject([{ sourceUrl }]);
+    expect(linkContentRepository.contents).toMatchObject([{ topicId: 'topic-1', sections }]);
   });
 
   it('does not use the analysis of another learner', async () => {

@@ -34,7 +34,12 @@ export function ProfileMenu(): ReactElement {
             <DropdownMenuSeparator />
           </>
         )}
-        <DropdownMenuItem variant="destructive" onClick={logout}>
+        <DropdownMenuItem
+          variant="destructive"
+          onClick={() => {
+            logout();
+          }}
+        >
           <LogOut />
           Log out
         </DropdownMenuItem>

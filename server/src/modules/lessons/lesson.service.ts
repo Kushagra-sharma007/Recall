@@ -2,21 +2,25 @@ import { LESSON_TIME_LIMIT_MS } from '../../common/constants/ai';
 import { ERROR_CODE } from '../../common/constants/error-codes';
 import { PLAN_DAY_STATUS } from '../../common/constants/topics';
 import { ConflictError, ExternalServiceError } from '../../common/errors/http-errors';
-import { type CalendarDate, getCalendarDate } from '../../common/utils/calendar-date';
+import type { CalendarDate } from '../../common/utils/calendar-date';
 import { withTimeLimit } from '../../common/utils/with-time-limit';
 import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
-import type { ISearchProvider } from '../../infrastructure/search/search-provider';
 import { toBrainDumpResult } from '../brain-dumps/brain-dump-result';
 import type { IBrainDumpRepository } from '../brain-dumps/brain-dump.repository';
 import type { IQuestionRepository } from '../questions/question.repository';
 import { getPlanDayStatus } from '../topics/plan-day-status';
 import type { IPlanDayRepository, PlanDay } from '../topics/plan-day.repository';
 import type { ITopicRepository, Topic } from '../topics/topic.repository';
+import { getLearnerToday } from '../users/learner-today';
 import type { IUserRepository } from '../users/user.repository';
-import { findSources } from './find-sources';
+import {
+  findLessonSources,
+  type FindLessonSourcesDependencies,
+  listSourceLinks,
+} from './find-lesson-sources';
 import { generateLesson } from './generate-lesson';
-import { getLessonContent, type LessonContent } from './lesson-content';
+import { getLessonContent, type OtherDays } from './lesson-content';
 import type { LessonRecord } from './lesson.model';
 import type { ILessonRepository, Lesson } from './lesson.repository';
 import type { LessonDetail, OpenLessonRequest } from './lesson.types';
@@ -26,14 +30,13 @@ export interface ILessonService {
   openLesson(userId: string, request: OpenLessonRequest): Promise<LessonDetail>;
 }
 
-export interface LessonServiceDependencies {
+export interface LessonServiceDependencies extends FindLessonSourcesDependencies {
   readonly userRepository: IUserRepository;
   readonly topicRepository: ITopicRepository;
   readonly planDayRepository: IPlanDayRepository;
   readonly lessonRepository: ILessonRepository;
   readonly brainDumpRepository: IBrainDumpRepository;
   readonly questionRepository: IQuestionRepository;
-  readonly searchProvider: ISearchProvider;
   readonly llmProvider: ILLMProvider;
   readonly transactionRunner: ITransactionRunner;
 }
@@ -53,10 +56,10 @@ export class LessonService implements ILessonService {
     if (day.lessonId !== undefined) {
       return this.getSavedLesson(day.lessonId, userId);
     }
-    const { settings } = await userRepository.getById(userId);
-    ensureDayIsUnlocked(day, getCalendarDate(new Date(), settings.timeZone));
-    const writtenLesson = await this.writeLesson(getLessonContent(topic, day));
-    return toLessonDetail(await this.saveLesson(topic, dayNumber, writtenLesson));
+    const { today } = await getLearnerToday(userRepository, userId);
+    ensureDayIsUnlocked(day, today);
+    const writtenLesson = await this.writeLesson(topic, day);
+    return toLessonDetail(await this.saveLesson(topic, day, writtenLesson));
   }
 
   private async getSavedLesson(lessonId: string, userId: string): Promise<LessonDetail> {
@@ -70,31 +73,50 @@ export class LessonService implements ILessonService {
     return { ...toLessonDetail(lesson), brainDump: toBrainDumpResult(brainDump, questions) };
   }
 
-  private writeLesson(content: LessonContent): Promise<WrittenLesson> {
+  private writeLesson(topic: Topic, day: PlanDay): Promise<WrittenLesson> {
     return withTimeLimit(
-      this.writeLessonFromSources(content),
+      this.writeLessonFromSources(topic, day),
       LESSON_TIME_LIMIT_MS,
       new ExternalServiceError('Lesson', 'this is taking too long, please try again'),
     );
   }
 
-  private async writeLessonFromSources(content: LessonContent): Promise<WrittenLesson> {
-    const { searchProvider, llmProvider } = this.dependencies;
-    const sources = await findSources(searchProvider, content.searchQuery);
-    const lesson = await generateLesson(llmProvider, content, sources);
+  private async writeLessonFromSources(topic: Topic, day: PlanDay): Promise<WrittenLesson> {
+    const content = getLessonContent(topic, day);
+    const sources = await findLessonSources(this.dependencies, topic, content);
+    const lesson = await generateLesson(
+      this.dependencies.llmProvider,
+      { ...content, ...(await this.getOtherDays(day)) },
+      sources,
+    );
     return {
       title: content.title,
       ...lesson,
-      sources: sources.map(({ title, url }) => ({ title, url })),
+      sources: listSourceLinks(sources),
     };
   }
 
-  private saveLesson(topic: Topic, dayNumber: number, lesson: WrittenLesson): Promise<Lesson> {
+  private async getOtherDays({ topicId, dayNumber }: PlanDay): Promise<OtherDays> {
+    const { planDayRepository, lessonRepository } = this.dependencies;
+    const lessons = await lessonRepository.getForTopic(topicId);
+    const days = await planDayRepository.getForTopics([topicId]);
+    return {
+      learnedKeyPoints: lessons.flatMap((lesson) => lesson.keyPoints),
+      laterSubtopics: days
+        .filter((day) => day.dayNumber > dayNumber)
+        .flatMap((day) => day.subtopics.map((subtopic) => subtopic.title)),
+    };
+  }
+
+  private saveLesson(topic: Topic, plannedDay: PlanDay, lesson: WrittenLesson): Promise<Lesson> {
     const { planDayRepository, lessonRepository, transactionRunner } = this.dependencies;
     const { id: topicId, userId } = topic;
     return transactionRunner.run(async () => {
       // The day can be open in two tabs at once, and only the lesson that is saved first is kept.
-      const day = await planDayRepository.getDay(topicId, dayNumber);
+      const day = await planDayRepository.getDay(topicId, plannedDay.dayNumber);
+      if (day.id !== plannedDay.id) {
+        throw new ConflictError('Your plan has changed. Please open the lesson again');
+      }
       if (day.lessonId !== undefined) {
         return lessonRepository.getForUser(day.lessonId, userId);
       }

@@ -1,5 +1,6 @@
 import { model, Schema } from 'mongoose';
 
+import { GRADE, type Grade } from '../../common/constants/grading';
 import { QUESTION_TYPE, type QuestionType } from '../../common/constants/questions';
 import { CALENDAR_DATE_PATTERN, type CalendarDate } from '../../common/utils/calendar-date';
 import type { QuestionOption } from './question.types';
@@ -21,6 +22,12 @@ export interface QuestionRecord {
   answerPoints?: string[];
   reviewStep: number;
   nextReviewDate: CalendarDate;
+  /** The last grade and its date are missing until the first review. */
+  lastGrade?: Grade;
+  lastReviewDate?: CalendarDate;
+  /** Missing until the learner stars the question for the first time. */
+  isStarred?: boolean;
+  createdAt: Date;
 }
 
 const optionSchema = new Schema<QuestionOption>(
@@ -35,7 +42,7 @@ const questionSchema = new Schema<QuestionRecord>(
   {
     userId: { type: String, required: true },
     topicId: { type: String, required: true, index: true },
-    lessonId: { type: String, required: true, index: true },
+    lessonId: { type: String, required: true },
     keyPointIndex: { type: Number, required: true },
     type: { type: String, enum: Object.values(QUESTION_TYPE), required: true },
     text: { type: String, required: true },
@@ -47,10 +54,14 @@ const questionSchema = new Schema<QuestionRecord>(
     answerPoints: { type: [String], default: undefined },
     reviewStep: { type: Number, required: true },
     nextReviewDate: { type: String, match: CALENDAR_DATE_PATTERN, required: true },
+    lastGrade: { type: String, enum: Object.values(GRADE) },
+    lastReviewDate: { type: String, match: CALENDAR_DATE_PATTERN },
+    isStarred: { type: Boolean },
   },
   { timestamps: true },
 );
 
 questionSchema.index({ userId: 1, nextReviewDate: 1 });
+questionSchema.index({ lessonId: 1, keyPointIndex: 1 }, { unique: true });
 
 export const QuestionModel = model<QuestionRecord>('Question', questionSchema);

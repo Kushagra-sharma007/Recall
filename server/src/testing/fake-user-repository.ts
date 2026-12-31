@@ -2,8 +2,14 @@ import { now } from 'mongoose';
 
 import { DEFAULT_SETTINGS } from '../common/constants/settings';
 import { NotFoundError } from '../common/errors/http-errors';
+import type { Streak } from '../core/streak/streak-rules';
 import type { UserRecord } from '../modules/users/user.model';
-import type { IUserRepository, User, UserSettings } from '../modules/users/user.repository';
+import type {
+  EmailSentField,
+  IUserRepository,
+  User,
+  UserSettings,
+} from '../modules/users/user.repository';
 
 export class FakeUserRepository implements IUserRepository {
   readonly users: User[] = [];
@@ -33,6 +39,28 @@ export class FakeUserRepository implements IUserRepository {
     user.settings = settings;
     user.isSetupComplete = true;
     return user;
+  }
+
+  async saveStreak(id: string, { days, lastActiveDate }: Streak): Promise<void> {
+    const user = await this.getById(id);
+    user.streak = days;
+    user.lastActiveDate = lastActiveDate;
+  }
+
+  getEmailSubscribers(): Promise<User[]> {
+    const subscribers = this.users.filter(
+      ({ settings }) => settings.reminderEnabled || settings.weeklyReportEnabled,
+    );
+    return Promise.resolve(subscribers.map((user) => ({ ...user })));
+  }
+
+  async claimEmail(user: User, field: EmailSentField, sentAt: Date): Promise<boolean> {
+    const savedUser = await this.getById(user.id);
+    if (savedUser[field] !== user[field]) {
+      return false;
+    }
+    Object.assign(savedUser, { [field]: sentAt });
+    return true;
   }
 }
 

@@ -1,4 +1,4 @@
-import { KEYWORD_MATCH } from '../../common/constants/grading';
+import { KEYWORD_MATCH, WORD_ENDINGS } from '../../common/constants/grading';
 import { calculateMatchPercent } from './grading-rules';
 
 const WORD_SEPARATOR = /[^\p{L}\p{M}\p{N}]+/u;
@@ -26,5 +26,9 @@ function getKeywords(text: string): string[] {
 
 /** Also true for another ending of the same word, such as "prompt" and "prompts". */
 function isSameWord(first: string, second: string): boolean {
-  return first.startsWith(second) || second.startsWith(first);
+  return first === second || hasOtherEnding(first, second) || hasOtherEnding(second, first);
+}
+
+function hasOtherEnding(longerWord: string, word: string): boolean {
+  return longerWord.startsWith(word) && WORD_ENDINGS.includes(longerWord.slice(word.length));
 }

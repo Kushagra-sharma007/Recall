@@ -6,6 +6,7 @@ import {
   type StoredRecord,
 } from '../../common/repositories/base.repository';
 import type { CalendarDate } from '../../common/utils/calendar-date';
+import type { DayCounts } from './count-days';
 import { PlanDayModel, type PlanDayRecord } from './plan-day.model';
 
 export type PlanDay = Entity<PlanDayRecord>;
@@ -14,6 +15,8 @@ export interface IPlanDayRepository {
   createMany(days: PlanDayRecord[]): Promise<void>;
   /** The days of all these topics, in the order of their day numbers. */
   getForTopics(topicIds: string[]): Promise<PlanDay[]>;
+  /** How many days each of these topics has, by topic id. */
+  countByTopic(topicIds: string[]): Promise<Map<string, DayCounts>>;
   getDay(topicId: string, dayNumber: number): Promise<PlanDay>;
   /** The day that was studied with this lesson. */
   getForLesson(lessonId: string): Promise<PlanDay>;
@@ -21,6 +24,7 @@ export interface IPlanDayRepository {
   complete(id: string, revisionDate?: CalendarDate): Promise<void>;
   /** Changes nothing when the plan has no such day, because the last day has no next one. */
   setUnlockDate(topicId: string, dayNumber: number, unlockDate: CalendarDate): Promise<void>;
+  deleteMany(ids: string[]): Promise<void>;
   deleteForTopic(topicId: string): Promise<void>;
 }
 
@@ -41,6 +45,22 @@ export class PlanDayRepository extends BaseRepository<PlanDayRecord> implements 
       .sort({ dayNumber: 1 })
       .lean<StoredRecord<PlanDayRecord>[]>();
     return records.map((record) => this.toEntity(record));
+  }
+
+  async countByTopic(topicIds: string[]): Promise<Map<string, DayCounts>> {
+    const counts = await this.model.aggregate<DayCounts & { _id: string }>([
+      { $match: { topicId: { $in: topicIds } } },
+      {
+        $group: {
+          _id: '$topicId',
+          completedDays: {
+            $sum: { $cond: [{ $eq: ['$status', PLAN_DAY_STATUS.COMPLETED] }, 1, 0] },
+          },
+          totalDays: { $sum: 1 },
+        },
+      },
+    ]);
+    return new Map(counts.map(({ _id: topicId, ...dayCounts }) => [topicId, dayCounts]));
   }
 
   async getDay(topicId: string, dayNumber: number): Promise<PlanDay> {
@@ -71,6 +91,10 @@ export class PlanDayRepository extends BaseRepository<PlanDayRecord> implements 
 
   async setUnlockDate(topicId: string, dayNumber: number, unlockDate: CalendarDate): Promise<void> {
     await this.model.updateOne({ topicId, dayNumber }, { unlockDate });
+  }
+
+  async deleteMany(ids: string[]): Promise<void> {
+    await this.model.deleteMany({ _id: { $in: ids } });
   }
 
   async deleteForTopic(topicId: string): Promise<void> {

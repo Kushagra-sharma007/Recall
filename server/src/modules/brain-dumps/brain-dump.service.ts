@@ -1,8 +1,8 @@
-import { getCalendarDate } from '../../common/utils/calendar-date';
 import { calculateMatchPercent } from '../../core/grading/grading-rules';
 import type { ReviewScheduler } from '../../core/scheduling/review-scheduler';
 import type { ITransactionRunner } from '../../database/transaction-runner';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
+import { recordActivity, type RecordActivityDependencies } from '../activity/record-activity';
 import type { ILessonRepository, Lesson } from '../lessons/lesson.repository';
 import { createQuestions } from '../questions/create-questions';
 import type { IQuestionRepository } from '../questions/question.repository';
@@ -11,7 +11,7 @@ import { writeQuestions } from '../questions/write-questions';
 import { completeDay } from '../topics/complete-day';
 import type { IPlanDayRepository } from '../topics/plan-day.repository';
 import type { ITopicRepository } from '../topics/topic.repository';
-import type { IUserRepository } from '../users/user.repository';
+import { getLearnerToday } from '../users/learner-today';
 import { countCovered, toBrainDumpResult } from './brain-dump-result';
 import type { BrainDump, IBrainDumpRepository } from './brain-dump.repository';
 import type { BrainDumpResult, SubmitBrainDumpRequest } from './brain-dump.types';
@@ -29,8 +29,7 @@ export interface IBrainDumpService {
   ): Promise<BrainDumpResult>;
 }
 
-export interface BrainDumpServiceDependencies {
-  readonly userRepository: IUserRepository;
+export interface BrainDumpServiceDependencies extends RecordActivityDependencies {
   readonly topicRepository: ITopicRepository;
   readonly planDayRepository: IPlanDayRepository;
   readonly lessonRepository: ILessonRepository;
@@ -123,9 +122,9 @@ export class BrainDumpService implements IBrainDumpService {
     questions: readonly QuestionContent[],
   ): Promise<void> {
     const { userRepository, topicRepository, planDayRepository } = this.dependencies;
-    const { settings } = await userRepository.getById(lesson.userId);
-    const topic = await topicRepository.getForUser(lesson.topicId, lesson.userId);
-    const today = getCalendarDate(new Date(), settings.timeZone);
+    const { userId } = lesson;
+    const { settings, today } = await getLearnerToday(userRepository, userId);
+    const topic = await topicRepository.getForUser(lesson.topicId, userId);
     const limits = {
       today,
       targetDate: topic.targetDate ?? undefined,
@@ -133,5 +132,11 @@ export class BrainDumpService implements IBrainDumpService {
     };
     await createQuestions(this.dependencies, { lesson, questions, checklist, limits });
     await completeDay(planDayRepository, { topic, lessonId: lesson.id, scorePercent, today });
+    await recordActivity(this.dependencies, {
+      userId,
+      date: today,
+      reviewsDone: 0,
+      lessonsDone: 1,
+    });
   }
 }

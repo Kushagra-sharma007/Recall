@@ -5,14 +5,16 @@ import { ROUTES } from '@/constants/routes';
 import { clearEmail } from '@/lib/email-storage';
 import { clearToken } from '@/lib/token-storage';
 
-export function useLogout(): () => void {
+import type { ExpiredLogin } from './use-expired-login';
+
+export function useLogout(): (expiredLogin?: ExpiredLogin) => void {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  return () => {
+  return (expiredLogin) => {
     clearToken();
     clearEmail();
     queryClient.clear();
-    void navigate(ROUTES.LOGIN, { replace: true });
+    void navigate(ROUTES.LOGIN, { replace: true, state: expiredLogin });
   };
 }

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { Link } from 'react-router';
 
 import { Button, buttonVariants } from '@/components/ui/button';
+import { useToday } from '@/features/settings/hooks/use-today';
 import { formatUpcomingDay } from '@/lib/calendar-date';
 import { cn } from '@/lib/utils';
 
@@ -104,6 +105,7 @@ const ROW_LOOK = {
 } as const;
 
 function ChecklistRow({ item }: { item: ChecklistItem }): ReactElement {
+  const today = useToday();
   const { Icon, text, color, circle } = item.covered ? ROW_LOOK.COVERED : ROW_LOOK.MISSED;
   return (
     <li className="flex gap-4 py-4 last:pb-0">
@@ -123,7 +125,7 @@ function ChecklistRow({ item }: { item: ChecklistItem }): ReactElement {
         </div>
         {item.reviewDate && (
           <p className="shrink-0 rounded-full border bg-secondary px-3 py-1 text-xs font-semibold text-foreground/80">
-            Review {formatUpcomingDay(item.reviewDate)}
+            Review {formatUpcomingDay(item.reviewDate, today)}
           </p>
         )}
       </div>

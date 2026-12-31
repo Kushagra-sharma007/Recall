@@ -5,13 +5,14 @@ import { ExternalServiceError, NotFoundError } from '../../common/errors/http-er
 import type { SearchResult } from '../../infrastructure/search/search-provider';
 import { FakeBrainDumpRepository } from '../../testing/fake-brain-dump-repository';
 import { FakeLessonRepository } from '../../testing/fake-lesson-repository';
+import { FakeLinkContentRepository } from '../../testing/fake-link-content-repository';
 import { FakePlanDayRepository } from '../../testing/fake-plan-day-repository';
 import { FakeQuestionRepository } from '../../testing/fake-question-repository';
 import { FakeTopicRepository } from '../../testing/fake-topic-repository';
 import { FakeTransactionRunner } from '../../testing/fake-transaction-runner';
 import { FakeUserRepository } from '../../testing/fake-user-repository';
+import { NoSourcesFoundError } from '../topic-ai/no-sources-found-error';
 import { LessonService } from './lesson.service';
-import { NoSourcesFoundError } from './no-sources-found-error';
 
 /** The first user FakeUserRepository creates. */
 const LEARNER_ID = '1';
@@ -48,6 +49,7 @@ async function setUpPlan() {
     userRepository: new FakeUserRepository(),
     topicRepository: new FakeTopicRepository(),
     planDayRepository: new FakePlanDayRepository(),
+    linkContentRepository: new FakeLinkContentRepository(),
     lessonRepository: new FakeLessonRepository(),
     brainDumpRepository: new FakeBrainDumpRepository(),
     questionRepository: new FakeQuestionRepository(),
@@ -148,6 +150,23 @@ describe('LessonService.openLesson', () => {
     });
   });
 
+  it('tells the AI what the earlier days taught and what comes later', async () => {
+    const { lessonService, planDayRepository, generateJson } = await setUpPlan();
+    await planDayRepository.setUnlockDate(DAY_2.topicId, DAY_2.dayNumber, '2026-12-01');
+
+    await lessonService.openLesson(LEARNER_ID, DAY_1);
+    await lessonService.openLesson(LEARNER_ID, DAY_2);
+
+    expect(generateJson).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining('<later_parts>\nHow LLMs work\n</later_parts>'),
+    );
+    expect(generateJson).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining('<learned_facts>\nGenAI creates new content'),
+    );
+  });
+
   it.each([
     ['a day that does not exist', LEARNER_ID, { ...DAY_1, dayNumber: 9 }],
     ['the topic of another learner', 'learner-2', DAY_1],
@@ -183,12 +202,12 @@ describe('LessonService.openLesson when the lesson cannot be written', () => {
     expect(lessonRepository.lessons).toEqual([]);
   });
 
-  it('passes on that the AI refused the topic', async () => {
+  it('asks the AI again when it refuses a topic that was accepted before', async () => {
     const { lessonService, generateJson } = await setUpPlan();
-    generateJson.mockResolvedValue({ isLearningTopic: false });
+    generateJson.mockResolvedValueOnce({ isLearningTopic: false });
 
-    await expect(lessonService.openLesson(LEARNER_ID, DAY_1)).rejects.toMatchObject({
-      code: ERROR_CODE.NOT_LEARNING_TOPIC,
+    await expect(lessonService.openLesson(LEARNER_ID, DAY_1)).resolves.toMatchObject({
+      lessonId: 'lesson-1',
     });
   });
 

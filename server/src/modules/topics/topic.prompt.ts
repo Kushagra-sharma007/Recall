@@ -4,7 +4,7 @@ import {
   SUBTOPIC_TITLE_MAX_WORDS,
 } from '../../common/constants/topics';
 import type { SearchResult } from '../../infrastructure/search/search-provider';
-import { formatTopicAndSources, TOPIC_RULES } from '../lessons/topic-prompt-parts';
+import { formatTopicAndSources, TOPIC_RULES } from '../topic-ai/topic-prompt-parts';
 
 export function buildSubtopicsPrompt(topic: string, sources: readonly SearchResult[]): string {
   return [

@@ -2,8 +2,9 @@ import { now } from 'mongoose';
 
 import { INPUT_TYPE, TOPIC_MODE } from '../common/constants/topics';
 import { NotFoundError } from '../common/errors/http-errors';
+import type { CalendarDate } from '../common/utils/calendar-date';
 import type { TopicRecord } from '../modules/topics/topic.model';
-import type { ITopicRepository, Topic } from '../modules/topics/topic.repository';
+import type { ITopicRepository, Topic, TopicPlan } from '../modules/topics/topic.repository';
 
 export class FakeTopicRepository implements ITopicRepository {
   topics: Topic[] = [];
@@ -24,6 +25,16 @@ export class FakeTopicRepository implements ITopicRepository {
 
   getAllForUser(userId: string): Promise<Topic[]> {
     return Promise.resolve(this.topics.filter((topic) => topic.userId === userId).reverse());
+  }
+
+  savePlan(id: string, plan: TopicPlan): Promise<void> {
+    this.topics = this.topics.map((topic) => (topic.id === id ? { ...topic, ...plan } : topic));
+    return Promise.resolve();
+  }
+
+  saveTargetDate(id: string, targetDate?: CalendarDate): Promise<void> {
+    this.topics = this.topics.map((topic) => (topic.id === id ? { ...topic, targetDate } : topic));
+    return Promise.resolve();
   }
 
   async deleteForUser(id: string, userId: string): Promise<void> {

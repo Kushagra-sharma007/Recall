@@ -1,14 +1,18 @@
 import type { ReactElement } from 'react';
 
 import { LoadError } from '@/components/common/load-error';
+import { usePageTitle } from '@/lib/use-page-title';
 
 import { SaveStatus } from '../components/save-status';
 import { SettingsCards } from '../components/settings-cards';
+import { SettingsSkeleton } from '../components/settings-skeleton';
 import { useSettings } from '../hooks/use-settings';
 import { useUpdateSettings } from '../hooks/use-update-settings';
 import type { Settings } from '../types';
 
 export function SettingsPage(): ReactElement {
+  usePageTitle('Settings');
+
   return (
     <section className="mx-auto max-w-4xl">
       <h1 className="text-4xl font-semibold">Settings</h1>
@@ -22,7 +26,7 @@ function SettingsContent(): ReactElement {
   const updateMutation = useUpdateSettings();
 
   if (settingsQuery.isPending) {
-    return <p className="mt-8 text-muted-foreground">Loading your settings…</p>;
+    return <SettingsSkeleton />;
   }
   if (settingsQuery.isError) {
     return (

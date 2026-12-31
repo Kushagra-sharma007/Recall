@@ -4,11 +4,14 @@ import {
   type Entity,
   type StoredRecord,
 } from '../../common/repositories/base.repository';
+import type { Streak } from '../../core/streak/streak-rules';
 import { EmailTakenError } from './email-taken-error';
 import { UserModel, type UserRecord } from './user.model';
 
 export type User = Entity<UserRecord>;
 export type UserSettings = UserRecord['settings'];
+/** The field that keeps when the last email of a kind was sent. */
+export type EmailSentField = 'lastReminderSentAt' | 'lastWeeklyReportAt';
 
 export interface IUserRepository {
   create(data: Partial<UserRecord>): Promise<User>;
@@ -16,6 +19,11 @@ export interface IUserRepository {
   getByEmail(email: string): Promise<User>;
   getById(id: string): Promise<User>;
   saveSettingsAndCompleteSetup(id: string, settings: UserSettings): Promise<User>;
+  saveStreak(id: string, streak: Streak): Promise<void>;
+  /** The learners who turned on the reminder or the weekly report. */
+  getEmailSubscribers(): Promise<User[]>;
+  /** Marks an email as sent. Gives false when another run was faster, so nobody gets it twice. */
+  claimEmail(user: User, field: EmailSentField, sentAt: Date): Promise<boolean>;
 }
 
 const USER_ENTITY_NAME = 'User';
@@ -56,6 +64,28 @@ export class UserRepository extends BaseRepository<UserRecord> implements IUserR
 
   async saveSettingsAndCompleteSetup(id: string, settings: UserSettings): Promise<User> {
     return this.updateById(id, { settings, isSetupComplete: true });
+  }
+
+  async saveStreak(id: string, { days, lastActiveDate }: Streak): Promise<void> {
+    await this.updateById(id, { streak: days, lastActiveDate });
+  }
+
+  async getEmailSubscribers(): Promise<User[]> {
+    const records = await this.model
+      .find({
+        $or: [{ 'settings.reminderEnabled': true }, { 'settings.weeklyReportEnabled': true }],
+      })
+      .lean<StoredRecord<UserRecord>[]>();
+    return records.map((record) => this.toEntity(record));
+  }
+
+  async claimEmail(user: User, field: EmailSentField, sentAt: Date): Promise<boolean> {
+    // In a MongoDB filter null also matches a missing field.
+    const { modifiedCount } = await this.model.updateOne(
+      { _id: user.id, [field]: user[field] ?? null },
+      { [field]: sentAt },
+    );
+    return modifiedCount === 1;
   }
 }
 

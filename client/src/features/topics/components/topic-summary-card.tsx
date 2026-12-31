@@ -24,14 +24,12 @@ export function TopicSummaryCard({ analysis }: { analysis: TopicAnalysis }): Rea
 }
 
 function listSummaryItems(analysis: TopicAnalysis): SummaryItem[] {
-  const totalMinutes = { label: 'minutes in total', value: analysis.totalMinutes };
   if (analysis.suggestedMode === TOPIC_MODE.SINGLE_LESSON) {
-    return [{ label: 'lesson', value: 1 }, totalMinutes];
+    return [{ label: 'lesson', value: 1 }];
   }
   return [
     { label: 'days', value: analysis.suggestedDays },
-    totalMinutes,
-    { label: 'minutes a day', value: analysis.minutesPerDay },
+    { label: 'minutes a day', value: `Up to ${analysis.minutesPerDay}` },
     { label: 'finishes on', value: formatDayAndMonth(analysis.endDate) },
   ];
 }

@@ -1,24 +1,15 @@
 import { generateStructured } from '../../infrastructure/llm/generate-structured';
 import type { ILLMProvider } from '../../infrastructure/llm/llm-provider';
 import type { SearchResult } from '../../infrastructure/search/search-provider';
-import type { LessonContent } from './lesson-content';
+import type { LessonContent, OtherDays } from './lesson-content';
 import { buildLessonPrompt } from './lesson.prompt';
-import { type GeneratedLesson, lessonAnswerSchema } from './lesson.validation';
-import { NotLearningTopicError } from './not-learning-topic-error';
+import { type GeneratedLesson, generatedLessonSchema } from './lesson.validation';
 
 /** Asks the AI to write a lesson from the sources only. */
-export async function generateLesson(
+export function generateLesson(
   llm: ILLMProvider,
-  content: LessonContent,
+  content: LessonContent & OtherDays,
   sources: readonly SearchResult[],
 ): Promise<GeneratedLesson> {
-  const answer = await generateStructured(
-    llm,
-    buildLessonPrompt(content, sources),
-    lessonAnswerSchema,
-  );
-  if ('isLearningTopic' in answer) {
-    throw new NotLearningTopicError();
-  }
-  return answer;
+  return generateStructured(llm, buildLessonPrompt(content, sources), generatedLessonSchema);
 }

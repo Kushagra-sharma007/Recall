@@ -11,6 +11,12 @@ export interface LessonContent {
   readonly searchQuery: string;
 }
 
+/** The rest of the plan, so that a lesson does not repeat the other days. */
+export interface OtherDays {
+  readonly learnedKeyPoints: readonly string[];
+  readonly laterSubtopics: readonly string[];
+}
+
 export function getLessonContent(topic: Topic, day: PlanDay): LessonContent {
   const subtopics = day.subtopics.map((subtopic) => subtopic.title);
   if (topic.mode === TOPIC_MODE.SINGLE_LESSON) {

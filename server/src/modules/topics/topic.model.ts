@@ -8,6 +8,8 @@ const topicSchema = new Schema(
     userId: { type: String, required: true, index: true },
     title: { type: String, required: true, trim: true },
     inputType: { type: String, enum: Object.values(INPUT_TYPE), required: true },
+    // Only a topic that started from a link has it.
+    sourceUrl: { type: String },
     mode: { type: String, enum: Object.values(TOPIC_MODE), required: true },
     minutesPerDay: { type: Number, required: true },
     targetDate: { type: String, match: CALENDAR_DATE_PATTERN },

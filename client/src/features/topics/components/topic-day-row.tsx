@@ -5,10 +5,13 @@ import { generatePath, Link } from 'react-router';
 import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { PLAN_DAY_STATUS } from '@/constants/topics';
+import { useToday } from '@/features/settings/hooks/use-today';
 import { formatUpcomingDay } from '@/lib/calendar-date';
 import { cn } from '@/lib/utils';
 
 import type { PlanDayStatus, TopicDay } from '../types';
+import { StartEarlyButton } from './start-early-button';
+import { SubtopicList } from './subtopic-list';
 
 interface RowLook {
   name: string;
@@ -28,74 +31,82 @@ const STATUS_LOOK: Record<PlanDayStatus, RowLook> = {
   LOCKED: {
     name: 'Locked',
     Icon: Lock,
-    rowClass: 'opacity-50',
+    rowClass: 'text-muted-foreground',
     accentClass: 'text-muted-foreground',
   },
-};
-
-const REVISION_LOOK: RowLook = {
-  name: 'Revision day',
-  Icon: RotateCcw,
-  rowClass: '',
-  accentClass: 'text-plan',
 };
 
 interface TopicDayRowProps {
   topicId: string;
   day: TopicDay;
   label: string;
+  /** The first day that is not completed. */
+  isNext: boolean;
+  /** True when the later days teach the same parts again in detail. */
+  isOverview: boolean;
 }
 
-export function TopicDayRow({ topicId, day, label }: TopicDayRowProps): ReactElement {
+export function TopicDayRow({
+  topicId,
+  day,
+  label,
+  isNext,
+  isOverview,
+}: TopicDayRowProps): ReactElement {
+  const { rowClass, accentClass } = STATUS_LOOK[day.status];
+  const titles = day.subtopics.map((subtopic) => subtopic.title);
+
   return (
-    <Row look={STATUS_LOOK[day.status]} label={label} subtopics={day.subtopics}>
-      <DayAction topicId={topicId} day={day} />
-    </Row>
-  );
-}
-
-/** The extra day after a low score. It has no lesson of its own. */
-export function RevisionRow({ subtopics }: Pick<TopicDay, 'subtopics'>): ReactElement {
-  return (
-    <Row look={REVISION_LOOK} label="Revision" subtopics={subtopics}>
-      <RowNote>Added after a low recall</RowNote>
-    </Row>
-  );
-}
-
-interface RowProps extends Pick<TopicDay, 'subtopics'> {
-  look: RowLook;
-  label: string;
-  children: ReactNode;
-}
-
-function Row({ look, label, subtopics, children }: RowProps): ReactElement {
-  const { name, Icon, rowClass, accentClass } = look;
-  return (
-    <li className={cn('flex flex-wrap gap-4 rounded-xl p-3 sm:flex-nowrap', rowClass)}>
-      <span
-        className={cn(
-          'flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary',
-          accentClass,
-        )}
-      >
-        <Icon className="size-4" aria-hidden />
-        <span className="sr-only">{name}</span>
-      </span>
+    <li
+      aria-current={isNext ? 'step' : undefined}
+      className={cn('flex flex-wrap gap-4 rounded-xl p-3 sm:flex-nowrap', rowClass)}
+    >
+      <DayIcon status={day.status} />
       <div className="grid min-w-0 flex-1 grid-cols-1 gap-x-4 gap-y-1 py-1.5 sm:grid-cols-[4rem_1fr]">
         <span className={cn('text-sm/6 font-semibold', accentClass)}>{label}</span>
-        <span className="grid gap-1">
-          {subtopics.map((subtopic) => (
-            <span key={subtopic.title}>{subtopic.title}</span>
-          ))}
-        </span>
+        <div className="grid gap-1">
+          <SubtopicList titles={isOverview ? ['Overview of the whole topic'] : titles} />
+          {day.revisionDate && <RevisionNote revisionDate={day.revisionDate} />}
+        </div>
       </div>
-      {children}
+      <DayAction topicId={topicId} day={day} />
     </li>
   );
 }
 
-function DayAction({ topicId, day }: Omit<TopicDayRowProps, 'label'>): ReactElement {
+function DayIcon({ status }: { status: PlanDayStatus }): ReactElement {
+  const { name, Icon, accentClass } = STATUS_LOOK[status];
+  return (
+    <span
+      className={cn(
+        'flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary',
+        accentClass,
+      )}
+    >
+      <Icon className="size-4" aria-hidden />
+      <span className="sr-only">{name}</span>
+    </span>
+  );
+}
+
+/** The day after a low score is free for the questions that were missed. */
+function RevisionNote({ revisionDate }: { revisionDate: string }): ReactElement {
+  const today = useToday();
+  return (
+    <span className="flex items-center gap-2 text-sm text-plan">
+      <RotateCcw className="size-3.5 shrink-0" aria-hidden />
+      {revisionDate < today
+        ? 'Low recall, so a revision day was added'
+        : `Low recall, so ${formatUpcomingDay(revisionDate, today)} is for revision`}
+    </span>
+  );
+}
+
+function DayAction({
+  topicId,
+  day,
+}: Pick<TopicDayRowProps, 'topicId' | 'day'>): ReactElement | null {
+  const today = useToday();
   const lessonPath = generatePath(ROUTES.LESSON, { topicId, dayNumber: String(day.dayNumber) });
 
   if (day.status === PLAN_DAY_STATUS.AVAILABLE) {
@@ -120,10 +131,14 @@ function DayAction({ topicId, day }: Omit<TopicDayRowProps, 'label'>): ReactElem
       </RowNote>
     );
   }
+  if (!day.unlockDate) {
+    return null;
+  }
   return (
-    <RowNote>
-      {day.unlockDate ? `Unlocks ${formatUpcomingDay(day.unlockDate)}` : `${day.minutes} min`}
-    </RowNote>
+    <>
+      <RowNote>Unlocks {formatUpcomingDay(day.unlockDate, today)}</RowNote>
+      {day.canOpenEarly && <StartEarlyButton topicId={topicId} day={day} />}
+    </>
   );
 }
 

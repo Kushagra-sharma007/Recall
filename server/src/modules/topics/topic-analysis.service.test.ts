@@ -7,9 +7,10 @@ import {
 } from '../../common/errors/http-errors';
 import { PlanSizer } from '../../core/planning/plan-sizer';
 import type { SearchResult } from '../../infrastructure/search/search-provider';
+import { createFakeExtractors } from '../../testing/fake-content-extractor';
 import { FakeTopicAnalysisRepository } from '../../testing/fake-topic-analysis-repository';
 import { FakeUserRepository } from '../../testing/fake-user-repository';
-import { NoSourcesFoundError } from '../lessons/no-sources-found-error';
+import { NoSourcesFoundError } from '../topic-ai/no-sources-found-error';
 import type { UserSettings } from '../users/user.repository';
 import { TopicAnalysisService } from './topic-analysis.service';
 import type { TargetDateCheck, TopicAnalysis } from './topic.types';
@@ -42,6 +43,7 @@ async function analyzeTopic(setup: TestSetup = {}): Promise<TopicAnalysis> {
       name: 'Fake search',
       search: () => Promise.resolve(setup.sources ?? [SOURCE]),
     },
+    contentExtractors: createFakeExtractors(),
     llmProvider: { generateJson: setup.generateJson ?? (() => Promise.resolve(aiAnswer)) },
     planSizer: new PlanSizer(),
   });
@@ -60,6 +62,7 @@ describe('TopicAnalysisService.analyzeTopic', () => {
   it('suggests a plan when the topic needs more than one day', async () => {
     await expect(analyzeTopic({ settings: { timeZone: 'UTC' } })).resolves.toEqual({
       analysisId: 'analysis-1',
+      title: 'Generative AI',
       inputType: INPUT_TYPE.TOPIC,
       suggestedMode: TOPIC_MODE.PLAN,
       totalMinutes: 35,
@@ -134,6 +137,7 @@ describe('TopicAnalysisService.checkTargetDate', () => {
       userRepository,
       analysisRepository,
       searchProvider: { name: 'Unused search', search: () => Promise.resolve([]) },
+      contentExtractors: createFakeExtractors(),
       llmProvider: { generateJson: () => Promise.resolve({}) },
       planSizer: new PlanSizer(),
     });

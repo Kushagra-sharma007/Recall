@@ -1,13 +1,14 @@
 import type { ReactElement } from 'react';
 
+import { ScrollList } from '@/components/common/scroll-list';
 import { TOPIC_MODE } from '@/constants/topics';
 
 import type { TopicAnalysis } from '../types';
+import { SubtopicList } from './subtopic-list';
 
 interface OutlineRow {
   label: string;
   titles: string[];
-  minutes: number;
 }
 
 /** What the learner will study: one row per day for a plan, one per part for a single lesson. */
@@ -20,11 +21,11 @@ export function TopicOutlineCard({ analysis }: { analysis: TopicAnalysis }): Rea
         <h2 className="text-2xl font-semibold">{isPlan ? 'Day by day' : 'What it covers'}</h2>
         {isPlan && <p className="text-sm text-muted-foreground">One new day unlocks each day</p>}
       </header>
-      <ol className="divide-y">
+      <ScrollList className="-mr-3 max-h-94 divide-y pr-3">
         {(isPlan ? listDays(analysis) : listParts(analysis)).map((row) => (
           <OutlineItem key={row.label} row={row} />
         ))}
-      </ol>
+      </ScrollList>
     </section>
   );
 }
@@ -35,12 +36,9 @@ function OutlineItem({ row }: { row: OutlineRow }): ReactElement {
       <span className="w-14 shrink-0 text-sm/6 font-semibold text-muted-foreground">
         {row.label}
       </span>
-      <span className="grid min-w-0 flex-1 gap-1">
-        {row.titles.map((title) => (
-          <span key={title}>{title}</span>
-        ))}
-      </span>
-      <span className="shrink-0 text-sm/6 text-muted-foreground">{row.minutes} min</span>
+      <div className="min-w-0 flex-1">
+        <SubtopicList titles={row.titles} />
+      </div>
     </li>
   );
 }
@@ -49,7 +47,6 @@ function listDays({ days }: TopicAnalysis): OutlineRow[] {
   return days.map((day) => ({
     label: `Day ${day.dayNumber}`,
     titles: day.subtopics.map((subtopic) => subtopic.title),
-    minutes: day.minutes,
   }));
 }
 
@@ -57,6 +54,5 @@ function listParts({ subtopics }: TopicAnalysis): OutlineRow[] {
   return subtopics.map((subtopic, index) => ({
     label: `Part ${index + 1}`,
     titles: [subtopic.title],
-    minutes: subtopic.minutes,
   }));
 }

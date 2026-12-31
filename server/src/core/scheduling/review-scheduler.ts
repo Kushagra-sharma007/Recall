@@ -33,6 +33,12 @@ export class ReviewScheduler {
     return this.loadBalancer.balance({ ...context, reviewDate });
   }
 
+  /** For a review that was planned before the topic got an earlier target date. */
+  moveBeforeTargetDate(reviewDate: CalendarDate, context: SchedulingContext): CalendarDate {
+    const allowedDate = this.targetDateLimiter.limit({ ...context, reviewDate });
+    return this.loadBalancer.balance({ ...context, reviewDate: allowedDate });
+  }
+
   /** Not load balanced, so it also serves the days a learner picks. */
   getDateInDays(days: number, window: ReviewWindow): CalendarDate {
     const reviewDate = addDays(window.today, days);

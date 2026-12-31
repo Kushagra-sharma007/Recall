@@ -25,7 +25,7 @@ export function CustomTimeSelect({ value, onChange }: CustomTimeSelectProps): Re
   const { clockTime, period } = splitTimeOfDay(value);
 
   return (
-    <div className="flex w-fit items-center gap-1 rounded-full border bg-secondary p-1">
+    <div className="flex w-fit items-center gap-1 rounded-full border border-input bg-secondary p-1">
       <ClockTimeInput
         key={value}
         clockTime={clockTime}
