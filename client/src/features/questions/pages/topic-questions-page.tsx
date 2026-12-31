@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { generatePath, useParams } from 'react-router';
 
 import { BackLink } from '@/components/common/back-link';
@@ -41,25 +41,35 @@ function TopicQuestionsContent({ topicId }: { topicId: string }): ReactElement {
   const [firstQuestion] = questionsQuery.data;
   return (
     <>
-      <header className="grid gap-3">
-        <h1 className="text-4xl font-semibold">All questions</h1>
+      <QuestionsHeader>
         <p className="wrap-anywhere text-muted-foreground">
           {firstQuestion?.topicTitle ?? 'This topic has no questions yet.'}
         </p>
-      </header>
+      </QuestionsHeader>
       {firstQuestion && <QuestionList questions={questionsQuery.data} />}
     </>
   );
 }
 
+/** The title is outside the skeleton, because screen readers skip everything in it. */
 function TopicQuestionsSkeleton(): ReactElement {
   return (
-    <LoadingSkeleton label="Loading the questions…" className="grid grid-cols-1 gap-8">
-      <div className="grid grid-cols-1 gap-3">
-        <h1 className="text-4xl font-semibold">All questions</h1>
+    <>
+      <QuestionsHeader>
         <SkeletonBox className="h-6 w-56" />
-      </div>
-      <QuestionListSkeleton />
-    </LoadingSkeleton>
+      </QuestionsHeader>
+      <LoadingSkeleton label="Loading the questions…">
+        <QuestionListSkeleton />
+      </LoadingSkeleton>
+    </>
+  );
+}
+
+function QuestionsHeader({ children }: { children: ReactNode }): ReactElement {
+  return (
+    <header className="grid grid-cols-1 gap-3">
+      <h1 className="text-4xl font-semibold">All questions</h1>
+      {children}
+    </header>
   );
 }
